@@ -132,19 +132,10 @@
 }
 
 .eo-seo-logo {
-	position: relative;
+	display: block;
+	flex: none;
 	width: 26px;
 	height: 26px;
-	border-radius: 7px;
-	background: var(--eo-seo-accent);
-}
-
-.eo-seo-logo::after {
-	content: "";
-	position: absolute;
-	inset: 8px;
-	border-radius: 50%;
-	background: #fff;
 }
 
 .eo-seo-topbar__nav { display: flex; flex-wrap: wrap; gap: 4px; }

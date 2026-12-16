@@ -14,7 +14,8 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <header class="eo-seo-topbar">
 	<div class="eo-seo-topbar__brand">
-		<span class="eo-seo-logo" aria-hidden="true"></span>
+		<img class="eo-seo-logo" src="<?php echo esc_url( EO_SEO_URL . 'assets/images/logo.svg' ); ?>" width="26" height="26" alt="" />
+
 		<span><?php esc_html_e( 'EO SEO', 'eo-seo' ); ?></span>
 	</div>
 	<?php if ( $screens ) : ?>

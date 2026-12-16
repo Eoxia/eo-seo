@@ -58,6 +58,16 @@ final class Admin {
 	}
 
 	/**
+	 * Icon of the admin menu: the EO SEO picture, drawn with filled shapes so that WordPress
+	 * paints it in the colors of the admin color scheme (it only repaints fills).
+	 */
+	private static function menu_icon(): string {
+		$svg = (string) file_get_contents( EO_SEO_DIR . 'assets/images/menu-icon.svg' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of the plugin.
+
+		return '' !== $svg ? 'data:image/svg+xml;base64,' . base64_encode( $svg ) : 'dashicons-search'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Data URI of the menu icon, as WordPress expects it.
+	}
+
+	/**
 	 * Address of a plugin screen.
 	 *
 	 * @param string               $page Page slug.
@@ -74,7 +84,7 @@ final class Admin {
 		$not_found = Not_Found_Log::count_new();
 		$bubble    = $not_found ? ' <span class="awaiting-mod">' . number_format_i18n( $not_found ) . '</span>' : '';
 
-		self::$screens[] = add_menu_page( __( 'EO SEO', 'eo-seo' ), __( 'EO SEO', 'eo-seo' ), 'manage_options', 'eo-seo', array( Dashboard_Page::class, 'render' ), 'dashicons-search', 81 );
+		self::$screens[] = add_menu_page( __( 'EO SEO', 'eo-seo' ), __( 'EO SEO', 'eo-seo' ), 'manage_options', 'eo-seo', array( Dashboard_Page::class, 'render' ), self::menu_icon(), 81 );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( 'SEO dashboard', 'eo-seo' ), __( 'Dashboard', 'eo-seo' ), 'manage_options', 'eo-seo', array( Dashboard_Page::class, 'render' ) );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( 'SEO settings', 'eo-seo' ), __( 'Settings', 'eo-seo' ), 'manage_options', 'eo-seo-settings', array( Settings_Page::class, 'render' ) );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( 'Redirections', 'eo-seo' ), __( 'Redirections', 'eo-seo' ), 'manage_options', 'eo-seo-redirections', array( Redirections_Page::class, 'render' ) );
