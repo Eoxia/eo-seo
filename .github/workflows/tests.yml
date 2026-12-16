@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches: [ develop, main ]
+  pull_request:
+
+jobs:
+  phpunit:
+    name: PHP ${{ matrix.php }}, ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.1', '8.4' ]
+        mode: [ single site, multisite ]
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: eo_seo_tests
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+
+    env:
+      WP_CORE_DIR: /tmp/wordpress
+      WP_TESTS_DB_NAME: eo_seo_tests
+      WP_TESTS_DB_USER: root
+      WP_TESTS_DB_PASSWORD: root
+      WP_TESTS_DB_HOST: 127.0.0.1:3306
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, mbstring
+          coverage: none
+
+      - name: WordPress core
+        run: |
+          curl -sSL https://wordpress.org/latest.tar.gz | tar -xz -C /tmp
+
+      - name: Composer
+        run: composer install --no-interaction --no-progress
+
+      - name: PHPUnit
+        run: |
+          if [ "${{ matrix.mode }}" = "multisite" ]; then
+            vendor/bin/phpunit -c tests/phpunit-multisite.xml.dist
+          else
+            vendor/bin/phpunit
+          fi

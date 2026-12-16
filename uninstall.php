@@ -29,6 +29,9 @@ function eo_seo_uninstall_site(): void {
 		delete_option( $option );
 	}
 	delete_transient( 'eo_seo_404_count' );
+	delete_transient( 'eo_seo_scan_lock' );
+	// Date of the last cohabitation notice shown to each user.
+	delete_metadata( 'user', 0, 'eo_seo_compat_notice', '', true );
 	wp_clear_scheduled_hook( 'eo_seo_daily' );
 	wp_clear_scheduled_hook( 'eo_seo_scan_batch' );
 }

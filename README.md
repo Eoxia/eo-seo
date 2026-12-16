@@ -36,6 +36,24 @@ php wp-content/plugins/plugin-check/vendor/bin/phpcs --standard=wp-content/plugi
 wp plugin check eo-seo
 ```
 
-## Release
+## Tests
+
+PHPUnit on the WordPress test suite (`wp-phpunit/wp-phpunit`), in `tests/unit/`: address normalization, redirections (no chain, CSV, slug changes), 404 log, checks and indicator, templates, proposals, abilities, multisite, uninstallation.
+
+The suite **empties its database**: use a dedicated one, whose name contains `test`.
+
+```sh
+composer install
+# Database eo_seo_tests on localhost, user root without password, WordPress core = the site the plugin is in.
+# Otherwise: WP_TESTS_DB_NAME, WP_TESTS_DB_USER, WP_TESTS_DB_PASSWORD, WP_TESTS_DB_HOST, WP_CORE_DIR.
+composer test
+composer test:multisite
+```
+
+GitHub runs both on PHP 8.1 and 8.4 for every push and pull request (`.github/workflows/tests.yml`).
+
+## Branches and release
+
+Work goes to `develop` (default branch). A release is a pull request from `develop` to `main`, then a tag on `main`.
 
 Pushing a tag `x.y.z` publishes the plugin to the wordpress.org SVN (`.github/workflows/deploy.yml`, secrets `SVN_USERNAME` and `SVN_PASSWORD`). Files listed in `.distignore` are not published.

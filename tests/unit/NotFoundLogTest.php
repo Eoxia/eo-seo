@@ -1,0 +1,107 @@
+<?php
+/**
+ * Log of the 404 errors.
+ *
+ * @package EoSeo
+ */
+
+namespace EoSeo\Tests;
+
+use EoSeo\Not_Found_Log;
+
+/**
+ * Not_Found_Log.
+ */
+final class NotFoundLogTest extends TestCase {
+
+	/**
+	 * Vulnerability probes are not lost pages.
+	 *
+	 * @dataProvider provide_addresses
+	 *
+	 * @param string $address  Address.
+	 * @param bool   $is_probe Whether it is a probe.
+	 */
+	public function test_is_probe( string $address, bool $is_probe ): void {
+		$this->assertSame( $is_probe, Not_Found_Log::is_probe( $address ) );
+	}
+
+	/**
+	 * Addresses.
+	 *
+	 * @return array<string, array{0: string, 1: bool}>
+	 */
+	public static function provide_addresses(): array {
+		return array(
+			'php file'       => array( '/shell.php', true ),
+			'env file'       => array( '/.env', true ),
+			'git folder'     => array( '/.git/config', true ),
+			'login'          => array( '/wp-login.php', true ),
+			'phpmyadmin'     => array( '/phpmyadmin/index', true ),
+			'backup'         => array( '/backup.sql', true ),
+			'old article'    => array( '/2019/10/old-article', false ),
+			'missing page'   => array( '/our-services', false ),
+			'missing pdf'    => array( '/files/brochure.pdf', false ),
+			'with a query'   => array( '/page?utm_source=x', false ),
+		);
+	}
+
+	/**
+	 * One row per address, counting the views; the last referrer is kept.
+	 */
+	public function test_one_row_per_address(): void {
+		Not_Found_Log::log( '/lost', 'http://example.org/from' );
+		Not_Found_Log::log( '/lost' );
+		Not_Found_Log::log( '/other' );
+
+		$rows = Not_Found_Log::query()['rows'];
+
+		$this->assertSame( 2, Not_Found_Log::count_new() );
+		$this->assertSame( '/lost', $rows[0]->url );
+		$this->assertSame( 2, (int) $rows[0]->hits );
+		$this->assertSame( 'http://example.org/from', $rows[0]->referrer );
+	}
+
+	/**
+	 * Handled addresses leave the counter; a new view brings them back.
+	 */
+	public function test_handled_and_back(): void {
+		Not_Found_Log::log( '/lost' );
+		Not_Found_Log::mark_done( '/lost' );
+
+		$this->assertSame( 0, Not_Found_Log::count_new() );
+		$this->assertSame( 1, Not_Found_Log::query( Not_Found_Log::STATUS_DONE )['total'] );
+
+		Not_Found_Log::log( '/lost' );
+
+		$this->assertSame( 1, Not_Found_Log::count_new() );
+	}
+
+	/**
+	 * The suggested destination is a published content with the same slug.
+	 */
+	public function test_suggest_target(): void {
+		$this->publish( array( 'post_name' => 'contact-us' ) );
+
+		$this->assertSame( 'http://example.org/contact-us/', Not_Found_Log::suggest_target( '/old/contact-us' ) );
+		$this->assertSame( 'http://example.org/contact-us/', Not_Found_Log::suggest_target( '/contact-us.html' ) );
+		$this->assertSame( '', Not_Found_Log::suggest_target( '/nothing-like-it' ) );
+		$this->assertSame( '', Not_Found_Log::suggest_target( '/ab' ) );
+	}
+
+	/**
+	 * The purge removes the addresses not seen for longer than the retention delay.
+	 */
+	public function test_purge(): void {
+		global $wpdb;
+
+		Not_Found_Log::log( '/recent' );
+		Not_Found_Log::log( '/old' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_seen = %s WHERE url = %s', Not_Found_Log::table(), '2000-01-01 00:00:00', '/old' ) );
+
+		Not_Found_Log::purge();
+
+		$this->assertSame( array( '/recent' ), array_map( static fn( $row ) => $row->url, Not_Found_Log::query()['rows'] ) );
+	}
+}
