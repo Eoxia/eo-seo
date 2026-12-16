@@ -14,6 +14,9 @@ defined( 'ABSPATH' ) || exit;
  * one meta description, one canonical, no noindex, one H1, language and viewport, and the
  * redirection of http to https. The request goes to the site itself only, from the dashboard
  * button or the nightly maintenance; the result is kept a day.
+ *
+ * Only the measures are stored (codes, counts, title): the messages are written when they are read,
+ * in the language of the person who reads them, not of the one (or the cron) that ran the check.
  */
 final class Home_Check {
 
@@ -23,15 +26,21 @@ final class Home_Check {
 	public const OPTION = 'eo_seo_home_check';
 
 	/**
-	 * Last result.
+	 * Last result, in the language of the current user.
 	 *
 	 * @return array{time: int, items: array<int, array{id: string, status: string, label: string, message: string}>}|null
-	 *         Null when the home page was never checked.
+	 *         Null when the home page was never checked (or only by an older version, which stored sentences).
 	 */
 	public static function last(): ?array {
-		$result = get_option( self::OPTION );
+		$stored = get_option( self::OPTION );
+		if ( ! is_array( $stored ) || ! isset( $stored['time'], $stored['facts'] ) || ! is_array( $stored['facts'] ) ) {
+			return null;
+		}
 
-		return is_array( $result ) && isset( $result['time'], $result['items'] ) ? $result : null;
+		return array(
+			'time'  => (int) $stored['time'],
+			'items' => self::items( $stored['facts'] ),
+		);
 	}
 
 	/**
@@ -40,9 +49,7 @@ final class Home_Check {
 	 * @return array{time: int, items: array<int, array{id: string, status: string, label: string, message: string}>}
 	 */
 	public static function run(): array {
-		$items = array();
-		$url   = home_url( '/' );
-		$args  = array(
+		$args = array(
 			'timeout'     => 15,
 			'redirection' => 3,
 			/** This filter is documented in wp-includes/class-wp-http-streams.php */
@@ -50,33 +57,48 @@ final class Home_Check {
 			'headers'     => array( 'Cache-Control' => 'no-cache' ),
 		);
 
-		$response = wp_remote_get( $url, $args );
-		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
-
-		if ( 200 !== $code ) {
-			$items[] = self::item(
-				'home_status',
-				'error',
-				__( 'Home page', 'eo-seo' ),
-				is_wp_error( $response )
-					/* translators: %s: error message. */
-					? sprintf( __( 'The home page could not be loaded: %s', 'eo-seo' ), $response->get_error_message() )
-					/* translators: %d: HTTP status code. */
-					: sprintf( __( 'The home page answers with the HTTP code %d instead of 200.', 'eo-seo' ), $code )
-			);
-		} else {
-			$items = self::read_html( (string) wp_remote_retrieve_body( $response ) );
-		}
-
-		$items[] = self::https_redirect( $args );
-
-		$result = array(
-			'time'  => time(),
-			'items' => $items,
+		$response = wp_remote_get( home_url( '/' ), $args );
+		$facts    = array(
+			'code'  => is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response ),
+			'error' => is_wp_error( $response ) ? $response->get_error_message() : '',
 		);
-		update_option( self::OPTION, $result, false );
+		if ( 200 === $facts['code'] ) {
+			$facts['html'] = self::measure_html( (string) wp_remote_retrieve_body( $response ) );
+		}
+		$facts['https'] = self::measure_https_redirect( $args );
 
-		return $result;
+		update_option(
+			self::OPTION,
+			array(
+				'time'  => time(),
+				'facts' => $facts,
+			),
+			false
+		);
+
+		return (array) self::last();
+	}
+
+	/**
+	 * Measures of the HTML of the home page.
+	 *
+	 * @param string $html HTML.
+	 * @return array{titles: int, title: string, descriptions: int, canonicals: int, noindex: bool, h1: int, lang: bool, viewport: bool}
+	 */
+	public static function measure_html( string $html ): array {
+		$head   = preg_match( '#<head\b.*?</head>#is', $html, $match ) ? $match[0] : $html;
+		$titles = preg_match_all( '#<title\b[^>]*>(.*?)</title>#is', $head, $title_matches );
+
+		return array(
+			'titles'       => (int) $titles,
+			'title'        => $titles ? trim( wp_strip_all_tags( html_entity_decode( $title_matches[1][0], ENT_QUOTES, 'UTF-8' ) ) ) : '',
+			'descriptions' => (int) preg_match_all( '#<meta\s[^>]*name=["\']description["\'][^>]*>#i', $head ),
+			'canonicals'   => (int) preg_match_all( '#<link\s[^>]*rel=["\']canonical["\'][^>]*>#i', $head ),
+			'noindex'      => (bool) preg_match( '#<meta\s[^>]*name=["\']robots["\'][^>]*content=["\'][^"\']*noindex#i', $head ),
+			'h1'           => (int) preg_match_all( '#<h1\b#i', $html ),
+			'lang'         => (bool) preg_match( '#<html\b[^>]*\slang=["\'][^"\']+["\']#i', $html ),
+			'viewport'     => (bool) preg_match( '#<meta\s[^>]*name=["\']viewport["\']#i', $head ),
+		);
 	}
 
 	/**
@@ -86,11 +108,80 @@ final class Home_Check {
 	 * @return array<int, array{id: string, status: string, label: string, message: string}>
 	 */
 	public static function read_html( string $html ): array {
-		$items = array();
-		$head  = preg_match( '#<head\b.*?</head>#is', $html, $match ) ? $match[0] : $html;
+		return self::html_items( self::measure_html( $html ) );
+	}
 
-		$titles  = preg_match_all( '#<title\b[^>]*>(.*?)</title>#is', $head, $title_matches );
-		$title   = $titles ? trim( wp_strip_all_tags( html_entity_decode( $title_matches[1][0], ENT_QUOTES, 'UTF-8' ) ) ) : '';
+	/**
+	 * Answer of the http:// address of the site.
+	 *
+	 * @param array<string, mixed> $args Request arguments.
+	 * @return array{https: bool, code: int, location: string, error: string}
+	 */
+	private static function measure_https_redirect( array $args ): array {
+		$home   = home_url( '/' );
+		$result = array(
+			'https'    => str_starts_with( $home, 'https://' ),
+			'code'     => 0,
+			'location' => '',
+			'error'    => '',
+		);
+		if ( ! $result['https'] ) {
+			return $result;
+		}
+
+		$response = wp_remote_head( 'http://' . substr( $home, 8 ), array_merge( $args, array( 'redirection' => 0 ) ) );
+		if ( is_wp_error( $response ) ) {
+			$result['error'] = $response->get_error_message();
+		} else {
+			$result['code']     = (int) wp_remote_retrieve_response_code( $response );
+			$result['location'] = (string) wp_remote_retrieve_header( $response, 'location' );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Results of the stored measures, in the language of the current user.
+	 *
+	 * @param array<string, mixed> $facts Measures stored by run().
+	 * @return array<int, array{id: string, status: string, label: string, message: string}>
+	 */
+	public static function items( array $facts ): array {
+		$code = (int) ( $facts['code'] ?? 0 );
+
+		if ( 200 === $code && is_array( $facts['html'] ?? null ) ) {
+			$items = self::html_items( $facts['html'] );
+		} else {
+			$items = array(
+				self::item(
+					'home_status',
+					'error',
+					__( 'Home page', 'eo-seo' ),
+					0 === $code
+						/* translators: %s: error message. */
+						? sprintf( __( 'The home page could not be loaded: %s', 'eo-seo' ), (string) ( $facts['error'] ?? '' ) )
+						/* translators: %d: HTTP status code. */
+						: sprintf( __( 'The home page answers with the HTTP code %d instead of 200.', 'eo-seo' ), $code )
+				),
+			);
+		}
+
+		$items[] = self::https_item( (array) ( $facts['https'] ?? array() ) );
+
+		return $items;
+	}
+
+	/**
+	 * Results of the measures of the HTML.
+	 *
+	 * @param array<string, mixed> $html Result of measure_html().
+	 * @return array<int, array{id: string, status: string, label: string, message: string}>
+	 */
+	private static function html_items( array $html ): array {
+		$items = array();
+
+		$titles  = (int) ( $html['titles'] ?? 0 );
+		$title   = (string) ( $html['title'] ?? '' );
 		$items[] = 1 === $titles && '' !== $title
 			/* translators: %s: title of the home page. */
 			? self::item( 'home_title', 'good', __( 'Title of the home page', 'eo-seo' ), sprintf( __( 'One title: "%s".', 'eo-seo' ), $title ) )
@@ -104,7 +195,7 @@ final class Home_Check {
 					: __( 'No title: the theme must support the "title-tag" feature.', 'eo-seo' )
 			);
 
-		$descriptions = preg_match_all( '#<meta\s[^>]*name=["\']description["\'][^>]*>#i', $head );
+		$descriptions = (int) ( $html['descriptions'] ?? 0 );
 		$items[]      = self::item(
 			'home_description',
 			1 === $descriptions ? 'good' : ( $descriptions > 1 ? 'error' : 'warning' ),
@@ -117,7 +208,7 @@ final class Home_Check {
 					: __( 'No meta description: set the description template of the home page (Settings › Search appearance).', 'eo-seo' ) )
 		);
 
-		$canonicals = preg_match_all( '#<link\s[^>]*rel=["\']canonical["\'][^>]*>#i', $head );
+		$canonicals = (int) ( $html['canonicals'] ?? 0 );
 		$items[]    = self::item(
 			'home_canonical',
 			$canonicals > 1 ? 'error' : 'good',
@@ -128,7 +219,7 @@ final class Home_Check {
 				: __( 'No duplicate canonical link.', 'eo-seo' )
 		);
 
-		$noindex = (bool) preg_match( '#<meta\s[^>]*name=["\']robots["\'][^>]*content=["\'][^"\']*noindex#i', $head );
+		$noindex = ! empty( $html['noindex'] );
 		$items[] = self::item(
 			'home_noindex',
 			$noindex ? 'error' : 'good',
@@ -136,7 +227,7 @@ final class Home_Check {
 			$noindex ? __( 'The home page asks search engines not to index it (noindex).', 'eo-seo' ) : __( 'The home page may be indexed.', 'eo-seo' )
 		);
 
-		$h1      = preg_match_all( '#<h1\b#i', $html );
+		$h1      = (int) ( $html['h1'] ?? 0 );
 		$items[] = self::item(
 			'home_h1',
 			1 === $h1 ? 'good' : 'warning',
@@ -149,8 +240,8 @@ final class Home_Check {
 					: __( 'No H1 heading on the home page.', 'eo-seo' ) )
 		);
 
-		$lang     = (bool) preg_match( '#<html\b[^>]*\slang=["\'][^"\']+["\']#i', $html );
-		$viewport = (bool) preg_match( '#<meta\s[^>]*name=["\']viewport["\']#i', $head );
+		$lang     = ! empty( $html['lang'] );
+		$viewport = ! empty( $html['viewport'] );
 		$items[]  = self::item(
 			'home_basics',
 			$lang && $viewport ? 'good' : 'warning',
@@ -172,28 +263,24 @@ final class Home_Check {
 	}
 
 	/**
-	 * The http:// address must send a permanent redirection to the https:// one.
+	 * Result of the redirection from http to https: it must be permanent.
 	 *
-	 * @param array<string, mixed> $args Request arguments.
+	 * @param array<string, mixed> $https Result of measure_https_redirect().
 	 * @return array{id: string, status: string, label: string, message: string}
 	 */
-	private static function https_redirect( array $args ): array {
+	private static function https_item( array $https ): array {
 		$label = __( 'Redirection from http to https', 'eo-seo' );
-		$home  = home_url( '/' );
 
-		if ( ! str_starts_with( $home, 'https://' ) ) {
+		if ( empty( $https['https'] ) ) {
 			return self::item( 'https_redirect', 'warning', $label, __( 'The site does not use HTTPS: nothing to redirect yet.', 'eo-seo' ) );
 		}
-
-		$response = wp_remote_head( 'http://' . substr( $home, 8 ), array_merge( $args, array( 'redirection' => 0 ) ) );
-		if ( is_wp_error( $response ) ) {
+		if ( '' !== (string) ( $https['error'] ?? '' ) ) {
 			/* translators: %s: error message. */
-			return self::item( 'https_redirect', 'warning', $label, sprintf( __( 'The http:// address could not be checked: %s', 'eo-seo' ), $response->get_error_message() ) );
+			return self::item( 'https_redirect', 'warning', $label, sprintf( __( 'The http:// address could not be checked: %s', 'eo-seo' ), (string) $https['error'] ) );
 		}
 
-		$code     = (int) wp_remote_retrieve_response_code( $response );
-		$location = (string) wp_remote_retrieve_header( $response, 'location' );
-		if ( in_array( $code, array( 301, 308 ), true ) && str_starts_with( $location, 'https://' ) ) {
+		$code = (int) ( $https['code'] ?? 0 );
+		if ( in_array( $code, array( 301, 308 ), true ) && str_starts_with( (string) ( $https['location'] ?? '' ), 'https://' ) ) {
 			return self::item( 'https_redirect', 'good', $label, __( 'The http:// address redirects permanently to https://.', 'eo-seo' ) );
 		}
 
