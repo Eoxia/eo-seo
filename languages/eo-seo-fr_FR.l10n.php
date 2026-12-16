@@ -486,5 +486,6 @@ return array (
     'Page %d' => 'Page %d',
     'A complete, lightweight SEO plugin: metadata, per-page SEO indicator, indexing, structured data, redirections and 404 log.' => 'Une extension SEO complète et légère : métadonnées, indicateur SEO par page, indexation, données structurées, redirections et journal 404.',
     'Eoxia' => 'Eoxia',
+    '%1$s: %2$s → %3$s' => '%1$s : %2$s → %3$s',
   ),
 );

@@ -102,12 +102,11 @@ All the languages that separate words with spaces. It only measures the length o
 
 1. The SEO dashboard: the review of the whole site, with a link to fix each point.
 2. The EO SEO sidebar in the block editor: indicator, Google preview and SEO fields.
-3. The SEO indicator of each content in the lists, with a filter by level.
-4. On the site, the badge of the current page in the admin bar, with the points to fix.
-5. The proposals of the AI, applied by a person.
-6. Redirections, with CSV import and export.
-7. The 404 log, with the redirection of each address in one click.
-8. The settings: title and description templates with variables.
+3. On the site, the badge of the current page in the admin bar, with the points to fix.
+4. The proposals of the AI, applied by a person.
+5. Redirections, with CSV import and export.
+6. The 404 log, with the redirection of each address in one click.
+7. The settings: title and description templates with variables.
 
 == Changelog ==
 

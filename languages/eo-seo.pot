@@ -2126,3 +2126,8 @@ msgstr ""
 msgid "Eoxia"
 msgstr ""
 
+#. translators: 1: field label, 2: value before, 3: value after.
+#: includes/class-proposals.php:382
+#, php-format
+msgid "%1$s: %2$s → %3$s"
+msgstr ""

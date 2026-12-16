@@ -2046,3 +2046,7 @@ msgstr "Une extension SEO complète et légère : métadonnées, indicateur SEO 
 msgid "Eoxia"
 msgstr "Eoxia"
 
+#. translators: 1: field label, 2: value before, 3: value after.
+#: includes/class-proposals.php:382
+msgid "%1$s: %2$s → %3$s"
+msgstr "%1$s : %2$s → %3$s"

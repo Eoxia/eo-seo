@@ -376,10 +376,14 @@ final class Proposals {
 			$fields = Fields::all();
 			foreach ( $item['changes'] as $name => $change ) {
 				$html .= sprintf(
-					'<li><strong>%1$s</strong> : <del>%2$s</del> → <ins>%3$s</ins></li>',
-					esc_html( $fields[ $name ]['label'] ?? $name ),
-					esc_html( self::display_value( $change['before'] ) ),
-					esc_html( self::display_value( $change['after'] ) )
+					'<li>%s</li>',
+					sprintf(
+						/* translators: 1: field label, 2: value before, 3: value after. */
+						esc_html__( '%1$s: %2$s → %3$s', 'eo-seo' ),
+						'<strong>' . esc_html( $fields[ $name ]['label'] ?? $name ) . '</strong>',
+						'<del>' . esc_html( self::display_value( $change['before'] ) ) . '</del>',
+						'<ins>' . esc_html( self::display_value( $change['after'] ) ) . '</ins>'
+					)
 				);
 			}
 		} else {
