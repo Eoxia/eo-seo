@@ -2,7 +2,7 @@
 Contributors: eoxia
 Tags: seo, meta description, sitemap, redirections, schema
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 0.1.0
 License: GPLv3 or later
@@ -12,18 +12,22 @@ A complete and lightweight SEO plugin: metadata, per-page SEO indicator, indexin
 
 == Description ==
 
-EO SEO covers every important part of SEO without turning into a maze of settings. It relies on the WordPress APIs first (document title, robots, canonical, native sitemaps, virtual robots.txt) and adds nothing to the front but the tags search engines read: no script, no style.
+EO SEO covers every important part of SEO without turning into a maze of settings. It relies on the WordPress APIs first (document title, robots, canonical, native sitemaps, virtual robots.txt) and adds nothing to the front but the tags search engines read: no script and no style for visitors.
 
 = Metadata =
 
 * SEO title, meta description, focus keyphrase, noindex, canonical URL and social sharing (Open Graph, X cards) for every content and term.
 * Title and description templates per post type, taxonomy and archive, with variables (%title%, %sitename%, %sep%, %excerpt%, %term%, %page%…).
 * Default sharing image.
-* An "EO SEO" panel in the block editor with a Google preview and character counters.
+* An "EO SEO" sidebar in the block editor, opened from a badge in its top bar: Google preview, character counters, indicator and checks. Classic editor and term screens get an SEO box.
 
 = Per-page SEO indicator =
 
 A red, orange or green badge in the editor and in the content lists ("9/12 points OK"), with the points to fix: title and description (length, duplicates), focus keyphrase (title, address, introduction, competing pages), content length, headings, alternative texts, internal links, orphan pages, broken internal links, and a light readability review valid in every language (long sentences and paragraphs, text without subheadings).
+
+The checks are sorted into Google recommendations, good practices, readability and advice: advice is shown but never lowers the score. Categories, tags and other terms get their own indicator (thin archive, no introduction, no meta description, duplicate title). Checks that depend on other contents (duplicates, orphan pages) are refreshed by a scan of the site, every night and a few minutes after a change.
+
+On the site itself, logged-in editors see the badge of the current page in the admin bar, with the points to fix.
 
 = Indexing =
 
@@ -31,7 +35,7 @@ A red, orange or green badge in the editor and in the content lists ("9/12 point
 * WordPress sitemap without noindex contents, with the date of last modification.
 * Virtual robots.txt rules. No file is ever written on the server.
 * Internal search and date archives in noindex, attachment pages redirected to the file, optional cleanup of the head and feeds.
-* Google Search Console and Bing verification.
+* Verification of the site for Google Search Console, Bing Webmaster Tools, Ahrefs, Pinterest, Facebook, Yandex and Baidu.
 
 = Structured data =
 
@@ -46,11 +50,13 @@ One JSON-LD graph: website, organization, local business or person (logo, addres
 
 = Dashboard =
 
-A review of the whole site with a link to fix each point.
+A review of the whole site with a link to fix each point: settings (visibility, permalinks, HTTPS, site icon, identity), indexing (robots.txt, sitemap, redirection from http to https, HTML of the home page, H1 headings of the templates), contents and terms by indicator level, 404 errors to handle and images without alternative text.
 
 = Works with EO Tools =
 
-EO SEO registers abilities (WordPress Abilities API) that the AI connected to EO Tools uses to audit the site and propose changes. The AI never changes the live site: its proposals are applied by a person.
+EO SEO registers abilities (WordPress Abilities API) that the AI connected to EO Tools uses to audit the site and propose changes. The AI never changes the live site: it may only fill in the SEO fields of drafts. For published contents, terms and redirections it sends proposals, which a person reviews in EO SEO › Proposals (before and after, applied one by one or in batch). A proposal whose value changed in the meantime is flagged, and proposals expire after 30 days.
+
+EO SEO works without EO Tools: these abilities are simply not used.
 
 = Other SEO plugins =
 
@@ -58,7 +64,11 @@ When Yoast SEO, SEOKEY, Rank Math, SEOPress, All in One SEO or The SEO Framework
 
 = Privacy =
 
-EO SEO makes no request to any external service and stores no IP address.
+EO SEO makes no request to any external service and stores no IP address. The only requests it makes are to the site itself, to check the home page and the redirection from http to https.
+
+= Multisite =
+
+EO SEO works on multisite networks: each site has its own settings, redirections and 404 log.
 
 == Installation ==
 
@@ -74,7 +84,30 @@ No. robots.txt stays virtual, generated by WordPress. If a physical robots.txt f
 
 = What happens to my data when I delete the plugin? =
 
-It is kept, unless you check "Delete all EO SEO data" in EO SEO › Settings › Tools.
+It is kept, unless you check "Delete all EO SEO data" in EO SEO › Settings › Tools. Your contents are never deleted.
+
+= Can I use EO SEO with Yoast SEO or another SEO plugin? =
+
+Yes, but not both on the front: while another SEO plugin is active, EO SEO prints no tag and hides its editor panel, so that nothing is duplicated. Its redirections and its 404 log keep working. An import from Yoast SEO and SEOKEY is planned.
+
+= Does the AI change my site on its own? =
+
+No. With EO Tools, the AI reads the audits and prepares changes. Only the SEO fields of drafts are written directly; everything that is online waits for a person to apply it.
+
+= Which languages does the readability review support? =
+
+All the languages that separate words with spaces. It only measures the length of sentences, paragraphs and sections, which does not depend on the language.
+
+== Screenshots ==
+
+1. The SEO dashboard: the review of the whole site, with a link to fix each point.
+2. The EO SEO sidebar in the block editor: indicator, Google preview and SEO fields.
+3. The SEO indicator of each content in the lists, with a filter by level.
+4. On the site, the badge of the current page in the admin bar, with the points to fix.
+5. The proposals of the AI, applied by a person.
+6. Redirections, with CSV import and export.
+7. The 404 log, with the redirection of each address in one click.
+8. The settings: title and description templates with variables.
 
 == Changelog ==
 

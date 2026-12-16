@@ -12,3 +12,4 @@ CLAUDE.md
 composer.json
 composer.lock
 phpunit.xml.dist
+/.wordpress-org

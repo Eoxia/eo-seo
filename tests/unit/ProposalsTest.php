@@ -40,6 +40,18 @@ final class ProposalsTest extends TestCase {
 	}
 
 	/**
+	 * The date of a pending proposal is the time it was made (WordPress leaves its GMT date empty).
+	 */
+	public function test_date_of_a_pending_proposal(): void {
+		update_option( 'timezone_string', 'Europe/Paris' );
+		$page = $this->publish();
+
+		$id = Proposals::propose_fields( 'post', $page->ID, array( 'title' => 'Proposed title' ) );
+
+		$this->assertEqualsWithDelta( time(), Proposals::get( $id )['created'], 5 );
+	}
+
+	/**
 	 * Unknown fields and proposals without change are refused.
 	 */
 	public function test_refused_proposals(): void {

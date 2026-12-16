@@ -217,6 +217,7 @@ final class Admin_Bar {
 			#wpadminbar #wp-admin-bar-eo-seo .ab-submenu { width: 420px; max-width: 90vw; }
 			#wpadminbar #wp-admin-bar-eo-seo .ab-submenu .ab-item { height: auto; min-height: 26px; padding-top: 4px; padding-bottom: 4px; line-height: 18px; white-space: normal; }
 			#wpadminbar .eo-seo-ab-line { display: block; }
+			#wpadminbar #wp-admin-bar-eo-seo .ab-submenu .eo-seo-ab-line, #wpadminbar #wp-admin-bar-eo-seo .ab-submenu .eo-seo-ab-line * { line-height: 18px; }
 			#wpadminbar .eo-seo-ab-line .eo-seo-ab-dot { margin-right: 6px; }
 			#wpadminbar .eo-seo-ab-line strong { font-weight: 600; }
 			@media screen and (max-width: 782px) {

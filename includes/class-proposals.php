@@ -233,7 +233,8 @@ final class Proposals {
 			'id'       => $post->ID,
 			'title'    => $post->post_title,
 			'status'   => $post->post_status,
-			'created'  => (int) get_post_time( 'U', true, $post ),
+			// A pending post has no GMT date yet: read the local one, in the timezone of the site.
+			'created'  => (int) get_post_datetime( $post, 'date', 'local' )?->getTimestamp(),
 			'author'   => (int) $post->post_author,
 			'conflict' => self::conflict( $payload ),
 		);
