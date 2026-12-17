@@ -24,6 +24,11 @@ $eo_seo_address  = array(
 	'country'     => __( 'Country', 'eo-seo' ),
 	'phone'       => __( 'Phone', 'eo-seo' ),
 );
+// Days of the week in the language of the site, Monday first (WP_Locale counts from Sunday = 0).
+$eo_seo_days = array();
+foreach ( EoSeo\Settings::DAYS as $eo_seo_i => $eo_seo_day ) {
+	$eo_seo_days[ $eo_seo_day ] = $GLOBALS['wp_locale']->get_weekday( ( $eo_seo_i + 1 ) % 7 );
+}
 ?>
 <section class="eo-seo-card">
 	<header class="eo-seo-card__head">
@@ -67,6 +72,54 @@ $eo_seo_address  = array(
 			</div>
 		<?php endforeach; ?>
 	</div>
+</section>
+
+<section class="eo-seo-card" data-eo-seo-local-business<?php echo 'local_business' === $eo_seo_identity['type'] ? '' : ' hidden'; ?>>
+	<header class="eo-seo-card__head">
+		<h2 class="eo-seo-card__title"><?php esc_html_e( 'Opening hours', 'eo-seo' ); ?></h2>
+		<p><?php esc_html_e( 'Shown by Google in the local results. Leave the second range empty for a day without a break.', 'eo-seo' ); ?></p>
+	</header>
+	<div class="eo-seo-hours" data-eo-seo-hours>
+		<?php foreach ( $eo_seo_days as $eo_seo_day => $eo_seo_day_label ) : ?>
+			<?php
+			$eo_seo_ranges = $eo_seo_identity['hours'][ $eo_seo_day ] ?? array();
+			$eo_seo_field  = $eo_seo_name . '[hours][' . $eo_seo_day . ']';
+			$eo_seo_slots  = max( 2, count( $eo_seo_ranges ) );
+			?>
+			<div class="eo-seo-hours__day" data-eo-seo-day="<?php echo esc_attr( $eo_seo_day ); ?>">
+				<span class="eo-seo-hours__name"><?php echo esc_html( $eo_seo_day_label ); ?></span>
+				<?php EoSeo\Admin\Ui::toggle( $eo_seo_field . '[open]', (bool) $eo_seo_ranges, _x( 'Open', 'opening hours: open that day', 'eo-seo' ) ); ?>
+				<div class="eo-seo-hours__ranges" data-eo-seo-ranges<?php echo $eo_seo_ranges ? '' : ' hidden'; ?>>
+					<?php for ( $eo_seo_i = 0; $eo_seo_i < $eo_seo_slots; $eo_seo_i++ ) : ?>
+						<span class="eo-seo-hours__range">
+							<?php foreach ( array( 'opens', 'closes' ) as $eo_seo_bound ) : ?>
+								<?php if ( 'closes' === $eo_seo_bound ) : ?>
+									<span aria-hidden="true">–</span>
+								<?php endif; ?>
+								<label class="screen-reader-text" for="<?php echo esc_attr( "eo-seo-hours-{$eo_seo_day}-{$eo_seo_i}-{$eo_seo_bound}" ); ?>">
+									<?php
+									if ( 'opens' === $eo_seo_bound ) {
+										/* translators: 1: day of the week, 2: number of the time range. */
+										$eo_seo_label = sprintf( __( '%1$s, range %2$d, opens at', 'eo-seo' ), $eo_seo_day_label, $eo_seo_i + 1 );
+									} else {
+										/* translators: 1: day of the week, 2: number of the time range. */
+										$eo_seo_label = sprintf( __( '%1$s, range %2$d, closes at', 'eo-seo' ), $eo_seo_day_label, $eo_seo_i + 1 );
+									}
+									echo esc_html( $eo_seo_label );
+									?>
+								</label>
+								<input type="time" step="60" class="eo-seo-input eo-seo-input--time" id="<?php echo esc_attr( "eo-seo-hours-{$eo_seo_day}-{$eo_seo_i}-{$eo_seo_bound}" ); ?>" name="<?php echo esc_attr( "{$eo_seo_field}[ranges][{$eo_seo_i}][{$eo_seo_bound}]" ); ?>" value="<?php echo esc_attr( $eo_seo_ranges[ $eo_seo_i ][ $eo_seo_bound ] ?? '' ); ?>" />
+							<?php endforeach; ?>
+						</span>
+					<?php endfor; ?>
+				</div>
+				<span class="eo-seo-hours__closed" data-eo-seo-closed<?php echo $eo_seo_ranges ? ' hidden' : ''; ?>><?php esc_html_e( 'Closed', 'eo-seo' ); ?></span>
+			</div>
+		<?php endforeach; ?>
+	</div>
+	<p>
+		<button type="button" class="eo-seo-button eo-seo-button--small" data-eo-seo-copy-monday hidden><?php esc_html_e( 'Same hours from Monday to Friday', 'eo-seo' ); ?></button>
+	</p>
 </section>
 
 <p class="eo-seo-help">

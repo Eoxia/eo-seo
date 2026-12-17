@@ -162,9 +162,52 @@ final class Schema {
 			if ( '' !== $settings['phone'] ) {
 				$node['telephone'] = $settings['phone'];
 			}
+			$hours = self::opening_hours( (array) ( $settings['hours'] ?? array() ) );
+			if ( $hours ) {
+				$node['openingHoursSpecification'] = $hours;
+			}
 		}
 
 		return $node;
+	}
+
+	/**
+	 * OpeningHoursSpecification of the opening hours: the days with the same
+	 * ranges are grouped ("Monday to Friday, 09:00–12:00 and 14:00–18:00").
+	 *
+	 * @param array<string, list<array{opens: string, closes: string}>> $hours Ranges per day.
+	 * @return list<array<string, mixed>>
+	 */
+	public static function opening_hours( array $hours ): array {
+		$groups = array();
+		foreach ( Settings::DAYS as $day ) {
+			$ranges = $hours[ $day ] ?? array();
+			if ( ! $ranges ) {
+				continue; // Closed: a day left out is closed for Google.
+			}
+			$key = (string) wp_json_encode( $ranges );
+			if ( ! isset( $groups[ $key ] ) ) {
+				$groups[ $key ] = array(
+					'ranges' => $ranges,
+					'days'   => array(),
+				);
+			}
+			$groups[ $key ]['days'][] = ucfirst( $day );
+		}
+
+		$specs = array();
+		foreach ( $groups as $group ) {
+			foreach ( $group['ranges'] as $range ) {
+				$specs[] = array(
+					'@type'     => 'OpeningHoursSpecification',
+					'dayOfWeek' => $group['days'],
+					'opens'     => $range['opens'],
+					'closes'    => $range['closes'],
+				);
+			}
+		}
+
+		return $specs;
 	}
 
 	/**

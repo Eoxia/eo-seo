@@ -34,6 +34,16 @@ final class Settings {
 	public const SEPARATORS = array( '-', '–', '—', '|', '·', '•', '/', '»' );
 
 	/**
+	 * Days of the opening hours, as schema.org names them (lower case).
+	 */
+	public const DAYS = array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' );
+
+	/**
+	 * Most time ranges kept for one day.
+	 */
+	public const MAX_RANGES = 4;
+
+	/**
 	 * Settings merged with the defaults, cached for the request.
 	 *
 	 * @var array<string, mixed>|null
@@ -312,6 +322,7 @@ final class Settings {
 				'city'        => '',
 				'country'     => '',
 				'phone'       => '',
+				'hours'       => array_fill_keys( self::DAYS, array() ),
 			),
 			'verification'        => array_fill_keys( array_keys( self::verification_tools() ), '' ),
 			'not_found_retention' => 90,
@@ -416,6 +427,31 @@ final class Settings {
 						'city'        => array( 'type' => 'string' ),
 						'country'     => array( 'type' => 'string' ),
 						'phone'       => array( 'type' => 'string' ),
+						'hours'       => array(
+							'type'        => 'object',
+							'description' => 'Opening hours of a local business, per day: a list of time ranges, 24-hour "HH:MM" (closes before opens = past midnight). An empty list = closed that day. A day sent replaces its ranges.',
+							'properties'  => array_fill_keys(
+								self::DAYS,
+								array(
+									'type'     => 'array',
+									'maxItems' => self::MAX_RANGES,
+									'items'    => array(
+										'type'       => 'object',
+										'properties' => array(
+											'opens'  => array(
+												'type'    => 'string',
+												'pattern' => '^([01]?[0-9]|2[0-3]):[0-5][0-9]$',
+											),
+											'closes' => array(
+												'type'    => 'string',
+												'pattern' => '^([01]?[0-9]|2[0-3]):[0-5][0-9]$',
+											),
+										),
+										'required'   => array( 'opens', 'closes' ),
+									),
+								)
+							),
+						),
 					),
 				),
 				'verification'        => array(
@@ -459,7 +495,7 @@ final class Settings {
 			}
 			// Partial nested values: the missing sub-keys keep their current value.
 			if ( is_array( $value ) && is_array( $current[ $key ] ) && ! array_is_list( $current[ $key ] ) ) {
-				$value = array_replace_recursive( $current[ $key ], $value );
+				$value = self::replace_nested( $current[ $key ], $value );
 			}
 			$next[ $key ] = self::sanitize_value( $key, $value, $current[ $key ] );
 		}
@@ -480,6 +516,30 @@ final class Settings {
 		}
 
 		return $made;
+	}
+
+	/**
+	 * Partial update of a nested setting: the keys sent replace the current ones,
+	 * the missing keys are kept. A list (the ranges of a day…) is replaced as a
+	 * whole, never merged item by item.
+	 *
+	 * @param array<mixed> $current Current value.
+	 * @param array<mixed> $changes Sent value.
+	 * @return array<mixed>
+	 */
+	private static function replace_nested( array $current, array $changes ): array {
+		foreach ( $changes as $key => $value ) {
+			$is_object = isset( $current[ $key ] ) && is_array( $current[ $key ] ) && ! array_is_list( $current[ $key ] );
+			if ( $is_object && array() === $value ) {
+				continue; // "{}" sent for an object: nothing to change.
+			}
+			if ( $is_object && is_array( $value ) && ! array_is_list( $value ) ) {
+				$value = self::replace_nested( $current[ $key ], $value );
+			}
+			$current[ $key ] = $value;
+		}
+
+		return $current;
 	}
 
 	/**
@@ -725,6 +785,7 @@ final class Settings {
 					'city'        => sanitize_text_field( (string) ( $value['city'] ?? '' ) ),
 					'country'     => sanitize_text_field( (string) ( $value['country'] ?? '' ) ),
 					'phone'       => sanitize_text_field( (string) ( $value['phone'] ?? '' ) ),
+					'hours'       => self::sanitize_hours( $value['hours'] ?? array() ),
 				);
 
 			case 'verification':
@@ -737,6 +798,56 @@ final class Settings {
 		}
 
 		return $previous;
+	}
+
+	/**
+	 * Opening hours: per day, the valid time ranges sorted by opening time.
+	 *
+	 * A day is either a list of ranges (abilities), or the shape of the settings
+	 * form: array( 'open' => '1', 'ranges' => list ). A closed day keeps no range.
+	 *
+	 * @param mixed $value Submitted hours.
+	 * @return array<string, list<array{opens: string, closes: string}>>
+	 */
+	public static function sanitize_hours( mixed $value ): array {
+		$value = (array) $value;
+		$clean = array();
+
+		foreach ( self::DAYS as $day ) {
+			$ranges = (array) ( $value[ $day ] ?? array() );
+			if ( array_key_exists( 'ranges', $ranges ) ) {
+				$ranges = empty( $ranges['open'] ) ? array() : (array) $ranges['ranges'];
+			}
+
+			$day_ranges = array();
+			foreach ( $ranges as $range ) {
+				$opens  = self::sanitize_time( (string) ( $range['opens'] ?? '' ) );
+				$closes = self::sanitize_time( (string) ( $range['closes'] ?? '' ) );
+				if ( '' !== $opens && '' !== $closes && $opens !== $closes ) {
+					$day_ranges[ $opens . $closes ] = array(
+						'opens'  => $opens,
+						'closes' => $closes,
+					);
+				}
+			}
+			ksort( $day_ranges );
+			$clean[ $day ] = array_slice( array_values( $day_ranges ), 0, self::MAX_RANGES );
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * A time of day as "HH:MM" (24-hour), else empty.
+	 *
+	 * @param string $time Typed time ("9:00", "09:00", "09:00:00").
+	 */
+	private static function sanitize_time( string $time ): string {
+		if ( ! preg_match( '/^\s*([01]?\d|2[0-3])[:hH]([0-5]\d)(?::[0-5]\d)?\s*$/', $time, $parts ) ) {
+			return '';
+		}
+
+		return sprintf( '%02d:%s', (int) $parts[1], $parts[2] );
 	}
 
 	/**

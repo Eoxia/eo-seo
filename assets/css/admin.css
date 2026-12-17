@@ -291,6 +291,7 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 
 @media (max-width: 960px) {
 	.eo-seo-settings { grid-template-columns: 1fr; }
+	.eo-seo-settings .eo-seo-sidenav { position: static; } /* Stacked above the form: sticky, it would cover it. */
 }
 
 .eo-seo-sidenav {
@@ -429,6 +430,24 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 
 .eo-seo-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 20px; }
 .eo-seo-form-row--wide { grid-column: 1 / -1; }
+
+/* Opening hours: one line per day. */
+.eo-seo-hours__day { display: grid; grid-template-columns: 110px 110px 1fr; align-items: center; gap: 4px 16px; min-height: 52px; border-bottom: 1px solid var(--eo-seo-border); }
+.eo-seo-hours__name { font-weight: 500; }
+.eo-seo-hours__name::first-letter { text-transform: uppercase; } /* "lundi" in French. */
+.eo-seo-hours__day .eo-seo-switch { padding: 6px 0; }
+.eo-seo-hours__ranges { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 6px 0; }
+.eo-seo-hours__range { display: inline-flex; align-items: center; gap: 6px; color: var(--eo-seo-muted); }
+.eo-seo-app .eo-seo-input--time { width: auto; min-height: 36px; padding: 4px 8px; }
+.eo-seo-hours__closed { color: var(--eo-seo-muted); }
+.eo-seo-hours__ranges[hidden],
+.eo-seo-hours__closed[hidden] { display: none; }
+
+@media (max-width: 600px) {
+	.eo-seo-hours__day { grid-template-columns: 1fr auto; }
+	.eo-seo-hours__ranges,
+	.eo-seo-hours__closed { grid-column: 1 / -1; }
+}
 
 /* Toggle switch */
 .eo-seo-switch { padding: 10px 0; }

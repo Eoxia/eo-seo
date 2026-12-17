@@ -118,7 +118,7 @@ final class Admin {
 
 		if ( $ours || $classic || ( $screen && 'term' === $screen->base ) ) {
 			wp_enqueue_media();
-			wp_enqueue_script( 'eo-seo-admin', EO_SEO_URL . 'assets/js/admin.js', array( 'wp-api-fetch', 'wp-i18n' ), self::asset_version( 'assets/js/admin.js' ), true );
+			wp_enqueue_script( 'eo-seo-admin', EO_SEO_URL . 'assets/js/admin.js', array( 'wp-a11y', 'wp-api-fetch', 'wp-i18n' ), self::asset_version( 'assets/js/admin.js' ), true );
 			wp_set_script_translations( 'eo-seo-admin', 'eo-seo', EO_SEO_DIR . 'languages' );
 		}
 	}

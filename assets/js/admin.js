@@ -176,12 +176,45 @@
 		}
 	}
 
-	// Address and phone: only for a local business.
+	// Address, phone and opening hours: only for a local business.
 	const types = document.querySelector( '[data-eo-seo-identity-type]' );
-	const address = document.querySelector( '[data-eo-seo-local-business]' );
-	if ( types && address ) {
+	const local = document.querySelectorAll( '[data-eo-seo-local-business]' );
+	if ( types && local.length ) {
 		types.addEventListener( 'change', ( event ) => {
-			address.hidden = 'local_business' !== event.target.value;
+			local.forEach( ( section ) => {
+				section.hidden = 'local_business' !== event.target.value;
+			} );
+		} );
+	}
+
+	// Opening hours: the ranges of an open day, "Closed" otherwise.
+	const hours = document.querySelector( '[data-eo-seo-hours]' );
+	if ( hours ) {
+		const days = [ ...hours.querySelectorAll( '[data-eo-seo-day]' ) ];
+		const sync = ( day ) => {
+			const open = day.querySelector( '.eo-seo-switch__input' ).checked;
+			day.querySelector( '[data-eo-seo-ranges]' ).hidden = ! open;
+			day.querySelector( '[data-eo-seo-closed]' ).hidden = open;
+		};
+		days.forEach( ( day ) => {
+			day.querySelector( '.eo-seo-switch__input' ).addEventListener( 'change', () => sync( day ) );
+		} );
+
+		// Shortcut: Tuesday to Friday take the hours of Monday.
+		const copy = document.querySelector( '[data-eo-seo-copy-monday]' );
+		copy.hidden = false;
+		copy.addEventListener( 'click', () => {
+			const monday = days[ 0 ];
+			const times = [ ...monday.querySelectorAll( 'input[type="time"]' ) ].map( ( input ) => input.value );
+			days.slice( 1, 5 ).forEach( ( day ) => {
+				day.querySelector( '.eo-seo-switch__input' ).checked = monday.querySelector( '.eo-seo-switch__input' ).checked;
+				const inputs = [ ...day.querySelectorAll( 'input[type="time"]' ) ];
+				inputs.forEach( ( input, index ) => {
+					input.value = times[ index ] ?? '';
+				} );
+				sync( day );
+			} );
+			wp.a11y?.speak( __( 'Tuesday to Friday now have the hours of Monday.', 'eo-seo' ) );
 		} );
 	}
 } )();
