@@ -19,7 +19,11 @@ $eo_seo_preview = in_array( $name, array( 'title', 'description' ), true ) ? $na
 ?>
 <div class="eo-seo-box__field">
 	<?php if ( 'checkbox' === $field['input'] ) : ?>
-		<?php EoSeo\Admin\Ui::toggle( $input, (bool) $value, $field['label'], $field['help'] ); ?>
+		<?php if ( isset( $field['switch'] ) ) : ?>
+			<?php EoSeo\Admin\Ui::toggle( $input, (bool) $value, $field['switch']['label'], $field['switch']['help'], true ); ?>
+		<?php else : ?>
+			<?php EoSeo\Admin\Ui::toggle( $input, (bool) $value, $field['label'], $field['help'] ); ?>
+		<?php endif; ?>
 	<?php else : ?>
 		<?php if ( 'image' === $field['input'] ) : ?>
 			<span class="eo-seo-input-label"><?php echo esc_html( $field['label'] ); ?></span>

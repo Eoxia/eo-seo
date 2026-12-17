@@ -66,8 +66,9 @@ defined( 'ABSPATH' ) || exit;
 	EoSeo\Admin\Ui::toggle(
 		$option . '[delete_data]',
 		(bool) $settings['delete_data'],
-		__( 'Delete all EO SEO data when the plugin is deleted', 'eo-seo' ),
-		__( 'SEO fields, redirections, 404 log and settings. Cannot be undone.', 'eo-seo' )
+		__( 'Keep the EO SEO data when the plugin is deleted', 'eo-seo' ),
+		__( 'Turned off, the SEO fields, redirections, 404 log and settings are deleted with the plugin. Cannot be undone.', 'eo-seo' ),
+		true
 	);
 	?>
 </section>

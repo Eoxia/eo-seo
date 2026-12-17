@@ -691,7 +691,7 @@ msgstr ""
 msgid "Set the accounts"
 msgstr ""
 
-#: admin/views/settings-indexing.php:19
+#: admin/views/settings-indexing.php:19 includes/class-fields.php:86
 msgid "Show to search engines"
 msgstr ""
 
@@ -832,27 +832,39 @@ msgid "Optimizations"
 msgstr ""
 
 #: admin/views/settings-indexing.php:76
-msgid "Remove the secondary feeds"
+msgid "Show the secondary feeds"
 msgstr ""
 
 #: admin/views/settings-indexing.php:76
-msgid "Comments, categories, tags… links in the <head>."
+msgid "Links to the feeds of the comments, categories, tags… in the <head>. Turned off, they are removed."
 msgstr ""
 
 #: admin/views/settings-indexing.php:77
-msgid "Remove the useless links of the <head>"
+msgid "Show the technical links of the <head>"
 msgstr ""
 
 #: admin/views/settings-indexing.php:77
-msgid "RSD, shortlink, generator, REST API, oEmbed."
+msgid "RSD, shortlink, generator, REST API, oEmbed: useless to search engines. Turned off, they are removed."
 msgstr ""
 
 #: admin/views/settings-indexing.php:78
-msgid "Add nofollow to the \"Reply\" links of comments"
+msgid "Let search engines follow the \"Reply\" links of comments"
 msgstr ""
 
 #: admin/views/settings-indexing.php:78
-msgid "Keeps the ?replytocom= addresses out of the index."
+msgid "Turned off (recommended), they get a nofollow: the ?replytocom= addresses stay out of the index."
+msgstr ""
+
+#: admin/views/settings-tools.php:69
+msgid "Keep the EO SEO data when the plugin is deleted"
+msgstr ""
+
+#: admin/views/settings-tools.php:70
+msgid "Turned off, the SEO fields, redirections, 404 log and settings are deleted with the plugin. Cannot be undone."
+msgstr ""
+
+#: includes/class-fields.php:87
+msgid "Turned off, the page is set to noindex and left out of the sitemap."
 msgstr ""
 
 #: admin/views/settings-social.php:17
@@ -923,14 +935,6 @@ msgstr ""
 
 #: admin/views/settings-tools.php:63
 msgid "Uninstallation"
-msgstr ""
-
-#: admin/views/settings-tools.php:69
-msgid "Delete all EO SEO data when the plugin is deleted"
-msgstr ""
-
-#: admin/views/settings-tools.php:70
-msgid "SEO fields, redirections, 404 log and settings. Cannot be undone."
 msgstr ""
 
 #: admin/views/settings-webmaster.php:15

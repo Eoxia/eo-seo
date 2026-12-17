@@ -81,6 +81,11 @@ final class Fields {
 				'input' => 'checkbox',
 				'label' => __( 'Hide from search engines (noindex)', 'eo-seo' ),
 				'help'  => '',
+				// Shown as a positive switch (on = shown to search engines); the label above names the stored value.
+				'switch' => array(
+					'label' => __( 'Show to search engines', 'eo-seo' ),
+					'help'  => __( 'Turned off, the page is set to noindex and left out of the sitemap.', 'eo-seo' ),
+				),
 			),
 			'canonical'      => array(
 				'meta'  => '_eo_seo_canonical',

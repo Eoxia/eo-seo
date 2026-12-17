@@ -211,4 +211,53 @@ final class SettingsTest extends TestCase {
 		$this->assertFalse( Settings::sanitize_value( 'noindex_search', '0', true ) );
 		$this->assertTrue( Settings::sanitize_value( 'noindex_search', '1', false ) );
 	}
+
+	/**
+	 * Every switch of the settings is positive: on shows or keeps, off removes or hides.
+	 * Each case: setting, value posted when the switch is off, stored value expected.
+	 */
+	public function test_positive_switches_store_the_right_value(): void {
+		$settings = Settings::all(); // Variables of the view.
+		$option   = Settings::OPTION;
+		ob_start();
+		require EO_SEO_DIR . 'admin/views/settings-tools.php';
+		$html = (string) ob_get_clean();
+		$this->assertMatchesRegularExpression( '/name="eo_seo_settings\[delete_data\]" value="1"/', $html, 'Off posts "delete the data".' );
+		$this->assertMatchesRegularExpression( "/type=\"checkbox\"[^>]+delete_data\][^>]+value=\"0\"\\s*checked='checked'/", $html, 'Kept by default.' );
+
+		$current = Settings::all();
+		$saved   = Settings::sanitize_input(
+			array(
+				'_tab'    => 'indexing',
+				'cleanup' => array(
+					'extra_feeds'   => '0', // Shown (on).
+					'head_links'    => '1', // Removed (off).
+					'replytocom'    => '1', // Nofollow (off).
+					'comment_pages' => '0', // Shown (on).
+				),
+			) + array_intersect_key( $current, array_flip( Settings::TABS['indexing'] ) )
+		);
+		$this->assertSame(
+			array(
+				'extra_feeds'   => false,
+				'head_links'    => true,
+				'replytocom'    => true,
+				'comment_pages' => false,
+			),
+			$saved['cleanup']
+		);
+	}
+
+	/**
+	 * The noindex field of the contents and terms is a "Show to search engines" switch.
+	 */
+	public function test_noindex_field_is_a_positive_switch(): void {
+		ob_start();
+		Ui::field( 'noindex', \EoSeo\Fields::all()['noindex'], true );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Show to search engines', $html );
+		$this->assertStringContainsString( 'type="hidden" name="eo_seo[noindex]" value="1"', $html );
+		$this->assertDoesNotMatchRegularExpression( '/checked=/', $html, 'In noindex: the switch is off.' );
+	}
 }

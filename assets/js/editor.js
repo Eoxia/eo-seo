@@ -139,7 +139,11 @@
 		};
 
 		if ( 'checkbox' === field.input ) {
-			return el( 'div', { className: 'eo-seo-editor-field' }, el( ToggleControl, { ...common, checked: !! value, onChange } ) );
+			// A positive switch ("Show to search engines") over a negative value (noindex): reversed.
+			const toggle = field.switch
+				? { ...common, label: field.switch.label, help: field.switch.help, checked: ! value, onChange: ( checked ) => onChange( ! checked ) }
+				: { ...common, checked: !! value, onChange };
+			return el( 'div', { className: 'eo-seo-editor-field' }, el( ToggleControl, toggle ) );
 		}
 
 		if ( 'image' === field.input ) {

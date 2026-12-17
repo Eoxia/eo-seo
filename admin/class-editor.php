@@ -128,6 +128,9 @@ final class Editor {
 				'min'   => $field['min'] ?? null,
 				'max'   => $field['max'] ?? null,
 			);
+			if ( isset( $field['switch'] ) ) {
+				$fields[ $name ]['switch'] = $field['switch'];
+			}
 		}
 
 		wp_add_inline_script(

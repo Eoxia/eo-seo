@@ -73,9 +73,9 @@ use EoSeo\Admin\Ui;
 		<h2 class="eo-seo-card__title"><?php esc_html_e( 'Optimizations', 'eo-seo' ); ?></h2>
 	</header>
 	<?php
-	Ui::toggle( $option . '[cleanup][extra_feeds]', ! empty( $settings['cleanup']['extra_feeds'] ), __( 'Remove the secondary feeds', 'eo-seo' ), __( 'Comments, categories, tags… links in the <head>.', 'eo-seo' ) );
-	Ui::toggle( $option . '[cleanup][head_links]', ! empty( $settings['cleanup']['head_links'] ), __( 'Remove the useless links of the <head>', 'eo-seo' ), __( 'RSD, shortlink, generator, REST API, oEmbed.', 'eo-seo' ) );
-	Ui::toggle( $option . '[cleanup][replytocom]', ! empty( $settings['cleanup']['replytocom'] ), __( 'Add nofollow to the "Reply" links of comments', 'eo-seo' ), __( 'Keeps the ?replytocom= addresses out of the index.', 'eo-seo' ) );
+	Ui::toggle( $option . '[cleanup][extra_feeds]', ! empty( $settings['cleanup']['extra_feeds'] ), __( 'Show the secondary feeds', 'eo-seo' ), __( 'Links to the feeds of the comments, categories, tags… in the <head>. Turned off, they are removed.', 'eo-seo' ), true );
+	Ui::toggle( $option . '[cleanup][head_links]', ! empty( $settings['cleanup']['head_links'] ), __( 'Show the technical links of the <head>', 'eo-seo' ), __( 'RSD, shortlink, generator, REST API, oEmbed: useless to search engines. Turned off, they are removed.', 'eo-seo' ), true );
+	Ui::toggle( $option . '[cleanup][replytocom]', ! empty( $settings['cleanup']['replytocom'] ), __( 'Let search engines follow the "Reply" links of comments', 'eo-seo' ), __( 'Turned off (recommended), they get a nofollow: the ?replytocom= addresses stay out of the index.', 'eo-seo' ), true );
 	Ui::toggle( $option . '[cleanup][comment_pages]', ! empty( $settings['cleanup']['comment_pages'] ), __( 'Show the pages of comments', 'eo-seo' ), __( 'When comments are split into pages (Settings › Discussion), pages 2, 3… repeat the content. Turned off (recommended), they are set to noindex.', 'eo-seo' ), true );
 	?>
 </section>

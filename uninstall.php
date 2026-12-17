@@ -8,7 +8,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 /**
- * Deletes the data of the current site when "Delete all EO SEO data" is checked.
+ * Deletes the data of the current site when "Keep the EO SEO data" is turned off (delete_data).
  */
 function eo_seo_uninstall_site(): void {
 	global $wpdb;
