@@ -105,9 +105,15 @@ final class Ui {
 	 * @param bool   $checked Whether it is on.
 	 * @param string $label   Label.
 	 * @param string $help    Help text.
+	 * @param bool   $reverse Whether the switch shows the opposite of the stored
+	 *                        value (a "Show…" switch over a "noindex" setting):
+	 *                        on posts 0, off posts 1.
 	 */
-	public static function toggle( string $name, bool $checked, string $label, string $help = '' ): void {
-		$id = 'eo-seo-' . md5( $name );
+	public static function toggle( string $name, bool $checked, string $label, string $help = '', bool $reverse = false ): void {
+		$id      = 'eo-seo-' . md5( $name );
+		$checked = $reverse ? ! $checked : $checked;
+		$on      = $reverse ? '0' : '1';
+		$off     = $reverse ? '1' : '0';
 		include EO_SEO_DIR . 'admin/views/partials/toggle.php';
 	}
 }

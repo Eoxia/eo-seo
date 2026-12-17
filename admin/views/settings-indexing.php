@@ -45,8 +45,8 @@ use EoSeo\Admin\Ui;
 		<h2 class="eo-seo-card__title"><?php esc_html_e( 'Pages without value for search engines', 'eo-seo' ); ?></h2>
 	</header>
 	<?php
-	Ui::toggle( $option . '[noindex_search]', (bool) $settings['noindex_search'], __( 'Hide the internal search results', 'eo-seo' ), __( 'Recommended: these pages are endless and thin.', 'eo-seo' ) );
-	Ui::toggle( $option . '[noindex_date]', (bool) $settings['noindex_date'], __( 'Hide the date archives', 'eo-seo' ), __( 'They repeat the contents of the categories.', 'eo-seo' ) );
+	Ui::toggle( $option . '[noindex_search]', (bool) $settings['noindex_search'], __( 'Show the internal search results', 'eo-seo' ), __( 'Turned off (recommended), they are set to noindex: these pages are endless and thin.', 'eo-seo' ), true );
+	Ui::toggle( $option . '[noindex_date]', (bool) $settings['noindex_date'], __( 'Show the date archives', 'eo-seo' ), __( 'Turned off (recommended), they are set to noindex: they repeat the contents of the categories.', 'eo-seo' ), true );
 	Ui::toggle( $option . '[author_archives]', (bool) $settings['author_archives'], __( 'Keep the author archives', 'eo-seo' ), __( 'Turned off, they redirect to the home page. Useful on a site with a single author.', 'eo-seo' ) );
 	Ui::toggle( $option . '[attachment_pages]', (bool) get_option( 'wp_attachment_pages_enabled' ), __( 'Keep the attachment pages', 'eo-seo' ), __( 'Turned off (recommended), they redirect to the file.', 'eo-seo' ) );
 	?>
@@ -76,6 +76,6 @@ use EoSeo\Admin\Ui;
 	Ui::toggle( $option . '[cleanup][extra_feeds]', ! empty( $settings['cleanup']['extra_feeds'] ), __( 'Remove the secondary feeds', 'eo-seo' ), __( 'Comments, categories, tags… links in the <head>.', 'eo-seo' ) );
 	Ui::toggle( $option . '[cleanup][head_links]', ! empty( $settings['cleanup']['head_links'] ), __( 'Remove the useless links of the <head>', 'eo-seo' ), __( 'RSD, shortlink, generator, REST API, oEmbed.', 'eo-seo' ) );
 	Ui::toggle( $option . '[cleanup][replytocom]', ! empty( $settings['cleanup']['replytocom'] ), __( 'Add nofollow to the "Reply" links of comments', 'eo-seo' ), __( 'Keeps the ?replytocom= addresses out of the index.', 'eo-seo' ) );
-	Ui::toggle( $option . '[cleanup][comment_pages]', ! empty( $settings['cleanup']['comment_pages'] ), __( 'Hide the pages of comments', 'eo-seo' ), __( 'When comments are split into pages (Settings › Discussion), pages 2, 3… repeat the content: they are set to noindex.', 'eo-seo' ) );
+	Ui::toggle( $option . '[cleanup][comment_pages]', ! empty( $settings['cleanup']['comment_pages'] ), __( 'Show the pages of comments', 'eo-seo' ), __( 'When comments are split into pages (Settings › Discussion), pages 2, 3… repeat the content. Turned off (recommended), they are set to noindex.', 'eo-seo' ), true );
 	?>
 </section>
