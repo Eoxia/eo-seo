@@ -1,0 +1,276 @@
+<?php
+/**
+ * Alternative texts in the list view of the media library.
+ *
+ * @package EoSeo
+ */
+
+namespace EoSeo\Admin;
+
+use EoSeo\Media_Usage;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Adds to the native media library (list view) a filter "with / without alternative text",
+ * an "Alternative text" column edited in place (saved through the REST API of WordPress),
+ * and the contents that show each image.
+ */
+final class Media_Alt {
+
+	/**
+	 * Query argument of the filter.
+	 */
+	const FILTER = 'eo_seo_alt';
+
+	/**
+	 * Uses shown under an image before "and N more".
+	 */
+	const MAX_USES = 5;
+
+	/**
+	 * Uses of the images of the current page, keyed by attachment ID.
+	 *
+	 * @var array<int, array<int, array<string, mixed>>>|null
+	 */
+	private static ?array $usage = null;
+
+	/**
+	 * Hooks.
+	 */
+	public static function init(): void {
+		add_filter( 'manage_media_columns', array( self::class, 'columns' ) );
+		add_action( 'manage_media_custom_column', array( self::class, 'cell' ), 10, 2 );
+		add_action( 'restrict_manage_posts', array( self::class, 'filter_dropdown' ) );
+		add_action( 'pre_get_posts', array( self::class, 'filter_query' ) );
+		add_action( 'admin_notices', array( self::class, 'filter_notice' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
+	}
+
+	/**
+	 * Address of the list of the images without alternative text (dashboard link).
+	 */
+	public static function missing_url(): string {
+		return add_query_arg(
+			array(
+				'mode'       => 'list',
+				self::FILTER => 'missing',
+			),
+			admin_url( 'upload.php' )
+		);
+	}
+
+	/**
+	 * Filter values and their labels.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function filters(): array {
+		return array(
+			'missing' => __( 'Without alternative text', 'eo-seo' ),
+			'filled'  => __( 'With alternative text', 'eo-seo' ),
+		);
+	}
+
+	/**
+	 * Column, placed after the file name.
+	 *
+	 * @param array<string, string> $columns Columns.
+	 * @return array<string, string>
+	 */
+	public static function columns( array $columns ): array {
+		$added = array();
+		foreach ( $columns as $key => $label ) {
+			$added[ $key ] = $label;
+			if ( 'title' === $key ) {
+				$added['eo_seo_alt'] = __( 'Alternative text', 'eo-seo' );
+			}
+		}
+
+		return isset( $added['eo_seo_alt'] ) ? $added : $columns + array( 'eo_seo_alt' => __( 'Alternative text', 'eo-seo' ) );
+	}
+
+	/**
+	 * Cell: field of the alternative text, and the contents that show the image.
+	 *
+	 * @param string $column        Column.
+	 * @param int    $attachment_id Attachment ID.
+	 */
+	public static function cell( string $column, int $attachment_id ): void {
+		if ( 'eo_seo_alt' !== $column ) {
+			return;
+		}
+
+		if ( ! wp_attachment_is_image( $attachment_id ) ) {
+			echo '<span aria-hidden="true">—</span><span class="screen-reader-text">' . esc_html__( 'Not an image', 'eo-seo' ) . '</span>';
+			return;
+		}
+
+		$alt      = (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+		$editable = current_user_can( 'edit_post', $attachment_id );
+		$uses     = self::usage( $attachment_id );
+		$more     = max( 0, count( $uses ) - self::MAX_USES );
+		$uses     = array_map( array( self::class, 'use_view' ), array_slice( $uses, 0, self::MAX_USES ) );
+		$title    = get_the_title( $attachment_id );
+
+		include EO_SEO_DIR . 'admin/views/media-alt-cell.php';
+	}
+
+	/**
+	 * Data of one use, for the view.
+	 *
+	 * @param array<string, mixed> $usage One use (see Media_Usage::find()).
+	 * @return array{title: string, link: string, note: string, warning: bool}
+	 */
+	private static function use_view( array $usage ): array {
+		$link = current_user_can( 'edit_post', $usage['post_id'] ) ? (string) get_edit_post_link( $usage['post_id'] ) : '';
+		$type = get_post_type_object( $usage['post_type'] );
+
+		if ( Media_Usage::FEATURED === $usage['where'] ) {
+			$note    = __( 'featured image', 'eo-seo' );
+			$warning = false;
+		} elseif ( '' === $usage['alt'] ) {
+			$note    = __( 'no text in the block', 'eo-seo' );
+			$warning = true;
+		} else {
+			/* translators: %s: alternative text written in the block. */
+			$note    = sprintf( __( 'block text: "%s"', 'eo-seo' ), wp_html_excerpt( (string) $usage['alt'], 60, '…' ) );
+			$warning = false;
+		}
+
+		return array(
+			'title'   => $type ? $usage['title'] . ' (' . $type->labels->singular_name . ')' : $usage['title'],
+			'link'    => $link,
+			'note'    => $note,
+			'warning' => $warning,
+		);
+	}
+
+	/**
+	 * Uses of an image; the first call reads those of the whole page in two queries.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function usage( int $attachment_id ): array {
+		global $wp_query;
+
+		if ( null === self::$usage ) {
+			$ids         = $wp_query instanceof \WP_Query ? wp_list_pluck( $wp_query->posts, 'ID' ) : array();
+			self::$usage = Media_Usage::find( array_merge( $ids, array( $attachment_id ) ) );
+		}
+		if ( ! isset( self::$usage[ $attachment_id ] ) ) {
+			self::$usage += Media_Usage::find( array( $attachment_id ) );
+		}
+
+		return self::$usage[ $attachment_id ];
+	}
+
+	/**
+	 * Filter of the list view.
+	 *
+	 * @param string $post_type Listed post type.
+	 */
+	public static function filter_dropdown( string $post_type ): void {
+		if ( 'attachment' !== $post_type ) {
+			return;
+		}
+
+		$current = self::requested_filter();
+		?>
+		<label class="screen-reader-text" for="eo-seo-alt-filter"><?php esc_html_e( 'Filter by alternative text', 'eo-seo' ); ?></label>
+		<select name="<?php echo esc_attr( self::FILTER ); ?>" id="eo-seo-alt-filter">
+			<option value=""><?php esc_html_e( 'All alternative texts', 'eo-seo' ); ?></option>
+			<?php foreach ( self::filters() as $value => $label ) : ?>
+				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current, $value ); ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<?php
+	}
+
+	/**
+	 * Applies the filter (images only: other files have no alternative text).
+	 *
+	 * @param \WP_Query $query Query.
+	 */
+	public static function filter_query( \WP_Query $query ): void {
+		global $pagenow;
+
+		$filter = self::requested_filter();
+		if ( '' === $filter || ! is_admin() || 'upload.php' !== $pagenow || ! $query->is_main_query() ) {
+			return;
+		}
+
+		$query->set( 'post_mime_type', 'image' );
+		$query->set(
+			'meta_query', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Admin list filter.
+			'missing' === $filter
+				? array(
+					'relation' => 'OR',
+					array(
+						'key'     => '_wp_attachment_image_alt',
+						'compare' => 'NOT EXISTS',
+					),
+					array(
+						'key'   => '_wp_attachment_image_alt',
+						'value' => '',
+					),
+				)
+				: array(
+					array(
+						'key'     => '_wp_attachment_image_alt',
+						'value'   => '',
+						'compare' => '!=',
+					),
+				)
+		);
+	}
+
+	/**
+	 * Says what the filter checks: the text of the media library, not the one of the blocks.
+	 */
+	public static function filter_notice(): void {
+		global $pagenow;
+
+		$filter = self::requested_filter();
+		if ( 'upload.php' !== $pagenow || '' === $filter ) {
+			return;
+		}
+
+		wp_admin_notice(
+			sprintf(
+				/* translators: 1: filter label, 2: link to show every file. */
+				esc_html__( 'Only the images %1$s in the media library are shown. An image already placed in a content keeps the text of its block, shown under "Used in". %2$s', 'eo-seo' ),
+				esc_html( mb_strtolower( self::filters()[ $filter ] ) ),
+				'<a href="' . esc_url( remove_query_arg( array( self::FILTER, 'paged' ) ) ) . '">' . esc_html__( 'Show all', 'eo-seo' ) . '</a>'
+			),
+			array( 'type' => 'info' )
+		);
+	}
+
+	/**
+	 * Style and script of the media library.
+	 *
+	 * @param string $hook Hook suffix of the screen.
+	 */
+	public static function assets( string $hook ): void {
+		if ( 'upload.php' !== $hook ) {
+			return;
+		}
+
+		wp_enqueue_style( 'eo-seo-admin', EO_SEO_URL . 'assets/css/admin.css', array(), Admin::asset_version( 'assets/css/admin.css' ) );
+		wp_enqueue_script( 'eo-seo-media-alt', EO_SEO_URL . 'assets/js/media-alt.js', array( 'wp-a11y', 'wp-api-fetch', 'wp-i18n' ), Admin::asset_version( 'assets/js/media-alt.js' ), true );
+		wp_set_script_translations( 'eo-seo-media-alt', 'eo-seo', EO_SEO_DIR . 'languages' );
+	}
+
+	/**
+	 * Filter requested in the address.
+	 *
+	 * @return string Empty when none or unknown.
+	 */
+	private static function requested_filter(): string {
+		$filter = isset( $_GET[ self::FILTER ] ) ? sanitize_key( wp_unslash( $_GET[ self::FILTER ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- List filter.
+
+		return isset( self::filters()[ $filter ] ) ? $filter : '';
+	}
+}

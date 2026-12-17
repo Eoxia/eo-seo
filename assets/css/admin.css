@@ -787,3 +787,17 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 .eo-seo-box__family { margin: 14px 0 8px; color: var(--eo-seo-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .eo-seo-box__family:first-of-type { margin-top: 0; }
 .eo-seo-box__check--advice::before { background: #a7aaad; }
+
+/* ---------- Media library (list view): alternative texts ---------- */
+
+.fixed .column-eo_seo_alt { width: 30%; }
+.eo-seo-alt__input { width: 100%; }
+.eo-seo-alt__input:placeholder-shown { border-color: var(--eo-seo-improve); box-shadow: inset 3px 0 0 var(--eo-seo-improve); }
+.eo-seo-alt__status { display: block; min-height: 1.4em; font-size: 12px; color: var(--eo-seo-muted); }
+.eo-seo-alt__status.is-done { color: var(--eo-seo-good); }
+.eo-seo-alt__status.is-error { color: var(--eo-seo-problem); }
+.eo-seo-alt__empty { color: var(--eo-seo-muted); font-style: italic; }
+.eo-seo-alt__usage { margin: 2px 0 0; font-size: 12px; color: var(--eo-seo-muted); }
+.eo-seo-alt__usage-label,
+.eo-seo-alt__use { display: block; }
+.eo-seo-alt__use.is-warning .eo-seo-alt__note { color: var(--eo-seo-problem); }

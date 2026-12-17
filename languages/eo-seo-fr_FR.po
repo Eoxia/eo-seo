@@ -2110,3 +2110,89 @@ msgstr "Eoxia"
 #: includes/class-proposals.php:382
 msgid "%1$s: %2$s → %3$s"
 msgstr "%1$s : %2$s → %3$s"
+
+#: admin/class-media-alt.php:70
+msgid "Without alternative text"
+msgstr "Sans texte alternatif"
+
+#: admin/class-media-alt.php:71
+msgid "With alternative text"
+msgstr "Avec texte alternatif"
+
+#: admin/class-media-alt.php:86
+msgid "Alternative text"
+msgstr "Texte alternatif"
+
+#: admin/class-media-alt.php:105
+msgid "Not an image"
+msgstr "Pas une image"
+
+#: admin/class-media-alt.php:131
+msgid "featured image"
+msgstr "image mise en avant"
+
+#: admin/class-media-alt.php:134
+msgid "no text in the block"
+msgstr "pas de texte dans le bloc"
+
+#. translators: %s: alternative text written in the block.
+#: admin/class-media-alt.php:138
+msgid "block text: \"%s\""
+msgstr "texte du bloc : « %s »"
+
+#: admin/class-media-alt.php:182
+msgid "Filter by alternative text"
+msgstr "Filtrer par texte alternatif"
+
+#: admin/class-media-alt.php:184
+msgid "All alternative texts"
+msgstr "Tous les textes alternatifs"
+
+#. translators: 1: filter label, 2: link to show every file.
+#: admin/class-media-alt.php:241
+msgid "Only the images %1$s in the media library are shown. An image already placed in a content keeps the text of its block, shown under \"Used in\". %2$s"
+msgstr "Seules les images %1$s dans la médiathèque sont affichées. Une image déjà placée dans un contenu garde le texte de son bloc, indiqué sous « Utilisée dans ». %2$s"
+
+#. translators: %s: image title.
+#: admin/views/media-alt-cell.php:22
+msgid "Alternative text of \"%s\""
+msgstr "Texte alternatif de « %s »"
+
+#: admin/views/media-alt-cell.php:27
+msgid "Describe the image…"
+msgstr "Décrivez l’image…"
+
+#: admin/views/media-alt-cell.php:32
+msgid "No alternative text"
+msgstr "Pas de texte alternatif"
+
+#: admin/views/media-alt-cell.php:37
+msgid "Used in no content."
+msgstr "Utilisée dans aucun contenu."
+
+#: admin/views/media-alt-cell.php:39
+msgid "Used in:"
+msgstr "Utilisée dans :"
+
+#. translators: %d: number of other contents.
+#: admin/views/media-alt-cell.php:54
+msgid "and %d other content"
+msgid_plural "and %d other contents"
+msgstr[0] "et %d autre contenu"
+msgstr[1] "et %d autres contenus"
+
+#: assets/js/media-alt.js:27
+msgid "Saving…"
+msgstr "Enregistrement…"
+
+#: assets/js/media-alt.js:40
+msgid "Saved"
+msgstr "Enregistré"
+
+#: assets/js/media-alt.js:41
+msgid "Alternative text saved."
+msgstr "Texte alternatif enregistré."
+
+#: assets/js/media-alt.js:44
+msgid "The alternative text could not be saved."
+msgstr "Le texte alternatif n’a pas pu être enregistré."

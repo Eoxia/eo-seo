@@ -225,7 +225,7 @@ final class Site_Audit {
 				/* translators: %d: number of images. */
 				? sprintf( _n( '%d image of the media library has no alternative text.', '%d images of the media library have no alternative text.', $without_alt, 'eo-seo' ), $without_alt )
 				: __( 'Every image has an alternative text.', 'eo-seo' ),
-			admin_url( 'upload.php?mode=list' )
+			Admin\Media_Alt::missing_url()
 		);
 
 		$terms   = Status::count_terms_by_level();

@@ -83,7 +83,7 @@ final class Abilities {
 		self::add(
 			'list-issues',
 			__( 'SEO issues', 'eo-seo' ),
-			'What to fix, 20 per page. type "post" (default): published contents whose SEO indicator has the given level, with their failed checks (details with eo-seo/audit-post). type "term": categories, tags and other terms at that level (thin or empty archive, no introduction text, no meta description, duplicate title); fix them with eo-seo/propose-seo (type term). type "media": images of the media library without alternative text (level ignored); fix them with eo-tools/update-media.',
+			'What to fix, 20 per page. type "post" (default): published contents whose SEO indicator has the given level, with their failed checks (details with eo-seo/audit-post). type "term": categories, tags and other terms at that level (thin or empty archive, no introduction text, no meta description, duplicate title); fix them with eo-seo/propose-seo (type term). type "media": images of the media library without alternative text (level ignored), each with the contents that show it ("used_in": "featured" image, which uses the text of the media library, or placed in the "content", whose block keeps its own text, given in "block_alt"); look at each image, then fix the media library with eo-tools/update-media and the blocks of a content with eo-tools/propose-update.',
 			array(
 				'type'       => 'object',
 				'properties' => array(
@@ -522,13 +522,27 @@ final class Abilities {
 			)
 		);
 
+		$usage = Media_Usage::find( wp_list_pluck( $query->posts, 'ID' ) );
 		$items = array();
 		foreach ( $query->posts as $attachment ) {
 			$items[] = array(
-				'id'       => $attachment->ID,
-				'title'    => get_the_title( $attachment ),
-				'url'      => (string) wp_get_attachment_url( $attachment->ID ),
-				'used_in'  => $attachment->post_parent ? (string) get_permalink( $attachment->post_parent ) : '',
+				'id'      => $attachment->ID,
+				'title'   => get_the_title( $attachment ),
+				'url'     => (string) wp_get_attachment_url( $attachment->ID ),
+				'used_in' => array_map(
+					static fn( $use ) => array_filter(
+						array(
+							'post_id'   => $use['post_id'],
+							'title'     => $use['title'],
+							'post_type' => $use['post_type'],
+							'status'    => $use['status'],
+							'where'     => $use['where'],
+							'block_alt' => $use['alt'],
+						),
+						static fn( $value ) => null !== $value
+					),
+					$usage[ $attachment->ID ] ?? array()
+				),
 			);
 		}
 
