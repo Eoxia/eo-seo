@@ -53,6 +53,32 @@ final class Media_Alt {
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
 		add_filter( 'submenu_file', array( self::class, 'current_submenu' ), 10, 2 );
+		add_action( 'load-upload.php', array( self::class, 'keep_library_mode' ) );
+	}
+
+	/**
+	 * Our links force the list view (mode=list), which WordPress saves as the user's choice:
+	 * while the list is filtered by alternative text, the saved choice (grid by default) is kept,
+	 * so that "Media library" still opens as before.
+	 */
+	public static function keep_library_mode(): void {
+		if ( '' !== self::requested_filter() ) {
+			add_filter( 'update_user_metadata', array( self::class, 'skip_mode_update' ), 10, 3 );
+		}
+	}
+
+	/**
+	 * Skips the saving of the media library view.
+	 *
+	 * @param bool|null $check    Short-circuit value.
+	 * @param int       $user_id  User ID.
+	 * @param string    $meta_key Meta key.
+	 * @return bool|null
+	 */
+	public static function skip_mode_update( $check, $user_id, $meta_key ) {
+		global $wpdb;
+
+		return $wpdb->get_blog_prefix() . 'media_library_mode' === $meta_key ? true : $check;
 	}
 
 	/**
