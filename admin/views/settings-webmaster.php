@@ -6,6 +6,7 @@
  *
  * @var array<string, mixed> $settings Settings.
  * @var string               $option   Option name.
+ * @var array<string, mixed>|null $google Google connection.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -30,6 +31,9 @@ defined( 'ABSPATH' ) || exit;
 					?>
 					<?php echo esc_html( $eo_seo_tool['purpose'] ); ?>
 				</p>
+				<?php if ( 'google' === $eo_seo_key && ! empty( $google['connected'] ) && '' !== ( $settings['verification']['google'] ?? '' ) ) : ?>
+					<p class="eo-seo-help"><strong><?php esc_html_e( 'Keep this code: Google checks it again from time to time, and the site would lose its access to Search Console without it.', 'eo-seo' ); ?></strong></p>
+				<?php endif; ?>
 			</div>
 		<?php endforeach; ?>
 	</div>

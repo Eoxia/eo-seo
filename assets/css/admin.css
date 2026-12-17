@@ -820,3 +820,5 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 .eo-seo-google__redirect .eo-seo-input { flex: 1 1 360px; }
 .eo-seo-google__client { display: grid; gap: 16px; justify-items: start; }
 .eo-seo-google__client .eo-seo-form-row { width: 100%; max-width: 560px; }
+.eo-seo-google__sync { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
+.eo-seo-google__sync .eo-seo-badge { flex: none; }

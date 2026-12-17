@@ -9,6 +9,7 @@ namespace EoSeo\Admin;
 
 use EoSeo\Google\Connection;
 use EoSeo\Google\Search_Console;
+use EoSeo\Google\Stats;
 use EoSeo\Settings;
 use EoSeo\Variables;
 
@@ -48,7 +49,7 @@ final class Settings_Page {
 			),
 			'tools'      => array(
 				'label'       => __( 'Tools', 'eo-seo' ),
-				'description' => __( '404 log, uninstallation', 'eo-seo' ),
+				'description' => __( '404 log, Google figures, uninstallation', 'eo-seo' ),
 			),
 		);
 	}
@@ -93,6 +94,8 @@ final class Settings_Page {
 			'sitemap_sent'   => (int) $data['sitemap_sent'],
 			'error'          => $data['error'],
 			'site_url'       => Search_Console::site_url(),
+			'sync'           => Stats::state(),
+			'retention'      => Stats::retention(),
 			// Read from Google only once connected (the administrator agreed), cached 12 hours.
 			'summary'        => $connected && '' !== $data['property'] ? Search_Console::summary() : null,
 		);

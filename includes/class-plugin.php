@@ -29,6 +29,7 @@ final class Plugin {
 		Abilities::init();
 		Rest::init();
 		Breadcrumbs::init();
+		Google\Stats::init();
 		add_action( Installer::CRON_HOOK, array( self::class, 'daily' ) );
 
 		// Front output is skipped when another SEO plugin handles it.
@@ -52,5 +53,10 @@ final class Plugin {
 		Proposals::purge_expired();
 		Site_Scan::start();
 		Home_Check::run();
+		// Search Console figures: old days deleted, then the new ones copied (when connected).
+		Google\Stats::purge();
+		if ( Google\Connection::is_connected() ) {
+			Google\Stats::sync();
+		}
 	}
 }

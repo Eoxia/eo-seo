@@ -25,7 +25,7 @@ final class Settings {
 		'identity'   => array( 'identity' ),
 		'social'     => array( 'default_og_image', 'x_username', 'profiles', 'same_as' ),
 		'webmaster'  => array( 'verification' ),
-		'tools'      => array( 'not_found_retention', 'delete_data' ),
+		'tools'      => array( 'not_found_retention', 'gsc_retention', 'delete_data' ),
 	);
 
 	/**
@@ -326,6 +326,7 @@ final class Settings {
 			),
 			'verification'        => array_fill_keys( array_keys( self::verification_tools() ), '' ),
 			'not_found_retention' => 90,
+			'gsc_retention'       => 180,
 			'delete_data'         => false,
 		);
 	}
@@ -471,6 +472,12 @@ final class Settings {
 					'type'    => 'integer',
 					'minimum' => 7,
 					'maximum' => 365,
+				),
+				'gsc_retention'       => array(
+					'type'        => 'integer',
+					'minimum'     => 30,
+					'maximum'     => 480,
+					'description' => 'Days of daily Search Console figures kept in the database.',
 				),
 				'delete_data'         => array( 'type' => 'boolean' ),
 			),
@@ -757,6 +764,9 @@ final class Settings {
 
 			case 'not_found_retention':
 				return min( 365, max( 7, absint( $value ) ) );
+
+			case 'gsc_retention':
+				return min( 480, max( 30, absint( $value ) ) );
 
 			case 'x_username':
 				return ltrim( sanitize_text_field( (string) $value ), '@' );

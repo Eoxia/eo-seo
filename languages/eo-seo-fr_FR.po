@@ -66,6 +66,7 @@ msgstr "Vous n’avez pas le droit de faire cela."
 
 #. Plugin Name of the plugin
 #: admin/class-admin.php:77 admin/class-metabox.php:52 admin/views/partials/header.php:18 assets/js/editor.js:327 eo-seo.php
+#: assets/js/editor.js:761
 msgid "EO SEO"
 msgstr "EO SEO"
 
@@ -132,6 +133,7 @@ msgid "Save the term, or scan the site from the EO SEO dashboard."
 msgstr "Enregistrez le terme, ou lancez l’analyse du site depuis le tableau de bord d’EO SEO."
 
 #: admin/class-list-column.php:112 assets/js/editor.js:321
+#: assets/js/editor.js:755
 msgid "Not analyzed yet"
 msgstr "Pas encore analysé"
 
@@ -153,10 +155,12 @@ msgid "Show all"
 msgstr "Tout afficher"
 
 #: admin/class-media-field.php:29 admin/class-media-field.php:31 assets/js/admin.js:19 assets/js/editor.js:139
+#: assets/js/editor.js:167
 msgid "Choose an image"
 msgstr "Choisir une image"
 
 #: admin/class-media-field.php:33 assets/js/editor.js:140
+#: assets/js/editor.js:168
 msgid "Remove"
 msgstr "Retirer"
 
@@ -220,9 +224,183 @@ msgstr "Google, Bing, Ahrefs, Pinterest…"
 msgid "Tools"
 msgstr "Outils"
 
-#: admin/class-settings-page.php:49
-msgid "404 log, uninstallation"
-msgstr "Journal 404, désinstallation"
+#: includes/google/class-stats.php:174
+msgid "The site is not connected to Search Console."
+msgstr "Le site n’est pas connecté à la Search Console."
+
+#: includes/google/class-insights.php:56
+msgid "Google showed this page in no search over the period. Check that it is indexed (URL inspection in Search Console), and that its title and text use the words people search."
+msgstr "Google n’a montré cette page sur aucune recherche pendant la période. Vérifiez qu’elle est indexée (inspection de l’URL dans la Search Console), et que son titre et son texte utilisent les mots que les gens recherchent."
+
+#: includes/google/class-insights.php:58
+msgid "No search shows this page yet. A new page often needs a few weeks before Google shows it."
+msgstr "Aucune recherche ne montre encore cette page. Une nouvelle page a souvent besoin de quelques semaines avant que Google la montre."
+
+#. translators: %s: search.
+#: includes/google/class-insights.php:70
+msgid "No focus keyphrase: Google mostly shows this page on \"%s\". Use it as focus keyphrase if it is the subject of the page."
+msgstr "Pas de requête cible : Google montre surtout cette page sur « %s ». Utilisez-la comme requête cible si c’est le sujet de la page."
+
+#. translators: 1: focus keyphrase, 2: search.
+#: includes/google/class-insights.php:76
+msgid "Google does not show this page on your focus keyphrase \"%1$s\", but mostly on \"%2$s\". Work the keyphrase in the title, the headings and the text, or choose a keyphrase closer to what the page answers."
+msgstr "Google ne montre pas cette page sur votre requête cible « %1$s », mais surtout sur « %2$s ». Travaillez la requête dans le titre, les intertitres et le texte, ou choisissez une requête plus proche de ce à quoi la page répond."
+
+#. translators: %s: focus keyphrase.
+#: includes/google/class-insights.php:79
+msgid "Google does not show this page on your focus keyphrase \"%s\" yet."
+msgstr "Google ne montre pas encore cette page sur votre requête cible « %s »."
+
+#. translators: 1: focus keyphrase, 2: search.
+#: includes/google/class-insights.php:87
+msgid "Your focus keyphrase is \"%1$s\", but Google shows this page more on \"%2$s\". Make sure the page answers the search you want, or change the keyphrase."
+msgstr "Votre requête cible est « %1$s », mais Google montre davantage cette page sur « %2$s ». Vérifiez que la page répond à la recherche que vous visez, ou changez de requête."
+
+#. translators: 1: focus keyphrase, 2: average position.
+#: includes/google/class-insights.php:94
+msgid "On \"%1$s\", the page is in the top 3 (average position %2$s)."
+msgstr "Sur « %1$s », la page est dans les 3 premiers résultats (position moyenne %2$s)."
+
+#. translators: 1: number of impressions, 2: click-through rate.
+#: includes/google/class-insights.php:104
+msgid "%1$s impressions but only %2$s of clicks: rewrite the SEO title and the meta description so that they make people want to click."
+msgstr "%1$s impressions mais seulement %2$s de clics : réécrivez le titre SEO et la méta description pour donner envie de cliquer."
+
+#. translators: %s: list of searches with their position.
+#: includes/google/class-insights.php:121
+msgid "Almost on the first results: %s. Enrich the page on these subjects (a section, a heading, an example) to move up."
+msgstr "Presque dans les premiers résultats : %s. Enrichissez la page sur ces sujets (une section, un intertitre, un exemple) pour remonter."
+
+#. translators: 1: search, 2: title or address of the other page.
+#: includes/google/class-insights.php:133
+msgid "On \"%1$s\", Google also shows another page of the site: %2$s. Two pages on the same search compete: give each its own subject, or merge them."
+msgstr "Sur « %1$s », Google montre aussi une autre page du site : %2$s. Deux pages sur la même recherche se font concurrence : donnez à chacune son propre sujet, ou fusionnez-les."
+
+#. translators: 1: clicks of the period, 2: clicks of the period before.
+#: includes/google/class-insights.php:144
+msgid "Clicks are dropping: %1$s over the last 28 days against %2$s the 28 days before. Check the positions of the main searches, and update the content."
+msgstr "Les clics baissent : %1$s sur les 28 derniers jours contre %2$s les 28 jours d’avant. Vérifiez les positions des principales recherches, et mettez le contenu à jour."
+
+#: admin/class-google-actions.php:46
+msgid "Search Console figures updated."
+msgstr "Chiffres de la Search Console mis à jour."
+
+#: admin/class-settings-page.php:52
+msgid "404 log, Google figures, uninstallation"
+msgstr "Journal 404, chiffres Google, désinstallation"
+
+#. translators: %s: error message.
+#: admin/views/settings-google.php:131
+msgid "The last copy of the figures failed: %s"
+msgstr "La dernière copie des chiffres a échoué : %s"
+
+#. translators: 1: date and time, 2: number of rows (pages per day), 3: number of searches, 4: number of days kept.
+#: admin/views/settings-google.php:141
+msgid "Figures copied on %1$s: %2$s rows of pages per day and %3$s searches, kept %4$s days (Settings › Tools)."
+msgstr "Chiffres copiés le %1$s : %2$s lignes de pages par jour et %3$s recherches, conservés %4$s jours (Réglages › Outils)."
+
+#: admin/views/settings-google.php:152
+msgid "The figures of each page are not copied yet: the first copy runs in the background in a few minutes, then every day."
+msgstr "Les chiffres de chaque page ne sont pas encore copiés : la première copie se fait en arrière-plan d’ici quelques minutes, puis chaque jour."
+
+#: admin/views/settings-google.php:162
+msgid "Update the figures now"
+msgstr "Mettre à jour les chiffres maintenant"
+
+#. translators: %s: link to Google Auth Platform.
+#: admin/views/settings-google.php:249
+msgid "In %s, choose the \"External\" audience. In \"Branding\", fill in the app name, the support email, the address of your home page and of your privacy policy, and add to \"Authorized domains\" the domain of these pages and the one of this site. Then, in \"Audience\", click \"Publish app\" (in production): left in testing, the access stops after 7 days."
+msgstr "Dans %s, choisissez l’audience « Externe ». Dans « Branding », indiquez le nom de l’application, l’adresse e-mail d’assistance, l’adresse de votre page d’accueil et de votre politique de confidentialité, et ajoutez dans « Domaines autorisés » le domaine de ces pages et celui de ce site. Puis, dans « Audience », cliquez sur « Publier l’application » (en production) : laissée en test, l’application perd l’accès au bout de 7 jours."
+
+#: admin/views/settings-google.php:266
+msgid "Already done for another site? Keep the same project and the same client: add the redirect URI of this site to the client, add its domain to \"Authorized domains\" (Branding), then paste the same client ID and secret below."
+msgstr "Déjà fait pour un autre site ? Gardez le même projet et le même client : ajoutez l’URI de redirection de ce site au client, ajoutez son domaine dans « Domaines autorisés » (Branding), puis collez ci-dessous le même ID client et le même code secret."
+
+#: admin/views/settings-tools.php:27
+msgid "Google Search Console figures"
+msgstr "Chiffres de la Google Search Console"
+
+#: admin/views/settings-tools.php:28
+msgid "Daily figures of each page copied from Search Console. Older days are deleted every day; Google itself keeps 16 months, so nothing is lost for good. 180 days compare the last 3 months with the 3 before."
+msgstr "Chiffres quotidiens de chaque page copiés depuis la Search Console. Les jours plus anciens sont supprimés chaque jour ; Google garde lui-même 16 mois, donc rien n’est perdu définitivement. 180 jours permettent de comparer les 3 derniers mois aux 3 précédents."
+
+#: admin/views/settings-tools.php:31
+msgid "Search Console figures retention"
+msgstr "Durée de conservation des chiffres de la Search Console"
+
+#: admin/views/settings-webmaster.php:35
+msgid "Keep this code: Google checks it again from time to time, and the site would lose its access to Search Console without it."
+msgstr "Gardez ce code : Google le revérifie de temps en temps, et sans lui le site perdrait son accès à la Search Console."
+
+#: assets/js/editor.js:323
+msgid "stable"
+msgstr "stable"
+
+#: assets/js/editor.js:332
+msgid "Compared with the 28 days before"
+msgstr "Comparé aux 28 jours précédents"
+
+#: assets/js/editor.js:363
+msgid "The Search Console figures could not be loaded."
+msgstr "Les chiffres de la Search Console n’ont pas pu être chargés."
+
+#: assets/js/editor.js:372
+msgid "Connect the site to Google Search Console to see here the searches that show this page, its clicks and its position."
+msgstr "Connectez le site à la Google Search Console pour voir ici les recherches qui montrent cette page, ses clics et sa position."
+
+#: assets/js/editor.js:374
+msgid "Connect Search Console"
+msgstr "Connecter la Search Console"
+
+#: assets/js/editor.js:375
+msgid "Ask an administrator of the site to connect it."
+msgstr "Demandez à un administrateur du site de la connecter."
+
+#: assets/js/editor.js:379
+msgid "The Search Console figures are being copied: come back in a few minutes."
+msgstr "Les chiffres de la Search Console sont en cours de copie : revenez dans quelques minutes."
+
+#: assets/js/editor.js:382
+msgid "Google shows only published pages: the figures appear once the page is online."
+msgstr "Google ne montre que les pages publiées : les chiffres apparaîtront une fois la page en ligne."
+
+#: assets/js/editor.js:423
+msgid "\"%1$s\": position %2$s, %3$s clicks, %4$s impressions."
+msgstr "« %1$s » : position %2$s, %3$s clics, %4$s impressions."
+
+#: assets/js/editor.js:435
+msgid "\"%s\": Google does not show this page on this search over the period."
+msgstr "« %s » : Google n’a pas montré cette page sur cette recherche pendant la période."
+
+#: assets/js/editor.js:445
+msgid "Suggestions"
+msgstr "Suggestions"
+
+#: assets/js/editor.js:464
+msgid "Search that shows the page"
+msgid_plural "Searches that show the page (%d)"
+msgstr[0] "Recherche qui montre la page"
+msgstr[1] "Recherches qui montrent la page (%d)"
+
+#: assets/js/editor.js:477
+msgid "Search"
+msgstr "Recherche"
+
+#: assets/js/editor.js:480
+msgid "Position"
+msgstr "Position"
+
+#: assets/js/editor.js:504
+msgid "Other pages of the site on the same searches"
+msgstr "Autres pages du site sur les mêmes recherches"
+
+#: assets/js/editor.js:523
+msgid "position %s"
+msgstr "position %s"
+
+#: assets/js/editor.js:594
+msgid "Google"
+msgstr "Google"
 
 #: admin/class-settings-page.php:81 includes/class-home-check.php:60 includes/class-site-audit.php:141
 msgid "Home page"
@@ -332,6 +510,7 @@ msgid "· %s points OK"
 msgstr "· %s points OK"
 
 #: admin/views/list-badge.php:34 admin/views/partials/seo-box.php:34 admin/views/partials/seo-box.php:91 assets/js/editor.js:200 includes/class-admin-bar.php:140
+#: assets/js/editor.js:227
 msgid "Hidden from search engines: nothing to check."
 msgstr "Masqué aux moteurs de recherche : rien à vérifier."
 
@@ -417,6 +596,7 @@ msgstr "Écrans d’EO SEO"
 
 #. translators: 1: number of checks passed, 2: number of checks.
 #: admin/views/partials/seo-box.php:38 assets/js/editor.js:205
+#: assets/js/editor.js:233
 msgid "%1$d/%2$d points OK"
 msgstr "%1$d/%2$d points OK"
 
@@ -425,27 +605,33 @@ msgid "updated when you save"
 msgstr "mis à jour à l’enregistrement"
 
 #: admin/views/partials/seo-box.php:48 assets/js/editor.js:174
+#: assets/js/editor.js:201
 msgid "Search result preview"
 msgstr "Aperçu dans les résultats de recherche"
 
 #: admin/views/partials/seo-box.php:55 assets/js/editor.js:337
+#: assets/js/editor.js:583
 msgid "Search engines"
 msgstr "Moteurs de recherche"
 
 #: admin/views/partials/seo-box.php:66 assets/js/editor.js:339
+#: assets/js/editor.js:595
 msgid "Social sharing"
 msgstr "Partage sur les réseaux"
 
 #: admin/views/partials/seo-box.php:77 assets/js/editor.js:340
+#: assets/js/editor.js:596
 msgid "Advanced"
 msgstr "Avancé"
 
 #: admin/views/partials/seo-box.php:88 admin/views/partials/seo-box.php:89 assets/js/editor.js:338
+#: assets/js/editor.js:592
 msgid "Checks"
 msgstr "Vérifications"
 
 #. translators: %d: number of checks.
 #: admin/views/partials/seo-box.php:112 assets/js/editor.js:250
+#: assets/js/editor.js:278
 msgid "%d point OK"
 msgid_plural "%d points OK"
 msgstr[0] "%d point OK"
@@ -939,15 +1125,18 @@ msgid "Save the changes"
 msgstr "Enregistrer les modifications"
 
 #: assets/js/admin.js:67 assets/js/editor.js:74
+#: assets/js/editor.js:98
 msgid "Empty: the template writes it automatically (grey text). Write your own."
 msgstr "Vide : le modèle l’écrit automatiquement (texte grisé). Rédigez le vôtre."
 
 #: assets/js/admin.js:68 assets/js/editor.js:75
+#: assets/js/editor.js:99
 msgid "Empty."
 msgstr "Vide."
 
 #. translators: 1: number of characters, 2: minimum, 3: maximum.
 #: assets/js/admin.js:73 assets/js/editor.js:90
+#: assets/js/editor.js:115
 msgid "%1$d characters (recommended: %2$d to %3$d)"
 msgstr "%1$d caractères (conseillé : %2$d à %3$d)"
 
@@ -1198,6 +1387,7 @@ msgid "No other content has this meta description."
 msgstr "Aucun autre contenu n’a cette méta description."
 
 #: includes/class-checks.php:114 includes/class-fields.php:75
+#: assets/js/editor.js:416
 msgid "Focus keyphrase"
 msgstr "Requête cible"
 
@@ -2347,22 +2537,27 @@ msgstr "Ce compte Google n’a pas encore de propriété Search Console pour %s.
 
 #. translators: 1: start date, 2: end date.
 #: admin/views/settings-google.php:90
+#: assets/js/editor.js:399
 msgid "Google search, from %1$s to %2$s"
 msgstr "Recherche Google, du %1$s au %2$s"
 
 #: admin/views/settings-google.php:98
+#: assets/js/editor.js:407
 msgid "Clicks"
 msgstr "Clics"
 
 #: admin/views/settings-google.php:102
+#: assets/js/editor.js:408
 msgid "Impressions"
 msgstr "Impressions"
 
 #: admin/views/settings-google.php:106
+#: assets/js/editor.js:409
 msgid "Click-through rate"
 msgstr "Taux de clics"
 
 #: admin/views/settings-google.php:110
+#: assets/js/editor.js:410
 msgid "Average position"
 msgstr "Position moyenne"
 
@@ -2417,11 +2612,6 @@ msgstr "console Google Cloud"
 msgid "Enable two APIs in this project: %1$s and %2$s."
 msgstr "Activez deux API dans ce projet : %1$s et %2$s."
 
-#. translators: %s: link to Google Auth Platform.
-#: admin/views/settings-google.php:200
-msgid "In %s, fill in the app name and the support email, choose the \"External\" audience, then click \"Publish app\" (in production). Left in testing, the access stops after 7 days."
-msgstr "Dans %s, indiquez le nom de l’application et l’adresse e-mail d’assistance, choisissez l’audience « Externe », puis cliquez sur « Publier l’application » (en production). Laissée en test, l’application perd l’accès au bout de 7 jours."
-
 #. translators: %s: link to the clients of Google Auth Platform.
 #: admin/views/settings-google.php:209
 msgid "In %s, create a client of type \"Web application\" and add the address below to its \"Authorized redirect URIs\"."
@@ -2434,10 +2624,6 @@ msgstr "Clients"
 #: admin/views/settings-google.php:214
 msgid "Copy the client ID and the client secret given by Google into the fields below."
 msgstr "Copiez l’ID client et le code secret donnés par Google dans les champs ci-dessous."
-
-#: admin/views/settings-google.php:217
-msgid "For each new site, only step 4 is needed: add its address to the redirect URIs of the same client."
-msgstr "Pour chaque nouveau site, seule l’étape 4 est nécessaire : ajoutez son adresse aux URI de redirection du même client."
 
 #: admin/views/settings-google.php:224
 msgid "Client ID"
@@ -2470,3 +2656,8 @@ msgstr "Adresse copiée."
 #: assets/js/admin.js:232
 msgid "Copied"
 msgstr "Copié"
+
+#. translators: 1: search, 2: average position.
+#: includes/google/class-insights.php:118
+msgid "\"%1$s\" (%2$s)"
+msgstr "« %1$s » (%2$s)"

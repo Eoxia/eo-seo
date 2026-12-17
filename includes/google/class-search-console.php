@@ -108,6 +108,7 @@ final class Search_Console {
 
 		if ( '' !== $property ) {
 			self::submit_sitemap( $property );
+			Stats::schedule();
 		}
 
 		return $property;
@@ -171,6 +172,7 @@ final class Search_Console {
 		Connection::save( array( 'property' => self::site_url() ) );
 		delete_transient( self::SUMMARY_TRANSIENT );
 		self::submit_sitemap( self::site_url() );
+		Stats::schedule();
 
 		return self::site_url();
 	}
@@ -203,6 +205,26 @@ final class Search_Console {
 	}
 
 	/**
+	 * Search analytics request (web search).
+	 *
+	 * @param string               $property Property.
+	 * @param array<string, mixed> $body     Request: startDate, endDate, dimensions, rowLimit, startRow.
+	 * @return array<int, array{keys?: string[], clicks: float, impressions: float, ctr: float, position: float}>|WP_Error Rows.
+	 */
+	public static function analytics( string $property, array $body ) {
+		$answer = Connection::request(
+			'POST',
+			self::API . 'sites/' . rawurlencode( $property ) . '/searchAnalytics/query',
+			$body + array( 'type' => 'web' )
+		);
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+
+		return array_values( array_filter( (array) ( $answer['rows'] ?? array() ), 'is_array' ) );
+	}
+
+	/**
 	 * Clicks, impressions, CTR and average position of the site over the last 28 days of data
 	 * (Search Console figures are about 3 days late). Cached 12 hours.
 	 *
@@ -221,20 +243,18 @@ final class Search_Console {
 
 		$end    = gmdate( 'Y-m-d', strtotime( '-3 days' ) );
 		$start  = gmdate( 'Y-m-d', strtotime( '-30 days' ) );
-		$answer = Connection::request(
-			'POST',
-			self::API . 'sites/' . rawurlencode( $property ) . '/searchAnalytics/query',
+		$answer = self::analytics(
+			$property,
 			array(
 				'startDate' => $start,
 				'endDate'   => $end,
-				'dataState' => 'all',
 			)
 		);
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}
 
-		$row     = (array) ( $answer['rows'][0] ?? array() );
+		$row     = (array) ( $answer[0] ?? array() );
 		$summary = array(
 			'clicks'      => (int) ( $row['clicks'] ?? 0 ),
 			'impressions' => (int) ( $row['impressions'] ?? 0 ),

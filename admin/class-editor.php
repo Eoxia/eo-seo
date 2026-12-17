@@ -111,7 +111,7 @@ final class Editor {
 		wp_enqueue_script(
 			'eo-seo-editor',
 			EO_SEO_URL . 'assets/js/editor.js',
-			array( 'wp-a11y', 'wp-api-fetch', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins', 'wp-preferences' ),
+			array( 'wp-a11y', 'wp-api-fetch', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins', 'wp-preferences', 'wp-url' ),
 			Admin::asset_version( 'assets/js/editor.js' ),
 			true
 		);
@@ -137,10 +137,12 @@ final class Editor {
 			'eo-seo-editor',
 			'window.eoSeoEditor = ' . wp_json_encode(
 				array(
-					'route'    => '/' . Rest::NAMESPACE . '/analyze/',
-					'fields'   => $fields,
-					'levels'   => Checks::levels(),
-					'families' => Checks::families(),
+					'route'       => '/' . Rest::NAMESPACE . '/analyze/',
+					'googleRoute' => '/' . Rest::NAMESPACE . '/google/',
+					'locale'      => str_replace( '_', '-', get_user_locale() ),
+					'fields'      => $fields,
+					'levels'      => Checks::levels(),
+					'families'    => Checks::families(),
 				)
 			) . ';',
 			'before'

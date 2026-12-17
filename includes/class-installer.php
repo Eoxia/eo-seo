@@ -17,7 +17,7 @@ final class Installer {
 	/**
 	 * Version of the database schema.
 	 */
-	public const DB_VERSION = '1';
+	public const DB_VERSION = '2';
 
 	/**
 	 * Option that stores the installed schema version.
@@ -66,6 +66,7 @@ final class Installer {
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( self::CRON_HOOK );
 		wp_clear_scheduled_hook( Site_Scan::BATCH_HOOK );
+		wp_clear_scheduled_hook( Google\Stats::SYNC_HOOK );
 	}
 
 	/**
@@ -134,7 +135,8 @@ final class Installer {
 				PRIMARY KEY  (id),
 				UNIQUE KEY url_hash (url_hash),
 				KEY status (status)
-			) {$charset};"
+			) {$charset};
+			" . Google\Stats::schema( $charset )
 		);
 
 		update_option( self::DB_OPTION, self::DB_VERSION, false );

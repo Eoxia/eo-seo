@@ -52,6 +52,27 @@ final class Rest {
 			)
 		);
 
+		// Search Console figures of a content (copied once a day: no request to Google here).
+		register_rest_route(
+			self::NAMESPACE,
+			'/google/(?P<id>\d+)',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( self::class, 'google' ),
+				'permission_callback' => static fn( \WP_REST_Request $request ) => current_user_can( 'edit_post', (int) $request['id'] ),
+				'args'                => array(
+					'id'        => array(
+						'type'     => 'integer',
+						'required' => true,
+					),
+					'keyphrase' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+				),
+			)
+		);
+
 		$can_scan = static fn() => current_user_can( 'manage_options' );
 
 		register_rest_route(
@@ -79,6 +100,33 @@ final class Rest {
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => static fn() => rest_ensure_response( Site_Scan::run_batch() ),
 				'permission_callback' => $can_scan,
+			)
+		);
+	}
+
+	/**
+	 * Search Console figures and suggestions of a content.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function google( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$post = get_post( (int) $request['id'] );
+		if ( ! $post ) {
+			return new \WP_Error( 'eo_seo_not_found', __( 'Content not found.', 'eo-seo' ), array( 'status' => 404 ) );
+		}
+
+		$connected = Google\Connection::is_connected() && '' !== Google\Connection::data()['property'];
+		$stats     = $connected ? Google\Stats::for_post( $post->ID, sanitize_text_field( (string) $request['keyphrase'] ) ) : null;
+
+		return rest_ensure_response(
+			array(
+				'connected'    => $connected,
+				// Only the administrators can connect the site.
+				'settings_url' => current_user_can( 'manage_options' ) ? Admin\Google_Actions::screen_url() : '',
+				'published'    => 'publish' === $post->post_status,
+				'stats'        => $stats,
+				'insights'     => $stats ? Google\Insights::for_post( $stats, $post ) : array(),
 			)
 		);
 	}

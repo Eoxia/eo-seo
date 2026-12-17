@@ -109,3 +109,28 @@
 
 /* Advice: grey, it does not count in the points. */
 .eo-seo-check--advice::before { background: #a7aaad; }
+
+/* Google Search Console figures */
+.eo-seo-zone__google { max-width: 960px; }
+.eo-seo-gsc { display: flex; flex-direction: column; gap: 16px; font-size: 12px; }
+.eo-seo-gsc h3 { margin: 0 0 8px; color: #757575; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.eo-seo-gsc p { margin: 0; }
+.eo-seo-gsc__period { color: #757575; }
+.eo-seo-gsc__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.eo-seo-gsc__tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 8px; }
+.eo-seo-gsc__tile strong { font-size: 20px; font-weight: 600; line-height: 1.2; }
+.eo-seo-gsc__label { color: #757575; }
+.eo-seo-gsc__delta { color: #757575; font-size: 11px; }
+.eo-seo-gsc__delta--up { color: #008a20; }
+.eo-seo-gsc__delta--down { color: #d63638; }
+.eo-seo-gsc .eo-seo-checks-group { margin: 0; }
+.eo-seo-gsc__queries table { width: 100%; border-collapse: collapse; }
+.eo-seo-gsc__queries th,
+.eo-seo-gsc__queries td { padding: 6px 8px 6px 0; border-bottom: 1px solid #f0f0f0; text-align: right; }
+.eo-seo-gsc__queries th:first-child,
+.eo-seo-gsc__queries td:first-child { text-align: left; word-break: break-word; }
+.eo-seo-gsc__queries th { color: #757575; font-weight: 600; }
+.eo-seo-gsc__competitors ul { margin: 0; }
+.eo-seo-gsc__competitors li { margin-bottom: 6px; }
+.eo-seo-gsc__empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: #50575e; font-size: 13px; }
+.eo-seo-gsc__empty p { margin: 0; }

@@ -9,6 +9,7 @@ namespace EoSeo\Admin;
 
 use EoSeo\Google\Connection;
 use EoSeo\Google\Search_Console;
+use EoSeo\Google\Stats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,6 +29,24 @@ final class Google_Actions {
 		add_action( 'admin_post_eo_seo_google_disconnect', array( self::class, 'disconnect' ) );
 		add_action( 'admin_post_eo_seo_google_add_site', array( self::class, 'add_site' ) );
 		add_action( 'admin_post_eo_seo_google_detect', array( self::class, 'detect' ) );
+		add_action( 'admin_post_eo_seo_google_sync', array( self::class, 'sync' ) );
+	}
+
+	/**
+	 * Copies the Search Console figures now.
+	 */
+	public static function sync(): void {
+		self::check();
+		check_admin_referer( 'eo_seo_google_sync' );
+
+		$synced = Stats::sync();
+		if ( is_wp_error( $synced ) ) {
+			Actions::notice( 'error', $synced->get_error_message() );
+		} else {
+			Actions::notice( 'success', __( 'Search Console figures updated.', 'eo-seo' ) );
+		}
+
+		self::back();
 	}
 
 	/**

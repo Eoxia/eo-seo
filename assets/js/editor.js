@@ -286,6 +286,255 @@
 	}
 
 	/**
+	 * Formats a number for the locale of the admin.
+	 *
+	 * @param {number} value    Number.
+	 * @param {number} decimals Decimals.
+	 * @return {string} Formatted number.
+	 */
+	function formatNumber( value, decimals = 0 ) {
+		return new Intl.NumberFormat( config.locale || undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals } ).format( value );
+	}
+
+	/**
+	 * Formats a date (Y-m-d) for the locale of the admin.
+	 *
+	 * @param {string} day Date.
+	 * @return {string} Formatted date.
+	 */
+	function formatDay( day ) {
+		return new Intl.DateTimeFormat( config.locale || undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' } ).format( new Date( day + 'T00:00:00Z' ) );
+	}
+
+	/**
+	 * Change against the period before, as a small coloured text.
+	 *
+	 * @param {Object}  props          Props.
+	 * @param {number}  props.current  Value of the period.
+	 * @param {number}  props.previous Value of the period before.
+	 * @param {boolean} props.lowerIsBetter Whether a lower value is better (position).
+	 */
+	function Delta( { current, previous, lowerIsBetter } ) {
+		if ( ! previous || ! current ) {
+			return null;
+		}
+		const change = lowerIsBetter ? previous - current : ( current - previous ) / previous;
+		if ( Math.abs( change ) < ( lowerIsBetter ? 0.1 : 0.01 ) ) {
+			return el( 'span', { className: 'eo-seo-gsc__delta' }, __( 'stable', 'eo-seo' ) );
+		}
+		const text = lowerIsBetter
+			? ( change > 0 ? '▲ ' : '▼ ' ) + formatNumber( Math.abs( change ), 1 )
+			: ( change > 0 ? '▲ ' : '▼ ' ) + formatNumber( Math.abs( change ) * 100 ) + ' %';
+		return el(
+			'span',
+			{
+				className: 'eo-seo-gsc__delta eo-seo-gsc__delta--' + ( change > 0 ? 'up' : 'down' ),
+				title: __( 'Compared with the 28 days before', 'eo-seo' ),
+			},
+			text
+		);
+	}
+
+	/**
+	 * Search Console figures of the content: totals, focus keyphrase, suggestions, searches and
+	 * other pages of the site on the same searches. Read from the copy kept by EO SEO.
+	 *
+	 * @param {Object} props           Props.
+	 * @param {number} props.postId    Content.
+	 * @param {string} props.keyphrase Focus keyphrase being typed.
+	 */
+	function GoogleStats( { postId, keyphrase } ) {
+		const [ data, setData ] = useState( null );
+		const [ failed, setFailed ] = useState( false );
+
+		useEffect( () => {
+			const timer = setTimeout( () => {
+				wp.apiFetch( { path: wp.url.addQueryArgs( config.googleRoute + postId, { keyphrase: keyphrase || '' } ) } )
+					.then( ( answer ) => {
+						setData( answer );
+						setFailed( false );
+					} )
+					.catch( () => setFailed( true ) );
+			}, data ? 800 : 0 );
+			return () => clearTimeout( timer );
+		}, [ postId, keyphrase ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
+		if ( failed ) {
+			return el( 'p', { className: 'eo-seo-gsc__empty' }, __( 'The Search Console figures could not be loaded.', 'eo-seo' ) );
+		}
+		if ( ! data ) {
+			return el( Spinner );
+		}
+		if ( ! data.connected ) {
+			return el(
+				'div',
+				{ className: 'eo-seo-gsc__empty' },
+				el( 'p', null, __( 'Connect the site to Google Search Console to see here the searches that show this page, its clicks and its position.', 'eo-seo' ) ),
+				data.settings_url
+					? el( Button, { variant: 'secondary', href: data.settings_url }, __( 'Connect Search Console', 'eo-seo' ) )
+					: el( 'p', null, __( 'Ask an administrator of the site to connect it.', 'eo-seo' ) )
+			);
+		}
+		if ( ! data.stats ) {
+			return el( 'p', { className: 'eo-seo-gsc__empty' }, __( 'The Search Console figures are being copied: come back in a few minutes.', 'eo-seo' ) );
+		}
+		if ( ! data.published ) {
+			return el( 'p', { className: 'eo-seo-gsc__empty' }, __( 'Google shows only published pages: the figures appear once the page is online.', 'eo-seo' ) );
+		}
+
+		const { stats, insights } = data;
+		const { current, previous } = stats;
+		const tile = ( label, value, delta ) =>
+			el( 'div', { className: 'eo-seo-gsc__tile' }, el( 'span', { className: 'eo-seo-gsc__label' }, label ), el( 'strong', null, value ), delta );
+		const target = stats.keyphrase;
+
+		return el(
+			'div',
+			{ className: 'eo-seo-gsc' },
+			el(
+				'p',
+				{ className: 'eo-seo-gsc__period' },
+				sprintf(
+					/* translators: 1: start date, 2: end date. */
+					__( 'Google search, from %1$s to %2$s', 'eo-seo' ),
+					formatDay( stats.start ),
+					formatDay( stats.end )
+				)
+			),
+			el(
+				'div',
+				{ className: 'eo-seo-gsc__tiles' },
+				tile( __( 'Clicks', 'eo-seo' ), formatNumber( current.clicks ), el( Delta, { current: current.clicks, previous: previous.clicks } ) ),
+				tile( __( 'Impressions', 'eo-seo' ), formatNumber( current.impressions ), el( Delta, { current: current.impressions, previous: previous.impressions } ) ),
+				tile( __( 'Click-through rate', 'eo-seo' ), current.impressions ? formatNumber( current.ctr * 100, 1 ) + ' %' : '–', null ),
+				tile( __( 'Average position', 'eo-seo' ), current.position ? formatNumber( current.position, 1 ) : '–', el( Delta, { current: current.position, previous: previous.position, lowerIsBetter: true } ) )
+			),
+			target
+				? el(
+					'div',
+					{ className: 'eo-seo-gsc__target' },
+					el( 'h3', null, __( 'Focus keyphrase', 'eo-seo' ) ),
+					target.stats
+						? el(
+							'p',
+							null,
+							sprintf(
+								/* translators: 1: focus keyphrase, 2: average position, 3: clicks, 4: impressions. */
+								__( '"%1$s": position %2$s, %3$s clicks, %4$s impressions.', 'eo-seo' ),
+								target.query,
+								formatNumber( target.stats.position, 1 ),
+								formatNumber( target.stats.clicks ),
+								formatNumber( target.stats.impressions )
+							)
+						)
+						: el(
+							'p',
+							null,
+							sprintf(
+								/* translators: %s: focus keyphrase. */
+								__( '"%s": Google does not show this page on this search over the period.', 'eo-seo' ),
+								target.query
+							)
+						)
+				)
+				: null,
+			insights.length
+				? el(
+					'div',
+					{ className: 'eo-seo-checks-group' },
+					el( 'h3', null, __( 'Suggestions', 'eo-seo' ) ),
+					el(
+						'ul',
+						{ className: 'eo-seo-checks' },
+						insights.map( ( item, index ) =>
+							el( 'li', { key: item.id + index, className: 'eo-seo-check eo-seo-check--' + ( 'good' === item.level ? 'ok' : item.level ) }, el( 'span', null, item.message ) )
+						)
+					)
+				)
+				: null,
+			stats.queries.length
+				? el(
+					'div',
+					{ className: 'eo-seo-gsc__queries' },
+					el(
+						'h3',
+						null,
+						sprintf(
+							/* translators: %d: number of searches. */
+							_n( 'Search that shows the page', 'Searches that show the page (%d)', stats.query_count, 'eo-seo' ),
+							stats.query_count
+						)
+					),
+					el(
+						'table',
+						null,
+						el(
+							'thead',
+							null,
+							el(
+								'tr',
+								null,
+								el( 'th', { scope: 'col' }, __( 'Search', 'eo-seo' ) ),
+								el( 'th', { scope: 'col' }, __( 'Clicks', 'eo-seo' ) ),
+								el( 'th', { scope: 'col' }, __( 'Impressions', 'eo-seo' ) ),
+								el( 'th', { scope: 'col' }, __( 'Position', 'eo-seo' ) )
+							)
+						),
+						el(
+							'tbody',
+							null,
+							stats.queries.map( ( query ) =>
+								el(
+									'tr',
+									{ key: query.query },
+									el( 'td', null, query.query ),
+									el( 'td', null, formatNumber( query.clicks ) ),
+									el( 'td', null, formatNumber( query.impressions ) ),
+									el( 'td', null, formatNumber( query.position, 1 ) )
+								)
+							)
+						)
+					)
+				)
+				: null,
+			stats.competitors.length
+				? el(
+					'div',
+					{ className: 'eo-seo-gsc__competitors' },
+					el( 'h3', null, __( 'Other pages of the site on the same searches', 'eo-seo' ) ),
+					el(
+						'ul',
+						null,
+						stats.competitors.map( ( competitor ) =>
+							el(
+								'li',
+								{ key: competitor.query },
+								el( 'strong', null, competitor.query ),
+								' : ',
+								competitor.pages.map( ( page, index ) =>
+									el(
+										Fragment,
+										{ key: page.url },
+										index ? ', ' : null,
+										el( 'a', { href: page.edit || page.url, target: page.edit ? undefined : '_blank', rel: page.edit ? undefined : 'noopener noreferrer' }, page.title || page.url ),
+										' (' +
+											sprintf(
+												/* translators: %s: average position. */
+												__( 'position %s', 'eo-seo' ),
+												formatNumber( page.position, 1 )
+											) +
+											')'
+									)
+								)
+							)
+						)
+					)
+				)
+				: null
+		);
+	}
+
+	/**
 	 * Icon of a place of the EO SEO panel: a window with its bottom or right part filled.
 	 *
 	 * @param {string} place "bottom" or "side".
@@ -326,8 +575,9 @@
 	 * @param {Object}   props.result   Analysis, or null while loading.
 	 * @param {Function} props.fieldsOf Fields of a group.
 	 * @param {Function} props.onMove   Moves the panel to the sidebar.
+	 * @param {Object}   props.google   Search Console figures (element).
 	 */
-	function Zone( { result, fieldsOf, onMove } ) {
+	function Zone( { result, fieldsOf, onMove, google } ) {
 		const failed = result ? result.checks.filter( ( check ) => ! check.passed ).length : 0;
 		const tabs = [
 			{ name: 'search', title: __( 'Search engines', 'eo-seo' ) },
@@ -341,6 +591,7 @@
 					)
 					: __( 'Checks', 'eo-seo' ),
 			},
+			{ name: 'google', title: __( 'Google', 'eo-seo' ) },
 			{ name: 'social', title: __( 'Social sharing', 'eo-seo' ) },
 			{ name: 'advanced', title: __( 'Advanced', 'eo-seo' ) },
 		];
@@ -360,6 +611,8 @@
 						);
 					case 'checks':
 						return el( 'div', { className: 'eo-seo-zone__checks' }, result ? el( Checks, { result } ) : el( Spinner ) );
+					case 'google':
+						return el( 'div', { className: 'eo-seo-zone__google' }, google );
 					case 'social':
 						return el( 'div', { className: 'eo-seo-zone__fields' }, fieldsOf( GROUPS.social ) );
 					default:
@@ -494,6 +747,7 @@
 					} )
 				);
 
+		const google = config.googleRoute ? el( GoogleStats, { postId, keyphrase: values.focus_keyword || '' } ) : null;
 		const icon = el( 'span', { className: 'eo-seo-toolbar-icon' }, el( Badge, { level } ) );
 		const label = sprintf(
 			/* translators: %s: SEO level (Good, Needs improvement…). */
@@ -521,10 +775,11 @@
 				),
 				el( PanelBody, { title: __( 'Search engines', 'eo-seo' ), initialOpen: true }, fieldsOf( GROUPS.main ) ),
 				el( PanelBody, { title: __( 'Checks', 'eo-seo' ), initialOpen: true }, result ? el( Checks, { result } ) : el( Spinner ) ),
+				el( PanelBody, { title: __( 'Google', 'eo-seo' ), initialOpen: false }, google ),
 				el( PanelBody, { title: __( 'Social sharing', 'eo-seo' ), initialOpen: false }, fieldsOf( GROUPS.social ) ),
 				el( PanelBody, { title: __( 'Advanced', 'eo-seo' ), initialOpen: false }, fieldsOf( GROUPS.advanced ) )
 			),
-			zone && 'bottom' === place ? createPortal( el( Zone, { result, fieldsOf, onMove: () => moveTo( 'side' ) } ), zone ) : null
+			zone && 'bottom' === place ? createPortal( el( Zone, { result, fieldsOf, google, onMove: () => moveTo( 'side' ) } ), zone ) : null
 		);
 	}
 

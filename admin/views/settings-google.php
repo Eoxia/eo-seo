@@ -120,9 +120,48 @@ $eo_seo_post = admin_url( 'admin-post.php' );
 					</div>
 				</div>
 			<?php endif; ?>
+
+			<?php $eo_seo_sync = $google['sync']; ?>
+			<p class="eo-seo-google__sync">
+				<?php if ( '' !== $eo_seo_sync['error'] ) : ?>
+					<span class="eo-seo-badge eo-seo-badge--problem" aria-hidden="true"></span>
+					<span>
+						<?php
+						/* translators: %s: error message. */
+						echo esc_html( sprintf( __( 'The last copy of the figures failed: %s', 'eo-seo' ), $eo_seo_sync['error'] ) );
+						?>
+					</span>
+				<?php elseif ( $eo_seo_sync['time'] ) : ?>
+					<span class="eo-seo-badge eo-seo-badge--good" aria-hidden="true"></span>
+					<span>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: date and time, 2: number of rows (pages per day), 3: number of searches, 4: number of days kept. */
+								__( 'Figures copied on %1$s: %2$s rows of pages per day and %3$s searches, kept %4$s days (Settings › Tools).', 'eo-seo' ),
+								wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $eo_seo_sync['time'] ),
+								number_format_i18n( $eo_seo_sync['pages'] ),
+								number_format_i18n( $eo_seo_sync['queries'] ),
+								number_format_i18n( $google['retention'] )
+							)
+						);
+						?>
+					</span>
+				<?php else : ?>
+					<span class="eo-seo-badge eo-seo-badge--unknown" aria-hidden="true"></span>
+					<span><?php esc_html_e( 'The figures of each page are not copied yet: the first copy runs in the background in a few minutes, then every day.', 'eo-seo' ); ?></span>
+				<?php endif; ?>
+			</p>
 		<?php endif; ?>
 
 		<div class="eo-seo-google__actions">
+			<?php if ( '' !== $google['property'] ) : ?>
+				<form method="post" action="<?php echo esc_url( $eo_seo_post ); ?>">
+					<input type="hidden" name="action" value="eo_seo_google_sync" />
+					<?php wp_nonce_field( 'eo_seo_google_sync' ); ?>
+					<button type="submit" class="eo-seo-button"><?php esc_html_e( 'Update the figures now', 'eo-seo' ); ?></button>
+				</form>
+			<?php endif; ?>
 			<?php if ( '' === $google['property'] ) : ?>
 				<form method="post" action="<?php echo esc_url( $eo_seo_post ); ?>">
 					<input type="hidden" name="action" value="eo_seo_google_add_site" />
@@ -207,7 +246,7 @@ $eo_seo_post = admin_url( 'admin-post.php' );
 					<?php
 					printf(
 						/* translators: %s: link to Google Auth Platform. */
-						esc_html__( 'In %s, fill in the app name and the support email, choose the "External" audience, then click "Publish app" (in production). Left in testing, the access stops after 7 days.', 'eo-seo' ),
+						esc_html__( 'In %s, choose the "External" audience. In "Branding", fill in the app name, the support email, the address of your home page and of your privacy policy, and add to "Authorized domains" the domain of these pages and the one of this site. Then, in "Audience", click "Publish app" (in production): left in testing, the access stops after 7 days.', 'eo-seo' ),
 						'<a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener noreferrer">Google Auth Platform<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'eo-seo' ) . '</span></a>'
 					);
 					?>
@@ -224,7 +263,7 @@ $eo_seo_post = admin_url( 'admin-post.php' );
 				<li><?php esc_html_e( 'Copy the client ID and the client secret given by Google into the fields below.', 'eo-seo' ); ?></li>
 			</ol>
 			<?php include EO_SEO_DIR . 'admin/views/partials/google-redirect.php'; ?>
-			<p class="eo-seo-help"><?php esc_html_e( 'For each new site, only step 4 is needed: add its address to the redirect URIs of the same client.', 'eo-seo' ); ?></p>
+			<p class="eo-seo-help"><?php esc_html_e( 'Already done for another site? Keep the same project and the same client: add the redirect URI of this site to the client, add its domain to "Authorized domains" (Branding), then paste the same client ID and secret below.', 'eo-seo' ); ?></p>
 		</details>
 
 		<form method="post" action="<?php echo esc_url( $eo_seo_post ); ?>" class="eo-seo-google__client">
