@@ -2200,3 +2200,273 @@ msgstr "Le texte alternatif n’a pas pu être enregistré."
 #: admin/class-media-alt.php:66
 msgid "Image ALT"
 msgstr "ALT images"
+
+#: includes/google/class-connection.php:126
+msgid "This client ID does not look like a Google one: it ends with .apps.googleusercontent.com."
+msgstr "Cet ID client ne ressemble pas à un ID Google : il se termine par .apps.googleusercontent.com."
+
+#: includes/google/class-connection.php:134
+msgid "Paste the client secret too."
+msgstr "Collez aussi le code secret du client."
+
+#: includes/google/class-connection.php:193
+msgid "The connection request expired. Click \"Connect with Google\" again."
+msgstr "La demande de connexion a expiré. Cliquez à nouveau sur « Se connecter avec Google »."
+
+#: includes/google/class-connection.php:210
+msgid "Google did not give a lasting access. Remove EO SEO from the third-party access of your Google account, then connect again."
+msgstr "Google n’a pas donné d’accès durable. Retirez EO SEO des accès tiers de votre compte Google, puis connectez-vous à nouveau."
+
+#: includes/google/class-connection.php:215
+msgid "Access to Search Console was not granted. Connect again and tick every box on the Google screen."
+msgstr "L’accès à la Search Console n’a pas été accordé. Connectez-vous à nouveau et cochez toutes les cases sur l’écran de Google."
+
+#: includes/google/class-connection.php:281
+msgid "The site is not connected to Google."
+msgstr "Le site n’est pas connecté à Google."
+
+#: includes/google/class-connection.php:343
+msgid "Google could not be reached. Try again in a moment."
+msgstr "Google n’a pas pu être joint. Réessayez dans un instant."
+
+#. translators: 1: HTTP status code, 2: message of Google (in English).
+#: includes/google/class-connection.php:355
+msgid "Google refused the request (%1$d): %2$s"
+msgstr "Google a refusé la demande (%1$d) : %2$s"
+
+#: includes/google/class-connection.php:355
+msgid "no detail given."
+msgstr "aucun détail donné."
+
+#: includes/google/class-connection.php:390
+msgid "Google does not recognize this client: check the client ID and secret."
+msgstr "Google ne reconnaît pas ce client : vérifiez l’ID client et le code secret."
+
+#: includes/google/class-connection.php:391
+msgid "The access to the Google account was removed or expired. Connect again."
+msgstr "L’accès au compte Google a été retiré ou a expiré. Connectez-vous à nouveau."
+
+#: includes/google/class-connection.php:392
+msgid "The authorized redirect address of the Google Cloud client is not the one shown here."
+msgstr "L’URI de redirection autorisé du client Google Cloud n’est pas celui affiché ici."
+
+#: includes/google/class-connection.php:395
+msgid "Google refused the connection."
+msgstr "Google a refusé la connexion."
+
+#: includes/google/class-search-console.php:142
+msgid "Google did not give a verification code."
+msgstr "Google n’a pas donné de code de validation."
+
+#. translators: %s: verification code.
+#: includes/google/class-search-console.php:154
+msgid "Another SEO plugin prints the head of the pages, so EO SEO cannot add the verification code. Paste this Google code in its settings, then click \"Add this site\" again: %s"
+msgstr "Une autre extension SEO gère l’en-tête des pages : EO SEO ne peut pas y ajouter le code de validation. Collez ce code Google dans ses réglages, puis cliquez à nouveau sur « Ajouter ce site » : %s"
+
+#: includes/google/class-search-console.php:162
+msgid "Google could not find the verification code on the home page. The site must be online and reachable by Google (not a local site), and a page cache may still serve the old home page: empty it and try again."
+msgstr "Google n’a pas trouvé le code de validation sur la page d’accueil. Le site doit être en ligne et accessible à Google (pas un site local), et un cache de pages peut encore servir l’ancienne page d’accueil : videz-le et réessayez."
+
+#: includes/google/class-search-console.php:219
+msgid "The site is not in Search Console yet."
+msgstr "Le site n’est pas encore dans la Search Console."
+
+#: admin/class-google-actions.php:49
+msgid "Google Cloud client removed. The site is no longer connected to Google."
+msgstr "Client Google Cloud supprimé. Le site n’est plus connecté à Google."
+
+#: admin/class-google-actions.php:60
+msgid "Google Cloud client saved. You can now connect the site to Google."
+msgstr "Client Google Cloud enregistré. Vous pouvez maintenant connecter le site à Google."
+
+#: admin/class-google-actions.php:74
+msgid "Save the Google Cloud client first."
+msgstr "Enregistrez d’abord le client Google Cloud."
+
+#: admin/class-google-actions.php:96
+msgid "The connection to Google was cancelled."
+msgstr "La connexion à Google a été annulée."
+
+#: admin/class-google-actions.php:132
+msgid "The site is verified and added to Search Console. Its sitemap was sent to Google. The first figures appear after a few days."
+msgstr "Le site est validé et ajouté à la Search Console. Son plan du site a été envoyé à Google. Les premiers chiffres arrivent au bout de quelques jours."
+
+#: admin/class-google-actions.php:146
+msgid "The site is disconnected from Google and its access was removed from the Google account."
+msgstr "Le site est déconnecté de Google et son accès a été retiré du compte Google."
+
+#: admin/class-google-actions.php:159
+msgid "Connected to Google. This site is not in the Search Console of this account yet: add it below."
+msgstr "Connecté à Google. Ce site n’est pas encore dans la Search Console de ce compte : ajoutez-le ci-dessous."
+
+#. translators: %s: Search Console property (address or sc-domain:…).
+#: admin/class-google-actions.php:162
+msgid "Connected to Google. Search Console property: %s."
+msgstr "Connecté à Google. Propriété Search Console : %s."
+
+#: admin/views/settings-google.php:17
+msgid "Google Search Console"
+msgstr "Google Search Console"
+
+#: admin/views/settings-google.php:18
+msgid "Connect the site to your Google account: EO SEO verifies the site, adds it to Search Console, sends the sitemap, then reads what Google really shows (searches, clicks, positions)."
+msgstr "Connectez le site à votre compte Google : EO SEO valide le site, l’ajoute à la Search Console, envoie le plan du site, puis lit ce que Google montre vraiment (recherches, clics, positions)."
+
+#. translators: %s: reason given by Google.
+#: admin/views/settings-google.php:25
+msgid "The connection to Google was lost: %s Connect again."
+msgstr "La connexion à Google a été perdue : %s Connectez-vous à nouveau."
+
+#. translators: %s: email of the Google account.
+#: admin/views/settings-google.php:38
+msgid "Connected with the Google account %s."
+msgstr "Connecté avec le compte Google %s."
+
+#: admin/views/settings-google.php:39
+msgid "(unknown)"
+msgstr "(inconnu)"
+
+#. translators: %s: Search Console property.
+#: admin/views/settings-google.php:49
+msgid "Search Console property: %s"
+msgstr "Propriété Search Console : %s"
+
+#. translators: %s: date.
+#: admin/views/settings-google.php:60
+msgid "Sitemap sent to Google on %s."
+msgstr "Plan du site envoyé à Google le %s."
+
+#: admin/views/settings-google.php:65
+msgid "Sitemap not sent by EO SEO (another plugin serves it, or the sitemap is turned off)."
+msgstr "Plan du site non envoyé par EO SEO (une autre extension le gère, ou le plan du site est désactivé)."
+
+#. translators: %s: address of the site.
+#: admin/views/settings-google.php:74
+msgid "This Google account has no Search Console property for %s yet."
+msgstr "Ce compte Google n’a pas encore de propriété Search Console pour %s."
+
+#. translators: 1: start date, 2: end date.
+#: admin/views/settings-google.php:90
+msgid "Google search, from %1$s to %2$s"
+msgstr "Recherche Google, du %1$s au %2$s"
+
+#: admin/views/settings-google.php:98
+msgid "Clicks"
+msgstr "Clics"
+
+#: admin/views/settings-google.php:102
+msgid "Impressions"
+msgstr "Impressions"
+
+#: admin/views/settings-google.php:106
+msgid "Click-through rate"
+msgstr "Taux de clics"
+
+#: admin/views/settings-google.php:110
+msgid "Average position"
+msgstr "Position moyenne"
+
+#: admin/views/settings-google.php:122
+msgid "Add this site to Search Console"
+msgstr "Ajouter ce site à la Search Console"
+
+#: admin/views/settings-google.php:127
+msgid "Look again"
+msgstr "Chercher à nouveau"
+
+#: admin/views/settings-google.php:133
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+#: admin/views/settings-google.php:137
+msgid "EO SEO asks Google for a verification code, adds it to the home page (field \"Google\" below), then asks Google to check it. The site must be online: a local site cannot be verified."
+msgstr "EO SEO demande un code de validation à Google, l’ajoute à la page d’accueil (champ « Google » ci-dessous), puis demande à Google de le vérifier. Le site doit être en ligne : un site local ne peut pas être validé."
+
+#. translators: %s: Google Cloud client ID.
+#: admin/views/settings-google.php:148
+msgid "Google Cloud client: %s"
+msgstr "Client Google Cloud : %s"
+
+#: admin/views/settings-google.php:158
+msgid "Connect with Google"
+msgstr "Se connecter avec Google"
+
+#: admin/views/settings-google.php:165
+msgid "Change the Google Cloud client"
+msgstr "Changer de client Google Cloud"
+
+#: admin/views/settings-google.php:169
+msgid "Use the Google account that manages (or will manage) the Search Console of this site. As long as Google has not reviewed your Google Cloud app, it shows the warning \"Google hasn't verified this app\": click \"Advanced\", then \"Go to…\"."
+msgstr "Utilisez le compte Google qui gère (ou gérera) la Search Console de ce site. Tant que Google n’a pas examiné votre application Google Cloud, il affiche l’avertissement « Google n’a pas validé cette application » : cliquez sur « Paramètres avancés », puis sur « Accéder à… »."
+
+#: admin/views/settings-google.php:175
+msgid "Create the Google Cloud client (about 15 minutes, once for all your sites)"
+msgstr "Créer le client Google Cloud (environ 15 minutes, une seule fois pour tous vos sites)"
+
+#. translators: %s: link to the Google Cloud console.
+#: admin/views/settings-google.php:181
+msgid "Open the %s with the Google account that manages Search Console, and create a project (for example \"EO SEO\"). The same project can serve all your sites."
+msgstr "Ouvrez la %s avec le compte Google qui gère la Search Console, et créez un projet (par exemple « EO SEO »). Le même projet peut servir à tous vos sites."
+
+#: admin/views/settings-google.php:182
+msgid "Google Cloud console"
+msgstr "console Google Cloud"
+
+#. translators: 1: link to the Search Console API, 2: link to the Site Verification API.
+#: admin/views/settings-google.php:190
+msgid "Enable two APIs in this project: %1$s and %2$s."
+msgstr "Activez deux API dans ce projet : %1$s et %2$s."
+
+#. translators: %s: link to Google Auth Platform.
+#: admin/views/settings-google.php:200
+msgid "In %s, fill in the app name and the support email, choose the \"External\" audience, then click \"Publish app\" (in production). Left in testing, the access stops after 7 days."
+msgstr "Dans %s, indiquez le nom de l’application et l’adresse e-mail d’assistance, choisissez l’audience « Externe », puis cliquez sur « Publier l’application » (en production). Laissée en test, l’application perd l’accès au bout de 7 jours."
+
+#. translators: %s: link to the clients of Google Auth Platform.
+#: admin/views/settings-google.php:209
+msgid "In %s, create a client of type \"Web application\" and add the address below to its \"Authorized redirect URIs\"."
+msgstr "Dans %s, créez un client de type « Application Web » et ajoutez l’adresse ci-dessous à ses « URI de redirection autorisés »."
+
+#: admin/views/settings-google.php:210
+msgid "Clients"
+msgstr "Clients"
+
+#: admin/views/settings-google.php:214
+msgid "Copy the client ID and the client secret given by Google into the fields below."
+msgstr "Copiez l’ID client et le code secret donnés par Google dans les champs ci-dessous."
+
+#: admin/views/settings-google.php:217
+msgid "For each new site, only step 4 is needed: add its address to the redirect URIs of the same client."
+msgstr "Pour chaque nouveau site, seule l’étape 4 est nécessaire : ajoutez son adresse aux URI de redirection du même client."
+
+#: admin/views/settings-google.php:224
+msgid "Client ID"
+msgstr "ID client"
+
+#: admin/views/settings-google.php:228
+msgid "Client secret"
+msgstr "Code secret du client"
+
+#: admin/views/settings-google.php:230
+msgid "Stored encrypted. You can also set it in wp-config.php with the constants EO_SEO_GOOGLE_CLIENT_ID and EO_SEO_GOOGLE_CLIENT_SECRET."
+msgstr "Enregistré chiffré. Vous pouvez aussi le définir dans wp-config.php avec les constantes EO_SEO_GOOGLE_CLIENT_ID et EO_SEO_GOOGLE_CLIENT_SECRET."
+
+#: admin/views/settings-google.php:232
+msgid "Save the client"
+msgstr "Enregistrer le client"
+
+#: admin/views/partials/google-redirect.php:13
+msgid "Authorized redirect URI of this site"
+msgstr "URI de redirection autorisé de ce site"
+
+#: admin/views/partials/google-redirect.php:16
+msgid "Copy"
+msgstr "Copier"
+
+#: assets/js/admin.js:230
+msgid "Address copied."
+msgstr "Adresse copiée."
+
+#: assets/js/admin.js:232
+msgid "Copied"
+msgstr "Copié"

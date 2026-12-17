@@ -25,7 +25,14 @@ function eo_seo_uninstall_site(): void {
 	$wpdb->query( $wpdb->prepare( "DELETE p, m FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID WHERE p.post_type = %s", 'eo_seo_proposal' ) );
 	// phpcs:enable
 
-	foreach ( array( 'eo_seo_settings', 'eo_seo_db_version', 'eo_seo_redirections_count', 'eo_seo_scan', 'eo_seo_home_check', 'eo_seo_settings_log', 'eo_seo_installed' ) as $option ) {
+	// Google connection: the access is revoked at Google before the tokens are deleted.
+	require_once __DIR__ . '/includes/google/class-crypto.php';
+	require_once __DIR__ . '/includes/google/class-connection.php';
+	require_once __DIR__ . '/includes/google/class-search-console.php';
+	\EoSeo\Google\Connection::disconnect();
+	delete_transient( 'eo_seo_gsc_summary' );
+
+	foreach ( array( 'eo_seo_google', 'eo_seo_settings', 'eo_seo_db_version', 'eo_seo_redirections_count', 'eo_seo_scan', 'eo_seo_home_check', 'eo_seo_settings_log', 'eo_seo_installed' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_transient( 'eo_seo_404_count' );

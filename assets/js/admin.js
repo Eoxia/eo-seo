@@ -217,4 +217,23 @@
 			wp.a11y?.speak( __( 'Tuesday to Friday now have the hours of Monday.', 'eo-seo' ) );
 		} );
 	}
+
+	// Copy buttons (redirect address of the Google Cloud client). Hidden without JavaScript.
+	document.querySelectorAll( '[data-eo-seo-copy]' ).forEach( ( button ) => {
+		const input = document.getElementById( button.dataset.eoSeoCopy );
+		if ( ! input || ! navigator.clipboard ) {
+			return;
+		}
+		button.hidden = false;
+		button.addEventListener( 'click', () => {
+			navigator.clipboard.writeText( input.value ).then( () => {
+				wp.a11y?.speak( __( 'Address copied.', 'eo-seo' ) );
+				const label = button.textContent;
+				button.textContent = __( 'Copied', 'eo-seo' );
+				setTimeout( () => {
+					button.textContent = label;
+				}, 2000 );
+			} );
+		} );
+	} );
 } )();

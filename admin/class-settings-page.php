@@ -7,6 +7,8 @@
 
 namespace EoSeo\Admin;
 
+use EoSeo\Google\Connection;
+use EoSeo\Google\Search_Console;
 use EoSeo\Settings;
 use EoSeo\Variables;
 
@@ -66,8 +68,34 @@ final class Settings_Page {
 		$variables  = Variables::available();
 		$separators = Settings::SEPARATORS;
 		$contexts   = self::template_contexts( $post_types, $taxonomies );
+		$google     = 'webmaster' === $tab ? self::google() : null;
 
 		include EO_SEO_DIR . 'admin/views/settings.php';
+	}
+
+	/**
+	 * State of the Google connection, for the "Webmaster tools" section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function google(): array {
+		$data      = Connection::data();
+		$connected = Connection::is_connected();
+
+		return array(
+			'has_client'     => Connection::has_client(),
+			'uses_constants' => Connection::uses_constants(),
+			'client_id'      => Connection::client_id(),
+			'redirect_uri'   => Connection::redirect_uri(),
+			'connected'      => $connected,
+			'email'          => $data['email'],
+			'property'       => $data['property'],
+			'sitemap_sent'   => (int) $data['sitemap_sent'],
+			'error'          => $data['error'],
+			'site_url'       => Search_Console::site_url(),
+			// Read from Google only once connected (the administrator agreed), cached 12 hours.
+			'summary'        => $connected && '' !== $data['property'] ? Search_Console::summary() : null,
+		);
 	}
 
 	/**

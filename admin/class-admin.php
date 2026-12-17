@@ -35,6 +35,7 @@ final class Admin {
 		add_action( 'admin_notices', array( self::class, 'notices' ) );
 
 		Actions::init();
+		Google_Actions::init();
 		Term_Fields::init();
 		// Alternative texts are not handled by the other SEO plugins: always available.
 		Media_Alt::init();

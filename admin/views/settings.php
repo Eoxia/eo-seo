@@ -13,6 +13,7 @@
  * @var array<string, string>  $variables  Template variables.
  * @var string[]               $separators Separators.
  * @var array<string, string>  $contexts   Template contexts.
+ * @var array<string, mixed>|null $google  Google connection (webmaster section only).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -30,13 +31,21 @@ defined( 'ABSPATH' ) || exit;
 			<?php endforeach; ?>
 		</nav>
 
-		<form method="post" action="<?php echo esc_url( admin_url( 'options.php' ) ); ?>" class="eo-seo-settings__form">
-			<?php settings_fields( 'eo_seo' ); ?>
-			<input type="hidden" name="<?php echo esc_attr( $option ); ?>[_tab]" value="<?php echo esc_attr( $tab ); ?>" />
-			<?php include EO_SEO_DIR . 'admin/views/settings-' . $tab . '.php'; ?>
-			<div class="eo-seo-savebar">
-				<button type="submit" class="eo-seo-button eo-seo-button--primary"><?php esc_html_e( 'Save the changes', 'eo-seo' ); ?></button>
-			</div>
-		</form>
+		<div class="eo-seo-settings__main">
+			<?php
+			// The Google connection has its own forms: outside the settings form.
+			if ( null !== $google ) {
+				include EO_SEO_DIR . 'admin/views/settings-google.php';
+			}
+			?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'options.php' ) ); ?>" class="eo-seo-settings__form">
+				<?php settings_fields( 'eo_seo' ); ?>
+				<input type="hidden" name="<?php echo esc_attr( $option ); ?>[_tab]" value="<?php echo esc_attr( $tab ); ?>" />
+				<?php include EO_SEO_DIR . 'admin/views/settings-' . $tab . '.php'; ?>
+				<div class="eo-seo-savebar">
+					<button type="submit" class="eo-seo-button eo-seo-button--primary"><?php esc_html_e( 'Save the changes', 'eo-seo' ); ?></button>
+				</div>
+			</form>
+		</div>
 	</div>
 </div>

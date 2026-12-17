@@ -801,3 +801,22 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 .eo-seo-alt__usage-label,
 .eo-seo-alt__use { display: block; }
 .eo-seo-alt__use.is-warning .eo-seo-alt__note { color: var(--eo-seo-problem); }
+
+/* ---------- Google Search Console (Settings › Webmaster tools) ---------- */
+
+.eo-seo-google .notice.inline { margin: 0 0 16px; }
+.eo-seo-google__facts { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.eo-seo-google__facts li { display: flex; align-items: center; gap: 10px; margin: 0; }
+.eo-seo-google__facts .eo-seo-badge { flex: none; }
+.eo-seo-google .eo-seo-grid--stats { margin-bottom: 16px; }
+.eo-seo-google .eo-seo-subtitle { margin-top: 4px; }
+.eo-seo-google__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.eo-seo-google__actions form { margin: 0; }
+.eo-seo-google__guide { margin: 0 0 20px; padding: 12px 16px; background: var(--eo-seo-subtle); border-radius: 8px; }
+.eo-seo-google__guide summary { font-weight: 600; cursor: pointer; }
+.eo-seo-google__guide ol { margin: 12px 0 16px 20px; }
+.eo-seo-google__guide li { margin-bottom: 8px; }
+.eo-seo-google__redirect { margin: 16px 0 0; }
+.eo-seo-google__redirect .eo-seo-input { flex: 1 1 360px; }
+.eo-seo-google__client { display: grid; gap: 16px; justify-items: start; }
+.eo-seo-google__client .eo-seo-form-row { width: 100%; max-width: 560px; }
