@@ -17,7 +17,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Contents edited without the block editor (custom post types without show_in_rest, Classic Editor plugin)
- * get the SEO box as a metabox; the block editor has the EO SEO sidebar instead.
+ * get the SEO box as a metabox. In the block editor, the metabox is only a container: the editor
+ * script draws the EO SEO zone in it (tabs below the content), with the same data as the sidebar.
  */
 final class Metabox {
 
@@ -45,11 +46,32 @@ final class Metabox {
 	 * @param mixed  $post      Content (a comment on the comment screen).
 	 */
 	public static function register( string $post_type, $post ): void {
-		if ( ! $post instanceof \WP_Post || ! self::is_classic( $post ) ) {
+		if ( ! $post instanceof \WP_Post || ! isset( Settings::post_types()[ $post->post_type ] ) ) {
 			return;
 		}
 
-		add_meta_box( 'eo-seo', __( 'EO SEO', 'eo-seo' ), array( self::class, 'render' ), $post_type, 'normal', 'high' );
+		if ( self::is_classic( $post ) ) {
+			add_meta_box( 'eo-seo', __( 'EO SEO', 'eo-seo' ), array( self::class, 'render' ), $post_type, 'normal', 'high' );
+			return;
+		}
+
+		add_meta_box(
+			'eo-seo',
+			__( 'EO SEO', 'eo-seo' ),
+			array( self::class, 'render_zone' ),
+			$post_type,
+			'normal',
+			'high',
+			array( '__back_compat_meta_box' => false )
+		);
+	}
+
+	/**
+	 * Container of the EO SEO zone of the block editor (filled by assets/js/editor.js).
+	 * It has no input: the fields are post metas saved by the editor itself.
+	 */
+	public static function render_zone(): void {
+		echo '<div id="eo-seo-zone" class="eo-seo-zone-root"></div>';
 	}
 
 	/**

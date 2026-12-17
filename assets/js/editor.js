@@ -1,8 +1,11 @@
 /**
- * EO SEO in the block editor: a coloured badge in the top bar (next to the Settings button)
- * opens a full sidebar, in place of the Block / Page sidebar, with the SEO fields (saved as
- * post metas by the editor itself), the Google preview and the checks (computed by the server
- * from the unsaved values).
+ * EO SEO in the block editor: the SEO fields (saved as post metas by the editor itself), the
+ * Google preview and the checks (computed by the server from the unsaved values), in one of
+ * two places the person chooses with an icon:
+ * - below the content (default, like the SEO plugins people know): tabs drawn in the EO SEO
+ *   metabox, in the pane of the metaboxes;
+ * - in a full sidebar, in place of the Block / Page sidebar.
+ * A coloured badge in the top bar (next to the Settings button) gives the level and shows the panel.
  *
  * Plain script, no build step: it only uses the WordPress globals.
  */
@@ -12,13 +15,13 @@
 	}
 
 	const el = wp.element.createElement;
-	const { Fragment, useEffect, useState } = wp.element;
+	const { Fragment, createPortal, useEffect, useRef, useState } = wp.element;
 	const { __, _n, sprintf } = wp.i18n;
 	const { useSelect, useDispatch } = wp.data;
 	const editor = wp.editor || {};
 	const PluginSidebar = editor.PluginSidebar || ( wp.editPost && wp.editPost.PluginSidebar );
 	const PluginSidebarMoreMenuItem = editor.PluginSidebarMoreMenuItem || ( wp.editPost && wp.editPost.PluginSidebarMoreMenuItem );
-	const { TextControl, TextareaControl, ToggleControl, Button, Spinner, BaseControl, PanelBody } = wp.components;
+	const { TextControl, TextareaControl, ToggleControl, Button, Spinner, BaseControl, PanelBody, TabPanel } = wp.components;
 	const { MediaUpload, MediaUploadCheck } = wp.blockEditor;
 
 	if ( ! PluginSidebar ) {
@@ -27,6 +30,27 @@
 
 	// Identifier of the sidebar: plugin name / sidebar name.
 	const SIDEBAR = 'eo-seo/sidebar';
+	// EO SEO metabox (admin/class-metabox.php): its box, its container, and its panel in the preferences.
+	const ZONE_BOX = 'eo-seo';
+	const ZONE = 'eo-seo-zone';
+	const PANEL = 'meta-box-eo-seo';
+
+	/**
+	 * Where the panel is: "bottom" (the EO SEO metabox is on), "side" (turned off), or "none"
+	 * when there is no metabox (the sidebar only).
+	 *
+	 * @param {Function} select Registry select.
+	 * @return {string} Place.
+	 */
+	function currentPlace( select ) {
+		const editPost = select( 'core/edit-post' );
+		const boxes = editPost && editPost.getMetaBoxesPerLocation ? editPost.getMetaBoxesPerLocation( 'normal' ) || [] : [];
+		if ( ! boxes.some( ( box ) => ZONE_BOX === box.id ) ) {
+			return 'none';
+		}
+
+		return select( 'core/editor' ).isEditorPanelEnabled( PANEL ) ? 'bottom' : 'side';
+	}
 	const GROUPS = {
 		main: [ 'title', 'description', 'focus_keyword' ],
 		advanced: [ 'noindex', 'canonical' ],
@@ -145,19 +169,18 @@
 			);
 		}
 
-		const Control = 'textarea' === field.input ? TextareaControl : TextControl;
+		const text = {
+			...common,
+			value: value || '',
+			placeholder: placeholder || '',
+			onChange,
+		};
 		return el(
 			'div',
 			{ className: 'eo-seo-editor-field' },
-			el( Control, {
-				...common,
-				value: value || '',
-				placeholder: placeholder || '',
-				type: 'url' === field.input ? 'url' : undefined,
-				onChange,
-				rows: 'textarea' === field.input ? 3 : undefined,
-				__next40pxDefaultSize: 'textarea' !== field.input ? true : undefined,
-			} ),
+			'textarea' === field.input
+				? el( TextareaControl, { ...text, rows: 3 } )
+				: el( TextControl, { ...text, type: 'url' === field.input ? 'url' : 'text', __next40pxDefaultSize: true } ),
 			el( Counter, { value, placeholder, field } )
 		);
 	}
@@ -259,7 +282,112 @@
 	}
 
 	/**
-	 * The plugin: badge in the top bar and sidebar.
+	 * Icon of a place of the EO SEO panel: a window with its bottom or right part filled.
+	 *
+	 * @param {string} place "bottom" or "side".
+	 */
+	function placeIcon( place ) {
+		return el(
+			'svg',
+			{ xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': true, focusable: false },
+			el( 'path', {
+				d: 'M18 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm.5 14a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V6a.5.5 0 0 1 .5-.5h12a.5.5 0 0 1 .5.5v12Z',
+			} ),
+			'bottom' === place ? el( 'path', { d: 'M5.5 14h13v4.5h-13z' } ) : el( 'path', { d: 'M14 5.5h4.5v13H14z' } )
+		);
+	}
+
+	/**
+	 * Button that moves the EO SEO panel to the other place.
+	 *
+	 * @param {Object}   props         Props.
+	 * @param {string}   props.to      "bottom" or "side".
+	 * @param {Function} props.onClick Click handler.
+	 */
+	function PlaceButton( { to, onClick } ) {
+		return el( Button, {
+			className: 'eo-seo-place',
+			icon: placeIcon( to ),
+			label: 'bottom' === to ? __( 'Show below the content', 'eo-seo' ) : __( 'Show in the sidebar', 'eo-seo' ),
+			showTooltip: true,
+			size: 'compact',
+			onClick,
+		} );
+	}
+
+	/**
+	 * Zone below the content: the same panel as the sidebar, in tabs.
+	 *
+	 * @param {Object}   props          Props.
+	 * @param {Object}   props.result   Analysis, or null while loading.
+	 * @param {Function} props.fieldsOf Fields of a group.
+	 * @param {Function} props.onMove   Moves the panel to the sidebar.
+	 */
+	function Zone( { result, fieldsOf, onMove } ) {
+		const failed = result ? result.checks.filter( ( check ) => ! check.passed ).length : 0;
+		const tabs = [
+			{ name: 'search', title: __( 'Search engines', 'eo-seo' ) },
+			{
+				name: 'checks',
+				title: failed
+					? sprintf(
+						/* translators: %d: number of points to fix. */
+						__( 'Checks (%d)', 'eo-seo' ),
+						failed
+					)
+					: __( 'Checks', 'eo-seo' ),
+			},
+			{ name: 'social', title: __( 'Social sharing', 'eo-seo' ) },
+			{ name: 'advanced', title: __( 'Advanced', 'eo-seo' ) },
+		];
+
+		return el(
+			'div',
+			{ className: 'eo-seo-zone' },
+			el( 'div', { className: 'eo-seo-zone__head' }, el( Summary, { result } ), el( PlaceButton, { to: 'side', onClick: onMove } ) ),
+			el( TabPanel, { className: 'eo-seo-zone__tabs', tabs }, ( tab ) => {
+				switch ( tab.name ) {
+					case 'search':
+						return el(
+							'div',
+							{ className: 'eo-seo-zone__columns' },
+							el( 'div', null, fieldsOf( GROUPS.main ) ),
+							el( 'div', null, result ? el( Preview, { preview: result.preview } ) : el( Spinner ) )
+						);
+					case 'checks':
+						return el( 'div', { className: 'eo-seo-zone__checks' }, result ? el( Checks, { result } ) : el( Spinner ) );
+					case 'social':
+						return el( 'div', { className: 'eo-seo-zone__fields' }, fieldsOf( GROUPS.social ) );
+					default:
+						return el( 'div', { className: 'eo-seo-zone__fields' }, fieldsOf( GROUPS.advanced ) );
+				}
+			} )
+		);
+	}
+
+	/**
+	 * Opens the pane of the metaboxes (closed by default in WordPress) and the EO SEO box, and
+	 * brings it into view.
+	 */
+	function revealZone() {
+		wp.data.dispatch( 'core/preferences' ).set( 'core/edit-post', 'metaBoxesMainIsOpen', true );
+		// The pane is drawn on the next frame.
+		setTimeout( () => {
+			const box = document.getElementById( ZONE_BOX );
+			if ( ! box ) {
+				return;
+			}
+			box.classList.remove( 'closed' );
+			box.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+			const first = box.querySelector( '.eo-seo-zone input, .eo-seo-zone textarea' );
+			if ( first ) {
+				first.focus( { preventScroll: true } );
+			}
+		}, 100 );
+	}
+
+	/**
+	 * The plugin: badge in the top bar, sidebar, and zone below the content.
 	 */
 	function EoSeo() {
 		const { postId, title, slug, content, excerpt, meta } = useSelect( ( select ) => {
@@ -273,9 +401,13 @@
 				meta: store.getEditedPostAttribute( 'meta' ) || {},
 			};
 		}, [] );
-		const { editPost } = useDispatch( 'core/editor' );
+		const place = useSelect( currentPlace, [] );
+		const area = useSelect( ( select ) => select( 'core/interface' ).getActiveComplementaryArea( 'core' ), [] );
+		const { editPost, toggleEditorPanelEnabled } = useDispatch( 'core/editor' );
+		const { enableComplementaryArea, disableComplementaryArea } = useDispatch( 'core/interface' );
 		const [ result, setResult ] = useState( null );
-
+		const [ zone, setZone ] = useState( () => document.getElementById( ZONE ) );
+		const previousArea = useRef( null );
 
 		const values = {};
 		Object.keys( config.fields ).forEach( ( name ) => {
@@ -295,6 +427,50 @@
 			}, 800 );
 			return () => clearTimeout( timer );
 		}, [ postId, title, slug, content, excerpt, valuesKey ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
+		// The container of the zone is printed by the server with the metaboxes.
+		useEffect( () => {
+			if ( ! zone ) {
+				setZone( document.getElementById( ZONE ) );
+			}
+		}, [ zone ] );
+
+		// WordPress folds the pane of the metaboxes by default: unfolded once, for the people who
+		// never chose (the preference is unset), so that the zone is seen. Their choice wins after.
+		useEffect( () => {
+			const preferences = wp.data.select( 'core/preferences' );
+			if ( 'bottom' === place && undefined === preferences.get( 'core/edit-post', 'metaBoxesMainIsOpen' ) ) {
+				wp.data.dispatch( 'core/preferences' ).set( 'core/edit-post', 'metaBoxesMainIsOpen', true );
+			}
+		}, [ place ] );
+
+		// Placed below the content, the badge of the top bar brings the zone into view instead of
+		// opening the sidebar, and the sidebar shown before (Page, Block…) stays.
+		useEffect( () => {
+			if ( SIDEBAR !== area ) {
+				previousArea.current = area;
+				return;
+			}
+			if ( 'bottom' === place ) {
+				if ( previousArea.current ) {
+					enableComplementaryArea( 'core', previousArea.current );
+				} else {
+					disableComplementaryArea( 'core' );
+				}
+				revealZone();
+			}
+		}, [ area, place ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
+		// Moving the panel: the EO SEO metabox is turned on or off (Preferences › Panels).
+		const moveTo = ( to ) => {
+			toggleEditorPanelEnabled( PANEL );
+			if ( 'side' === to ) {
+				enableComplementaryArea( 'core', SIDEBAR );
+				wp.a11y?.speak( __( 'EO SEO is now in the sidebar.', 'eo-seo' ) );
+			} else {
+				wp.a11y?.speak( __( 'EO SEO is now below the content.', 'eo-seo' ) );
+			}
+		};
 
 		// Before the first analysis, the badge shows the level stored at the last save.
 		const level = result ? result.level : meta._eo_seo_status || 'unknown';
@@ -331,14 +507,20 @@
 				el(
 					'div',
 					{ className: 'eo-seo-sidebar__head' },
-					el( Summary, { result } ),
+					el(
+						'div',
+						{ className: 'eo-seo-sidebar__top' },
+						el( Summary, { result } ),
+						'none' !== place ? el( PlaceButton, { to: 'bottom', onClick: () => moveTo( 'bottom' ) } ) : null
+					),
 					result ? el( Preview, { preview: result.preview } ) : null
 				),
 				el( PanelBody, { title: __( 'Search engines', 'eo-seo' ), initialOpen: true }, fieldsOf( GROUPS.main ) ),
 				el( PanelBody, { title: __( 'Checks', 'eo-seo' ), initialOpen: true }, result ? el( Checks, { result } ) : el( Spinner ) ),
 				el( PanelBody, { title: __( 'Social sharing', 'eo-seo' ), initialOpen: false }, fieldsOf( GROUPS.social ) ),
 				el( PanelBody, { title: __( 'Advanced', 'eo-seo' ), initialOpen: false }, fieldsOf( GROUPS.advanced ) )
-			)
+			),
+			zone && 'bottom' === place ? createPortal( el( Zone, { result, fieldsOf, onMove: () => moveTo( 'side' ) } ), zone ) : null
 		);
 	}
 
@@ -346,7 +528,8 @@
 	wp.plugins.registerPlugin( 'eo-seo', { render: EoSeo } );
 
 	/**
-	 * "Edit the SEO" from the admin bar of the site (?eo-seo=open): opens the EO SEO sidebar.
+	 * "Edit the SEO" from the admin bar of the site (?eo-seo=open): shows the EO SEO panel where
+	 * the person keeps it.
 	 *
 	 * Run once when the script loads, outside the component: the editor mounts the plugins more
 	 * than once while it starts. It also opens its default sidebar (Document) while starting:
@@ -373,6 +556,11 @@
 			}
 			if ( ! ui || ! editor || ! editor.getCurrentPostId() ) {
 				return; // Editor not started yet.
+			}
+			if ( 'bottom' === currentPlace( wp.data.select ) ) {
+				clearInterval( timer );
+				revealZone();
+				return;
 			}
 			if ( SIDEBAR === ui.getActiveComplementaryArea( 'core' ) ) {
 				// Kept for a second: the editor has finished starting.

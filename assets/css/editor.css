@@ -21,6 +21,22 @@
 
 /* Sidebar */
 .eo-seo-sidebar__head { padding: 16px; border-bottom: 1px solid #e0e0e0; }
+.eo-seo-sidebar__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+
+/* Zone below the content (EO SEO metabox) */
+#eo-seo .inside { margin: 0; padding: 0; }
+.eo-seo-zone__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 0; }
+.eo-seo-zone__head .eo-seo-summary { margin-bottom: 0; }
+.eo-seo-zone__tabs .components-tab-panel__tabs { padding: 0 8px; border-bottom: 1px solid #e0e0e0; }
+.eo-seo-zone__tabs .components-tab-panel__tab-content { padding: 16px; }
+.eo-seo-zone__columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.eo-seo-zone__fields { max-width: 640px; }
+.eo-seo-zone__checks { max-width: 760px; }
+
+@media (max-width: 782px) {
+	.eo-seo-zone__columns { grid-template-columns: 1fr; }
+	.eo-seo-zone__columns > div:last-child { order: -1; }
+}
 
 .eo-seo-summary { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .eo-seo-summary > div { display: flex; flex-direction: column; }
