@@ -24,6 +24,11 @@ final class Media_Alt {
 	const FILTER = 'eo_seo_alt';
 
 	/**
+	 * Value of the filter showing every file, still in the "Image ALT" view (the saved view is kept).
+	 */
+	const ALL = 'all';
+
+	/**
 	 * Uses shown under an image before "and N more".
 	 */
 	const MAX_USES = 5;
@@ -227,7 +232,7 @@ final class Media_Alt {
 		?>
 		<label class="screen-reader-text" for="eo-seo-alt-filter"><?php esc_html_e( 'Filter by alternative text', 'eo-seo' ); ?></label>
 		<select name="<?php echo esc_attr( self::FILTER ); ?>" id="eo-seo-alt-filter">
-			<option value=""><?php esc_html_e( 'All alternative texts', 'eo-seo' ); ?></option>
+			<option value="<?php echo esc_attr( self::ALL ); ?>"><?php esc_html_e( 'All alternative texts', 'eo-seo' ); ?></option>
 			<?php foreach ( self::filters() as $value => $label ) : ?>
 				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current, $value ); ?>><?php echo esc_html( $label ); ?></option>
 			<?php endforeach; ?>
@@ -244,7 +249,7 @@ final class Media_Alt {
 		global $pagenow;
 
 		$filter = self::requested_filter();
-		if ( '' === $filter || ! is_admin() || 'upload.php' !== $pagenow || ! $query->is_main_query() ) {
+		if ( ! isset( self::filters()[ $filter ] ) || ! is_admin() || 'upload.php' !== $pagenow || ! $query->is_main_query() ) {
 			return;
 		}
 
@@ -280,7 +285,7 @@ final class Media_Alt {
 		global $pagenow;
 
 		$filter = self::requested_filter();
-		if ( 'upload.php' !== $pagenow || '' === $filter ) {
+		if ( 'upload.php' !== $pagenow || ! isset( self::filters()[ $filter ] ) ) {
 			return;
 		}
 
@@ -289,7 +294,7 @@ final class Media_Alt {
 				/* translators: 1: filter label, 2: link to show every file. */
 				esc_html__( 'Only the images %1$s in the media library are shown. An image already placed in a content keeps the text of its block, shown under "Used in". %2$s', 'eo-seo' ),
 				esc_html( mb_strtolower( self::filters()[ $filter ] ) ),
-				'<a href="' . esc_url( remove_query_arg( array( self::FILTER, 'paged' ) ) ) . '">' . esc_html__( 'Show all', 'eo-seo' ) . '</a>'
+				'<a href="' . esc_url( add_query_arg( self::FILTER, self::ALL, remove_query_arg( 'paged' ) ) ) . '">' . esc_html__( 'Show all', 'eo-seo' ) . '</a>'
 			),
 			array( 'type' => 'info' )
 		);
@@ -313,11 +318,11 @@ final class Media_Alt {
 	/**
 	 * Filter requested in the address.
 	 *
-	 * @return string Empty when none or unknown.
+	 * @return string A key of filters(), self::ALL, or empty when none or unknown.
 	 */
 	private static function requested_filter(): string {
 		$filter = isset( $_GET[ self::FILTER ] ) ? sanitize_key( wp_unslash( $_GET[ self::FILTER ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- List filter.
 
-		return isset( self::filters()[ $filter ] ) ? $filter : '';
+		return isset( self::filters()[ $filter ] ) || self::ALL === $filter ? $filter : '';
 	}
 }
