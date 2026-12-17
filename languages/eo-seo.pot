@@ -716,19 +716,83 @@ msgid "Pages without value for search engines"
 msgstr ""
 
 #: admin/views/settings-indexing.php:48
-msgid "Hide the internal search results"
+msgid "Show the internal search results"
 msgstr ""
 
 #: admin/views/settings-indexing.php:48
-msgid "Recommended: these pages are endless and thin."
+msgid "Turned off (recommended), they are set to noindex: these pages are endless and thin."
 msgstr ""
 
 #: admin/views/settings-indexing.php:49
-msgid "Hide the date archives"
+msgid "Show the date archives"
 msgstr ""
 
 #: admin/views/settings-indexing.php:49
-msgid "They repeat the contents of the categories."
+msgid "Turned off (recommended), they are set to noindex: they repeat the contents of the categories."
+msgstr ""
+
+#: admin/views/settings-indexing.php:79
+msgid "Show the pages of comments"
+msgstr ""
+
+#: admin/views/settings-indexing.php:79
+msgid "When comments are split into pages (Settings › Discussion), pages 2, 3… repeat the content. Turned off (recommended), they are set to noindex."
+msgstr ""
+
+#: admin/views/settings-identity.php:79
+msgid "Opening hours"
+msgstr ""
+
+#: admin/views/settings-identity.php:80
+msgid "Shown by Google in the local results. Leave the second range empty for a day without a break."
+msgstr ""
+
+#: admin/views/settings-identity.php:91
+msgctxt "opening hours: open that day"
+msgid "Open"
+msgstr ""
+
+#. translators: 1: day of the week, 2: number of the time range.
+#: admin/views/settings-identity.php:103
+msgid "%1$s, range %2$d, opens at"
+msgstr ""
+
+#. translators: 1: day of the week, 2: number of the time range.
+#: admin/views/settings-identity.php:106
+msgid "%1$s, range %2$d, closes at"
+msgstr ""
+
+#: admin/views/settings-identity.php:116
+msgid "Closed"
+msgstr ""
+
+#: admin/views/settings-identity.php:121
+msgid "Same hours from Monday to Friday"
+msgstr ""
+
+#: assets/js/admin.js:217
+msgid "Tuesday to Friday now have the hours of Monday."
+msgstr ""
+
+#: assets/js/editor.js:312
+msgid "Show below the content"
+msgstr ""
+
+#: assets/js/editor.js:312
+msgid "Show in the sidebar"
+msgstr ""
+
+#. translators: %d: number of points to fix.
+#: assets/js/editor.js:336
+msgid "Checks (%d)"
+msgstr ""
+
+#: assets/js/editor.js:461
+msgid "EO SEO is now in the sidebar."
+msgstr ""
+
+#: assets/js/editor.js:463
+msgid "EO SEO is now below the content."
 msgstr ""
 
 #: admin/views/settings-indexing.php:50
@@ -789,14 +853,6 @@ msgstr ""
 
 #: admin/views/settings-indexing.php:78
 msgid "Keeps the ?replytocom= addresses out of the index."
-msgstr ""
-
-#: admin/views/settings-indexing.php:79
-msgid "Hide the pages of comments"
-msgstr ""
-
-#: admin/views/settings-indexing.php:79
-msgid "When comments are split into pages (Settings › Discussion), pages 2, 3… repeat the content: they are set to noindex."
 msgstr ""
 
 #: admin/views/settings-social.php:17
