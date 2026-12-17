@@ -9,6 +9,7 @@ namespace EoSeo\Admin;
 
 use EoSeo\Not_Found_Log;
 use EoSeo\Proposals;
+use EoSeo\Site_Audit;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +21,7 @@ final class Ui {
 	/**
 	 * Screens of the navigation.
 	 *
-	 * @return array<string, array{label: string, count: int}> Keyed by page slug.
+	 * @return array<string, array{label: string, count: int, url?: string}> Keyed by page slug ("url" for a screen outside EO SEO).
 	 */
 	public static function screens(): array {
 		$screens = array(
@@ -31,6 +32,11 @@ final class Ui {
 			'eo-seo-settings'     => array(
 				'label' => __( 'Settings', 'eo-seo' ),
 				'count' => 0,
+			),
+			'eo-seo-alt'          => array(
+				'label' => __( 'Image ALT', 'eo-seo' ),
+				'count' => Site_Audit::count_media_without_alt(),
+				'url'   => Media_Alt::missing_url(),
 			),
 			'eo-seo-redirections' => array(
 				'label' => __( 'Redirections', 'eo-seo' ),

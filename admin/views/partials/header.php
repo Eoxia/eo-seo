@@ -7,7 +7,7 @@
  * @var string                                         $current Current page slug.
  * @var string                                         $title   Title of the screen.
  * @var string                                         $intro   Introduction.
- * @var array<string, array{label: string, count: int}> $screens Navigation.
+ * @var array<string, array{label: string, count: int, url?: string}> $screens Navigation.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 	<?php if ( $screens ) : ?>
 		<nav class="eo-seo-topbar__nav" aria-label="<?php esc_attr_e( 'EO SEO screens', 'eo-seo' ); ?>">
 			<?php foreach ( $screens as $eo_seo_slug => $eo_seo_screen ) : ?>
-				<a href="<?php echo esc_url( EoSeo\Admin\Admin::page_url( $eo_seo_slug ) ); ?>" class="eo-seo-topbar__link<?php echo $eo_seo_slug === $current ? ' is-current' : ''; ?>"<?php echo $eo_seo_slug === $current ? ' aria-current="page"' : ''; ?>>
+				<a href="<?php echo esc_url( $eo_seo_screen['url'] ?? EoSeo\Admin\Admin::page_url( $eo_seo_slug ) ); ?>" class="eo-seo-topbar__link<?php echo $eo_seo_slug === $current ? ' is-current' : ''; ?>"<?php echo $eo_seo_slug === $current ? ' aria-current="page"' : ''; ?>>
 					<?php echo esc_html( $eo_seo_screen['label'] ); ?>
 					<?php if ( $eo_seo_screen['count'] ) : ?>
 						<span class="eo-seo-count"><?php echo esc_html( number_format_i18n( $eo_seo_screen['count'] ) ); ?></span>

@@ -29,6 +29,12 @@ final class Media_Alt {
 	const MAX_USES = 5;
 
 	/**
+	 * Menu item of the media library and of EO SEO: list view, images without alternative text
+	 * (the media library opens in grid view by default, which has no column nor filter).
+	 */
+	const MENU_SLUG = 'upload.php?mode=list&eo_seo_alt=missing';
+
+	/**
 	 * Uses of the images of the current page, keyed by attachment ID.
 	 *
 	 * @var array<int, array<int, array<string, mixed>>>|null
@@ -45,19 +51,34 @@ final class Media_Alt {
 		add_action( 'pre_get_posts', array( self::class, 'filter_query' ) );
 		add_action( 'admin_notices', array( self::class, 'filter_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
+		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_filter( 'submenu_file', array( self::class, 'current_submenu' ), 10, 2 );
 	}
 
 	/**
-	 * Address of the list of the images without alternative text (dashboard link).
+	 * "Image ALT" under Media.
+	 */
+	public static function menu(): void {
+		add_media_page( __( 'Image ALT', 'eo-seo' ), __( 'Image ALT', 'eo-seo' ), 'upload_files', self::MENU_SLUG );
+	}
+
+	/**
+	 * Highlights "Image ALT" while the list is filtered by alternative text.
+	 *
+	 * @param string|null $submenu_file Current submenu item.
+	 * @param string      $parent_file  Current menu.
+	 */
+	public static function current_submenu( $submenu_file, string $parent_file ) {
+		global $pagenow;
+
+		return 'upload.php' === $pagenow && 'upload.php' === $parent_file && '' !== self::requested_filter() ? self::MENU_SLUG : $submenu_file;
+	}
+
+	/**
+	 * Address of the list of the images without alternative text (menus, dashboard link).
 	 */
 	public static function missing_url(): string {
-		return add_query_arg(
-			array(
-				'mode'       => 'list',
-				self::FILTER => 'missing',
-			),
-			admin_url( 'upload.php' )
-		);
+		return admin_url( self::MENU_SLUG );
 	}
 
 	/**

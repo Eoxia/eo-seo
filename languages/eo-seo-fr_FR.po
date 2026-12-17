@@ -2196,3 +2196,7 @@ msgstr "Texte alternatif enregistré."
 #: assets/js/media-alt.js:44
 msgid "The alternative text could not be saved."
 msgstr "Le texte alternatif n’a pas pu être enregistré."
+
+#: admin/class-media-alt.php:66
+msgid "Image ALT"
+msgstr "ALT images"

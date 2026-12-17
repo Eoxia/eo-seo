@@ -89,6 +89,8 @@ final class Admin {
 		self::$screens[] = add_menu_page( __( 'EO SEO', 'eo-seo' ), __( 'EO SEO', 'eo-seo' ), 'manage_options', 'eo-seo', array( Dashboard_Page::class, 'render' ), self::menu_icon(), 81 );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( 'SEO dashboard', 'eo-seo' ), __( 'Dashboard', 'eo-seo' ), 'manage_options', 'eo-seo', array( Dashboard_Page::class, 'render' ) );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( 'SEO settings', 'eo-seo' ), __( 'Settings', 'eo-seo' ), 'manage_options', 'eo-seo-settings', array( Settings_Page::class, 'render' ) );
+		// Opens the media library in list view, on the images without alternative text.
+		add_submenu_page( 'eo-seo', __( 'Image ALT', 'eo-seo' ), __( 'Image ALT', 'eo-seo' ), 'upload_files', Media_Alt::MENU_SLUG );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( 'Redirections', 'eo-seo' ), __( 'Redirections', 'eo-seo' ), 'manage_options', 'eo-seo-redirections', array( Redirections_Page::class, 'render' ) );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( '404 errors', 'eo-seo' ), __( '404 errors', 'eo-seo' ) . $bubble, 'manage_options', 'eo-seo-404', array( Not_Found_Page::class, 'render' ) );
 

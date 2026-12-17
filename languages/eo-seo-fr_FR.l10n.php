@@ -521,5 +521,6 @@ return array (
     'Saved' => 'Enregistré',
     'Alternative text saved.' => 'Texte alternatif enregistré.',
     'The alternative text could not be saved.' => 'Le texte alternatif n’a pas pu être enregistré.',
+    'Image ALT' => 'ALT images',
   ),
 );
