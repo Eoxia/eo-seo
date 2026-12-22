@@ -7,6 +7,7 @@
 
 namespace EoSeo\Admin;
 
+use EoSeo\Google\Analytics;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Search_Console;
 use EoSeo\Google\Stats;
@@ -30,6 +31,7 @@ final class Google_Actions {
 		add_action( 'admin_post_eo_seo_google_add_site', array( self::class, 'add_site' ) );
 		add_action( 'admin_post_eo_seo_google_detect', array( self::class, 'detect' ) );
 		add_action( 'admin_post_eo_seo_google_sync', array( self::class, 'sync' ) );
+		add_action( 'admin_post_eo_seo_analytics', array( self::class, 'analytics' ) );
 	}
 
 	/**
@@ -47,6 +49,30 @@ final class Google_Actions {
 		}
 
 		self::back();
+	}
+
+	/**
+	 * Uses, updates or stops using the Analytics figures of Site Kit.
+	 */
+	public static function analytics(): void {
+		self::check();
+		check_admin_referer( 'eo_seo_analytics' );
+
+		$do = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
+		if ( 'disable' === $do ) {
+			Analytics::disable();
+			Actions::notice( 'success', __( 'The Analytics figures are no longer used, and their copy is deleted.', 'eo-seo' ) );
+		} else {
+			$copied = 'enable' === $do ? Analytics::enable() : Analytics::refresh();
+			if ( is_wp_error( $copied ) ) {
+				Actions::notice( 'error', $copied->get_error_message() );
+			} else {
+				Actions::notice( 'success', __( 'Analytics figures updated.', 'eo-seo' ) );
+			}
+		}
+
+		wp_safe_redirect( Admin::page_url( 'eo-seo-settings', array( 'tab' => 'webmaster' ) ) . '#eo-seo-analytics' );
+		exit;
 	}
 
 	/**

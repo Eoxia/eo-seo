@@ -66,13 +66,21 @@ When Yoast SEO, SEOKEY, Rank Math, SEOPress, All in One SEO or The SEO Framework
 
 Connect the site to your Google account from Settings › Webmaster tools, with a Google Cloud client of your own (a step-by-step guide is shown). EO SEO then finds the Search Console property of the site, or verifies and adds the site for you, sends the sitemap and shows the clicks, impressions, click-through rate and average position of the site.
 
+= Google Analytics, through Site Kit =
+
+When Google's Site Kit plugin is active with Analytics connected, an administrator can let EO SEO read its figures (Settings › Webmaster tools). The dashboard and the editor then show what the visitors from the search engines do once on the site: visits, engaged visits, average duration and key events. EO SEO never connects to Analytics itself, and copies totals by page only, without any data about the visitors.
+
 = Privacy =
 
 EO SEO stores no IP address. Without the Google connection, it makes no request to any external service: the only requests are to the site itself, to check the home page and the redirection from http to https.
 
 = External services =
 
-**Google (OAuth, Search Console API, Site Verification API).** Used only after an administrator saves a Google Cloud client and clicks "Connect with Google" in Settings › Webmaster tools. EO SEO then sends to Google: the client ID and secret, the authorization and refresh tokens, the address of the site and of its sitemap, and the search analytics queries (dates, pages). The tokens and the client secret are stored encrypted in the database of the site. "Disconnect" revokes the access at Google. Google [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy), [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy).
+**Google (OAuth, Search Console API, Site Verification API).** Used only after an administrator saves a Google Cloud client and clicks "Connect with Google" in Settings › Webmaster tools. EO SEO then sends to Google: the client ID and secret, the authorization and refresh tokens, the address of the site and of its sitemap, and the search analytics queries (dates, pages). The tokens and the client secret are stored encrypted in the database of the site. "Disconnect" revokes the access at Google. 
+
+**Google Analytics (Data API), through Site Kit.** Used only after an administrator clicks "Use the Analytics figures". EO SEO asks the Site Kit plugin installed on the site, which sends the request to Google (dates, metrics, landing pages) with its own connection, at most once a day. "Stop using them" ends it and deletes the copy.
+
+Google [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy), [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy).
 
 = Multisite =
 

@@ -25,6 +25,8 @@ Two registries are the single source of truth:
 
 Other hooks: `eo_seo_schema_graph`, `eo_seo_breadcrumbs`, `eo_seo_current_meta`, `eo_seo_site_audit`, `eo_seo_conflicting_plugins`.
 
+Google Analytics (`EoSeo\Google\Analytics`) is read through the REST API of Site Kit, once an administrator agreed. Site Kit answers with the account of the person logged in, set on `init`: no cron can read it, so the daily copy is made in the background when someone who has access opens the dashboard or the editor.
+
 ## Abilities (for EO Tools)
 
 Category `eo-seo`, `mcp.public` false, risk level in `meta.eo_tools`: `audit-site`, `audit-post`, `list-issues`, `list-404`, `list-opportunities`, `get-google-stats` (Search Console figures, from the local copy), `get-settings` (read), `update-draft-seo` (write), `propose-seo`, `propose-redirections` (sensitive: proposals applied by a human in EO SEO › Proposals, or EO Tools › To validate through `eo_tools_mcp_proposal_types`).

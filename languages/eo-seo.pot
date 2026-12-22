@@ -2904,3 +2904,121 @@ msgstr ""
 #: includes/class-abilities.php:171
 msgid "Reads the Search Console figures and the searches of one content."
 msgstr ""
+
+#: admin/class-dashboard-page.php:106
+msgid "Visits"
+msgstr ""
+
+#: admin/class-dashboard-page.php:107
+msgid "Engaged visits"
+msgstr ""
+
+#: admin/class-dashboard-page.php:108
+msgid "Average duration"
+msgstr ""
+
+#: admin/class-dashboard-page.php:109
+msgid "Key events"
+msgstr ""
+
+#: admin/class-google-actions.php:64
+msgid "The Analytics figures are no longer used, and their copy is deleted."
+msgstr ""
+
+#: admin/class-google-actions.php:70
+msgid "Analytics figures updated."
+msgstr ""
+
+#. translators: 1: number of visits, 2: share of engaged visits.
+#: includes/google/class-insights.php:176
+msgid "%1$s visits from the search engines, but only %2$s are engaged: the others leave at once. Answer the search from the first lines, and offer a next step (link, form, call)."
+msgstr ""
+
+#: admin/views/partials/google-analytics.php:18
+msgid "Once on the site (Google Analytics)"
+msgstr ""
+
+#. translators: 1: start date, 2: end date.
+#: admin/views/partials/google-analytics.php:34
+msgid "Visits from the search engines, from %1$s to %2$s. Engaged: the visitor stayed more than 10 seconds, saw a second page or made a key event."
+msgstr ""
+
+#: admin/views/settings-analytics.php:18
+msgid "Google Analytics, through Site Kit"
+msgstr ""
+
+#: admin/views/settings-analytics.php:19
+msgid "Search Console tells how people find a page. Analytics tells what they do next: do they stay, how long, do they contact you? EO SEO shows both together, in the dashboard and in the editor."
+msgstr ""
+
+#: admin/views/settings-analytics.php:26
+msgid "Site Kit is no longer active: the figures shown are the last ones copied."
+msgstr ""
+
+#: admin/views/settings-analytics.php:31
+msgid "Site Kit is active, but Analytics is not connected in it yet."
+msgstr ""
+
+#: admin/views/settings-analytics.php:36
+msgid "Analytics is connected in Site Kit, but your account has no access to it: sign in with Google in Site Kit."
+msgstr ""
+
+#: admin/views/settings-analytics.php:41
+msgid "Analytics is connected in Site Kit, and your account has access to it."
+msgstr ""
+
+#. translators: %s: date and time.
+#: admin/views/settings-analytics.php:56
+msgid "Figures copied on %s."
+msgstr ""
+
+#: admin/views/settings-analytics.php:69
+msgid "Use the Analytics figures"
+msgstr ""
+
+#: admin/views/settings-analytics.php:72
+msgid "Open Site Kit"
+msgstr ""
+
+#: admin/views/settings-analytics.php:79
+msgid "Stop using them"
+msgstr ""
+
+#: admin/views/settings-analytics.php:83
+msgid "EO SEO only reads: visits from the search engines, by landing page, without any data about the visitors. Site Kit answers only to a person who has access to Analytics: the copy is updated once a day, when one of them opens the EO SEO dashboard or a content."
+msgstr ""
+
+#: includes/google/class-analytics.php:178
+msgid "Analytics is not available: check in Site Kit that it is connected and that your account has access to it."
+msgstr ""
+
+#: includes/google/class-analytics.php:181
+msgid "The Analytics figures are already being updated."
+msgstr ""
+
+#. translators: %d: seconds.
+#: includes/google/class-analytics.php:245
+msgid "%d s"
+msgstr ""
+
+#. translators: 1: minutes, 2: seconds.
+#: includes/google/class-analytics.php:247
+msgid "%1$d min %2$02d s"
+msgstr ""
+
+#. translators: %s: error message of Site Kit.
+#: includes/google/class-analytics.php:334
+msgid "Site Kit could not read Analytics: %s"
+msgstr ""
+
+#: includes/google/class-analytics.php:342
+msgid "The answer of Site Kit could not be read."
+msgstr ""
+
+#: assets/js/editor.js:398
+msgid "Once on the page (Google Analytics)"
+msgstr ""
+
+#: assets/js/editor.js:408
+msgid "No visit from the search engines started on this page over the period."
+msgstr ""

@@ -254,6 +254,23 @@
 			button.addEventListener( 'click', () => show( 'false' === button.getAttribute( 'aria-expanded' ) ) );
 		} );
 
+		// Analytics figures older than a day: updated in the background with the access of the
+		// person in Site Kit, then only this block is replaced. A failure keeps the old figures
+		// (the reason is shown in the settings).
+		const analytics = card.querySelector( '[data-eo-seo-analytics][data-refresh]' );
+		if ( analytics ) {
+			wp.apiFetch( { path: '/eo-seo/v1/analytics/refresh', method: 'POST' } )
+				.then( ( answer ) => ( answer.updated ? fetch( window.location.href, { credentials: 'same-origin' } ) : null ) )
+				.then( ( page ) => ( page && page.ok ? page.text() : '' ) )
+				.then( ( html ) => {
+					const fresh = html && new DOMParser().parseFromString( html, 'text/html' ).querySelector( '[data-eo-seo-analytics]' );
+					if ( fresh ) {
+						analytics.replaceWith( document.adoptNode( fresh ) );
+					}
+				} )
+				.catch( () => {} );
+		}
+
 		const filters = card.querySelector( '[data-eo-seo-opps-filters]' );
 		if ( ! filters ) {
 			return;

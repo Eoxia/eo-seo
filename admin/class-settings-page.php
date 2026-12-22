@@ -7,6 +7,7 @@
 
 namespace EoSeo\Admin;
 
+use EoSeo\Google\Analytics;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Search_Console;
 use EoSeo\Google\Stats;
@@ -70,6 +71,7 @@ final class Settings_Page {
 		$separators = Settings::SEPARATORS;
 		$contexts   = self::template_contexts( $post_types, $taxonomies );
 		$google     = 'webmaster' === $tab ? self::google() : null;
+		$analytics  = 'webmaster' === $tab ? self::analytics() : null;
 
 		include EO_SEO_DIR . 'admin/views/settings.php';
 	}
@@ -98,6 +100,25 @@ final class Settings_Page {
 			'retention'      => Stats::retention(),
 			// Read from Google only once connected (the administrator agreed), cached 12 hours.
 			'summary'        => $connected && '' !== $data['property'] ? Search_Console::summary() : null,
+		);
+	}
+
+	/**
+	 * Analytics through Site Kit: shown when Site Kit is active, or when its figures are used.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function analytics(): ?array {
+		$status = Analytics::status();
+		$state  = Analytics::state();
+		if ( 'absent' === $status && ! $state['enabled'] ) {
+			return null;
+		}
+
+		return array(
+			'status'       => $status,
+			'state'        => $state,
+			'site_kit_url' => admin_url( 'admin.php?page=googlesitekit-dashboard' ),
 		);
 	}
 

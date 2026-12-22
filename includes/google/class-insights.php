@@ -27,6 +27,11 @@ final class Insights {
 	public const LOW_CTR = 0.02;
 
 	/**
+	 * Share of engaged visits under which the page does not give what the visitors look for.
+	 */
+	public const LOW_ENGAGEMENT = 0.4;
+
+	/**
 	 * Clicks of the period before from which a drop is reported.
 	 */
 	public const MIN_CLICKS_DROP = 10;
@@ -153,6 +158,27 @@ final class Insights {
 	}
 
 	/**
+	 * Suggestion drawn from the visits (Analytics): people come, but leave at once.
+	 *
+	 * @param array<string, mixed> $visits Figures (Analytics::for_post()).
+	 * @return array<int, array{id: string, level: string, message: string}>
+	 */
+	public static function for_visits( array $visits ): array {
+		if ( $visits['sessions'] < Analytics::MIN_SESSIONS || $visits['engagement'] >= self::LOW_ENGAGEMENT ) {
+			return array();
+		}
+
+		return array(
+			self::item(
+				'low_engagement',
+				'improve',
+				/* translators: 1: number of visits, 2: share of engaged visits. */
+				sprintf( __( '%1$s visits from the search engines, but only %2$s are engaged: the others leave at once. Answer the search from the first lines, and offer a next step (link, form, call).', 'eo-seo' ), number_format_i18n( $visits['sessions'] ), number_format_i18n( $visits['engagement'] * 100 ) . ' %' )
+			),
+		);
+	}
+
+	/**
 	 * The most important suggestion, where there is room for one only (admin bar): problems first,
 	 * then what can bring clicks, and the good news when there is nothing else.
 	 *
@@ -161,7 +187,7 @@ final class Insights {
 	 */
 	public static function main( array $items ): ?array {
 		$levels = array( 'problem', 'improve', 'good' );
-		$ids    = array( 'clicks_drop', 'keyphrase_missing', 'low_ctr', 'almost_top', 'cannibalization', 'keyphrase_not_main', 'no_keyphrase' );
+		$ids    = array( 'clicks_drop', 'keyphrase_missing', 'low_ctr', 'low_engagement', 'almost_top', 'cannibalization', 'keyphrase_not_main', 'no_keyphrase' );
 		$rank   = static fn( array $item ): array => array(
 			(int) array_search( $item['level'], $levels, true ),
 			in_array( $item['id'], $ids, true ) ? (int) array_search( $item['id'], $ids, true ) : count( $ids ),

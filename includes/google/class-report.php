@@ -77,6 +77,11 @@ final class Report {
 			return $report;
 		}
 
+		$visits = Analytics::for_site();
+		if ( $visits ) {
+			$report['analytics'] = self::visits( $visits );
+		}
+
 		$items = $data['items'];
 		if ( isset( Opportunities::types()[ $type ] ) ) {
 			$items = array_values( array_filter( $items, static fn( array $item ): bool => $type === $item['type'] ) );
@@ -138,6 +143,12 @@ final class Report {
 			'pending_proposal' => isset( self::contents_with_proposal()[ $post->ID ] ),
 		);
 
+		// Independent from Search Console: Analytics comes from Site Kit.
+		$visits = Analytics::for_post( $post->ID );
+		if ( $visits ) {
+			$content['analytics'] = self::visits( $visits );
+		}
+
 		$report = self::availability();
 		$stats  = $report['available'] ? Stats::for_post( $post->ID, $analysis->keyword ) : null;
 		if ( ! $stats ) {
@@ -168,7 +179,10 @@ final class Report {
 				$stats['competitors']
 			),
 			// Hidden from Google on purpose, or not published: no impression is normal.
-			'suggestions'       => $stats['current']['impressions'] || ( 'publish' === $post->post_status && ! $analysis->noindex ) ? Insights::for_post( $stats, $post ) : array(),
+			'suggestions'       => array_merge(
+				$stats['current']['impressions'] || ( 'publish' === $post->post_status && ! $analysis->noindex ) ? Insights::for_post( $stats, $post ) : array(),
+				$visits ? Insights::for_visits( $visits ) : array()
+			),
 		);
 	}
 
@@ -187,6 +201,26 @@ final class Report {
 		);
 
 		return isset( $row['query'] ) ? array( 'query' => $row['query'] ) + $figures : $figures;
+	}
+
+	/**
+	 * Visits from the search engines (Analytics).
+	 *
+	 * @param array<string, mixed> $visits Figures.
+	 * @return array<string, mixed>
+	 */
+	private static function visits( array $visits ): array {
+		return array(
+			'period'          => array(
+				'start' => $visits['start'],
+				'end'   => $visits['end'],
+			),
+			'visits'          => $visits['sessions'],
+			'visits_before'   => $visits['previous'],
+			'engaged_percent' => $visits['sessions'] ? round( $visits['engagement'] * 100, 1 ) : null,
+			'average_seconds' => $visits['sessions'] ? $visits['duration'] : null,
+			'key_events'      => $visits['key_events'],
+		);
 	}
 
 	/**

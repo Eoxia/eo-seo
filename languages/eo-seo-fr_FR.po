@@ -2823,3 +2823,121 @@ msgstr "Chiffres Google d’un contenu"
 #: includes/class-abilities.php:171
 msgid "Reads the Search Console figures and the searches of one content."
 msgstr "Lit les chiffres Search Console et les recherches d’un contenu."
+
+#: admin/class-dashboard-page.php:106
+msgid "Visits"
+msgstr "Visites"
+
+#: admin/class-dashboard-page.php:107
+msgid "Engaged visits"
+msgstr "Visites engagées"
+
+#: admin/class-dashboard-page.php:108
+msgid "Average duration"
+msgstr "Durée moyenne"
+
+#: admin/class-dashboard-page.php:109
+msgid "Key events"
+msgstr "Événements clés"
+
+#: admin/class-google-actions.php:64
+msgid "The Analytics figures are no longer used, and their copy is deleted."
+msgstr "Les chiffres Analytics ne sont plus utilisés, et leur copie est supprimée."
+
+#: admin/class-google-actions.php:70
+msgid "Analytics figures updated."
+msgstr "Chiffres Analytics mis à jour."
+
+#. translators: 1: number of visits, 2: share of engaged visits.
+#: includes/google/class-insights.php:176
+msgid "%1$s visits from the search engines, but only %2$s are engaged: the others leave at once. Answer the search from the first lines, and offer a next step (link, form, call)."
+msgstr "%1$s visites depuis les moteurs de recherche, mais seulement %2$s sont engagées : les autres repartent aussitôt. Répondez à la recherche dès les premières lignes, et proposez une suite (lien, formulaire, appel)."
+
+#: admin/views/partials/google-analytics.php:18
+msgid "Once on the site (Google Analytics)"
+msgstr "Une fois sur le site (Google Analytics)"
+
+#. translators: 1: start date, 2: end date.
+#: admin/views/partials/google-analytics.php:34
+msgid "Visits from the search engines, from %1$s to %2$s. Engaged: the visitor stayed more than 10 seconds, saw a second page or made a key event."
+msgstr "Visites depuis les moteurs de recherche, du %1$s au %2$s. Engagée : le visiteur est resté plus de 10 secondes, a vu une deuxième page ou a déclenché un événement clé."
+
+#: admin/views/settings-analytics.php:18
+msgid "Google Analytics, through Site Kit"
+msgstr "Google Analytics, via Site Kit"
+
+#: admin/views/settings-analytics.php:19
+msgid "Search Console tells how people find a page. Analytics tells what they do next: do they stay, how long, do they contact you? EO SEO shows both together, in the dashboard and in the editor."
+msgstr "Search Console dit comment on trouve une page. Analytics dit ce qui se passe ensuite : les visiteurs restent-ils, combien de temps, vous contactent-ils ? EO SEO montre les deux ensemble, dans le tableau de bord et dans l’éditeur."
+
+#: admin/views/settings-analytics.php:26
+msgid "Site Kit is no longer active: the figures shown are the last ones copied."
+msgstr "Site Kit n’est plus actif : les chiffres affichés sont les derniers copiés."
+
+#: admin/views/settings-analytics.php:31
+msgid "Site Kit is active, but Analytics is not connected in it yet."
+msgstr "Site Kit est actif, mais Analytics n’y est pas encore connecté."
+
+#: admin/views/settings-analytics.php:36
+msgid "Analytics is connected in Site Kit, but your account has no access to it: sign in with Google in Site Kit."
+msgstr "Analytics est connecté dans Site Kit, mais votre compte n’y a pas accès : connectez-vous avec Google dans Site Kit."
+
+#: admin/views/settings-analytics.php:41
+msgid "Analytics is connected in Site Kit, and your account has access to it."
+msgstr "Analytics est connecté dans Site Kit, et votre compte y a accès."
+
+#. translators: %s: date and time.
+#: admin/views/settings-analytics.php:56
+msgid "Figures copied on %s."
+msgstr "Chiffres copiés le %s."
+
+#: admin/views/settings-analytics.php:69
+msgid "Use the Analytics figures"
+msgstr "Utiliser les chiffres Analytics"
+
+#: admin/views/settings-analytics.php:72
+msgid "Open Site Kit"
+msgstr "Ouvrir Site Kit"
+
+#: admin/views/settings-analytics.php:79
+msgid "Stop using them"
+msgstr "Ne plus les utiliser"
+
+#: admin/views/settings-analytics.php:83
+msgid "EO SEO only reads: visits from the search engines, by landing page, without any data about the visitors. Site Kit answers only to a person who has access to Analytics: the copy is updated once a day, when one of them opens the EO SEO dashboard or a content."
+msgstr "EO SEO ne fait que lire : les visites depuis les moteurs de recherche, par page d’arrivée, sans aucune donnée sur les visiteurs. Site Kit ne répond qu’à une personne qui a accès à Analytics : la copie est mise à jour une fois par jour, quand l’une d’elles ouvre le tableau de bord EO SEO ou un contenu."
+
+#: includes/google/class-analytics.php:178
+msgid "Analytics is not available: check in Site Kit that it is connected and that your account has access to it."
+msgstr "Analytics n’est pas disponible : vérifiez dans Site Kit qu’il est connecté et que votre compte y a accès."
+
+#: includes/google/class-analytics.php:181
+msgid "The Analytics figures are already being updated."
+msgstr "Les chiffres Analytics sont déjà en cours de mise à jour."
+
+#. translators: %d: seconds.
+#: includes/google/class-analytics.php:245
+msgid "%d s"
+msgstr "%d s"
+
+#. translators: 1: minutes, 2: seconds.
+#: includes/google/class-analytics.php:247
+msgid "%1$d min %2$02d s"
+msgstr "%1$d min %2$02d s"
+
+#. translators: %s: error message of Site Kit.
+#: includes/google/class-analytics.php:334
+msgid "Site Kit could not read Analytics: %s"
+msgstr "Site Kit n’a pas pu lire Analytics : %s"
+
+#: includes/google/class-analytics.php:342
+msgid "The answer of Site Kit could not be read."
+msgstr "La réponse de Site Kit n’a pas pu être lue."
+
+#: assets/js/editor.js:398
+msgid "Once on the page (Google Analytics)"
+msgstr "Une fois sur la page (Google Analytics)"
+
+#: assets/js/editor.js:408
+msgid "No visit from the search engines started on this page over the period."
+msgstr "Aucune visite depuis les moteurs de recherche n’est arrivée sur cette page pendant la période."

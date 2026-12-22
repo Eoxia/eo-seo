@@ -274,8 +274,8 @@ final class Stats {
 			return new WP_Error( 'eo_seo_google_not_connected', __( 'The site is not connected to Search Console.', 'eo-seo' ) );
 		}
 
-		self::$post_ids = array();
-		$state          = self::state();
+		self::forget_post_ids();
+		$state = self::state();
 		// Another property (site moved, other account): the old figures are not those of this site.
 		if ( '' !== $state['property'] && $property !== $state['property'] ) {
 			self::clear();
@@ -658,7 +658,7 @@ final class Stats {
 	 * @param array<int, array<int, mixed>> $values  Rows.
 	 * @return int Rows inserted.
 	 */
-	private static function insert( string $table, string $columns, string $format, array $values ): int {
+	public static function insert( string $table, string $columns, string $format, array $values ): int {
 		global $wpdb;
 
 		foreach ( array_chunk( $values, 500 ) as $chunk ) {
@@ -671,11 +671,18 @@ final class Stats {
 	}
 
 	/**
+	 * Forgets the contents found: an address may lead to another content since the last copy.
+	 */
+	public static function forget_post_ids(): void {
+		self::$post_ids = array();
+	}
+
+	/**
 	 * Content shown at an address of the site (0 for an archive, the home page of posts…).
 	 *
 	 * @param string $url Address given by Google.
 	 */
-	private static function post_id( string $url ): int {
+	public static function post_id( string $url ): int {
 		if ( ! isset( self::$post_ids[ $url ] ) ) {
 			// Google gives the address without the anchor; parameters (?utm…) do not change the content.
 			$clean = strtok( $url, '?#' );

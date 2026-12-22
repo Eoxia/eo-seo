@@ -10,14 +10,14 @@ namespace EoSeo;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Creates and upgrades the two tables (redirections, 404 log) on every site.
+ * Creates and upgrades the tables (redirections, 404 log, Google figures) on every site.
  */
 final class Installer {
 
 	/**
 	 * Version of the database schema.
 	 */
-	public const DB_VERSION = '2';
+	public const DB_VERSION = '3';
 
 	/**
 	 * Option that stores the installed schema version.
@@ -136,7 +136,7 @@ final class Installer {
 				UNIQUE KEY url_hash (url_hash),
 				KEY status (status)
 			) {$charset};
-			" . Google\Stats::schema( $charset )
+			" . Google\Stats::schema( $charset ) . Google\Analytics::schema( $charset )
 		);
 
 		update_option( self::DB_OPTION, self::DB_VERSION, false );

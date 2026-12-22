@@ -73,6 +73,17 @@ final class Rest {
 			)
 		);
 
+		// Copy of the Analytics figures, with the access of the user in Site Kit (at most once a day).
+		register_rest_route(
+			self::NAMESPACE,
+			'/analytics/refresh',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( self::class, 'refresh_analytics' ),
+				'permission_callback' => static fn() => current_user_can( 'edit_posts' ),
+			)
+		);
+
 		$can_scan = static fn() => current_user_can( 'manage_options' );
 
 		register_rest_route(
@@ -105,6 +116,18 @@ final class Rest {
 	}
 
 	/**
+	 * Updates the Analytics figures when they are old.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function refresh_analytics(): \WP_REST_Response|\WP_Error {
+		// Already done by someone else, or not possible for this user: nothing to do.
+		$result = Google\Analytics::should_refresh() ? Google\Analytics::refresh() : false;
+
+		return is_wp_error( $result ) ? $result : rest_ensure_response( array( 'updated' => $result ) );
+	}
+
+	/**
 	 * Search Console figures and suggestions of a content.
 	 *
 	 * @param \WP_REST_Request $request Request.
@@ -119,14 +142,22 @@ final class Rest {
 		$connected = Google\Connection::is_connected() && '' !== Google\Connection::data()['property'];
 		$stats     = $connected ? Google\Stats::for_post( $post->ID, sanitize_text_field( (string) $request['keyphrase'] ) ) : null;
 
+		$published = 'publish' === $post->post_status;
+		$analytics = $published ? Google\Analytics::for_post( $post->ID ) : null;
+
 		return rest_ensure_response(
 			array(
 				'connected'    => $connected,
 				// Only the administrators can connect the site.
 				'settings_url' => current_user_can( 'manage_options' ) ? Admin\Google_Actions::screen_url() : '',
-				'published'    => 'publish' === $post->post_status,
+				'published'    => $published,
 				'stats'        => $stats,
-				'insights'     => $stats ? Google\Insights::for_post( $stats, $post ) : array(),
+				'analytics'    => $analytics,
+				'refresh'      => Google\Analytics::should_refresh(),
+				'insights'     => array_merge(
+					$stats ? Google\Insights::for_post( $stats, $post ) : array(),
+					$analytics ? Google\Insights::for_visits( $analytics ) : array()
+				),
 			)
 		);
 	}

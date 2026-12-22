@@ -31,8 +31,10 @@ defined( 'ABSPATH' ) || exit;
 			<p><?php esc_html_e( 'Connect the site to Google Search Console: EO SEO will list here the pages that can win the most clicks, and why.', 'eo-seo' ); ?></p>
 			<a class="eo-seo-button eo-seo-button--primary" href="<?php echo esc_url( $google['settings_url'] ); ?>"><?php esc_html_e( 'Connect Search Console', 'eo-seo' ); ?></a>
 		</div>
+		<?php include EO_SEO_DIR . 'admin/views/partials/google-analytics.php'; ?>
 	<?php elseif ( ! $google['data'] ) : ?>
 		<p class="eo-seo-help"><?php esc_html_e( 'The Search Console figures are being copied: come back in a few minutes.', 'eo-seo' ); ?></p>
+		<?php include EO_SEO_DIR . 'admin/views/partials/google-analytics.php'; ?>
 	<?php else : ?>
 		<div class="eo-seo-opps__tiles">
 			<?php foreach ( $google['tiles'] as $eo_seo_tile ) : ?>
@@ -45,6 +47,8 @@ defined( 'ABSPATH' ) || exit;
 				</div>
 			<?php endforeach; ?>
 		</div>
+
+		<?php include EO_SEO_DIR . 'admin/views/partials/google-analytics.php'; ?>
 
 		<?php $eo_seo_counts = $google['data']['counts']; ?>
 		<div class="eo-seo-opps__filters" role="group" aria-label="<?php esc_attr_e( 'Type of opportunity', 'eo-seo' ); ?>" data-eo-seo-opps-filters hidden>

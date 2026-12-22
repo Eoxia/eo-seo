@@ -8,6 +8,7 @@
 namespace EoSeo\Admin;
 
 use EoSeo\Checks;
+use EoSeo\Google\Analytics;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Opportunities;
 use EoSeo\Google\Stats;
@@ -87,6 +88,34 @@ final class Dashboard_Page {
 			'lists'        => $lists,
 			'types'        => Opportunities::types(),
 			'tiles'        => $data ? self::tiles( $data['site']['current'], $data['site']['previous'] ) : array(),
+			'analytics'    => self::analytics(),
+		);
+	}
+
+	/**
+	 * What the visitors do once on the site (Analytics through Site Kit).
+	 *
+	 * @return array{refresh: bool, tiles: array<int, array<string, string>>, start: string, end: string}
+	 */
+	private static function analytics(): array {
+		$site  = Analytics::for_site();
+		$tiles = array();
+		if ( $site ) {
+			$known = $site['sessions'] > 0;
+			$tiles = array(
+				array( __( 'Visits', 'eo-seo' ), number_format_i18n( $site['sessions'] ), Stats::change( $site['sessions'], $site['previous'] ) ),
+				array( __( 'Engaged visits', 'eo-seo' ), $known ? number_format_i18n( $site['engagement'] * 100 ) . ' %' : '–', array( '', '' ) ),
+				array( __( 'Average duration', 'eo-seo' ), $known ? Analytics::format_duration( $site['duration'] ) : '–', array( '', '' ) ),
+				array( __( 'Key events', 'eo-seo' ), number_format_i18n( $site['key_events'] ), array( '', '' ) ),
+			);
+		}
+
+		return array(
+			// The browser asks for the update once the page is shown: no wait here.
+			'refresh' => Analytics::should_refresh(),
+			'tiles'   => self::format_tiles( $tiles ),
+			'start'   => $site['start'] ?? '',
+			'end'     => $site['end'] ?? '',
 		);
 	}
 
@@ -107,6 +136,16 @@ final class Dashboard_Page {
 			array( __( 'Average position', 'eo-seo' ), $now['position'] ? number_format_i18n( $now['position'], 1 ) : '–', $change( $now['position'], $before['position'], true ) ),
 		);
 
+		return self::format_tiles( $tiles );
+	}
+
+	/**
+	 * Names the values of the tiles for the view.
+	 *
+	 * @param array<int, array{0: string, 1: string, 2: array{0: string, 1: string}}> $tiles Label, value, change.
+	 * @return array<int, array{label: string, value: string, delta: string, trend: string}>
+	 */
+	private static function format_tiles( array $tiles ): array {
 		return array_map(
 			static fn( array $tile ): array => array(
 				'label' => $tile[0],

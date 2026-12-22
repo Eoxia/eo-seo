@@ -338,6 +338,78 @@
 	}
 
 	/**
+	 * Tile: a figure, its label and its change.
+	 *
+	 * @param {string}  label Label.
+	 * @param {string}  value Value.
+	 * @param {?Object} delta Change (element).
+	 */
+	function tile( label, value, delta ) {
+		return el( 'div', { className: 'eo-seo-gsc__tile' }, el( 'span', { className: 'eo-seo-gsc__label' }, label ), el( 'strong', null, value ), delta );
+	}
+
+	/**
+	 * Suggestions drawn from the Google figures.
+	 *
+	 * @param {Array} insights Suggestions.
+	 */
+	function suggestions( insights ) {
+		return insights.length
+			? el(
+				'div',
+				{ className: 'eo-seo-checks-group' },
+				el( 'h3', null, __( 'Suggestions', 'eo-seo' ) ),
+				el(
+					'ul',
+					{ className: 'eo-seo-checks' },
+					insights.map( ( item, index ) =>
+						el( 'li', { key: item.id + index, className: 'eo-seo-check eo-seo-check--' + ( 'good' === item.level ? 'ok' : item.level ) }, el( 'span', null, item.message ) )
+					)
+				)
+			)
+			: null;
+	}
+
+	/**
+	 * Duration of a visit.
+	 *
+	 * @param {number} value Seconds.
+	 * @return {string} Text.
+	 */
+	function formatDuration( value ) {
+		const seconds = Math.round( value );
+		return seconds < 60
+			/* translators: %d: seconds. */
+			? sprintf( __( '%d s', 'eo-seo' ), seconds )
+			/* translators: 1: minutes, 2: seconds. */
+			: sprintf( __( '%1$d min %2$02d s', 'eo-seo' ), Math.floor( seconds / 60 ), seconds % 60 );
+	}
+
+	/**
+	 * What the visitors from the search engines do on the page (Analytics, through Site Kit).
+	 *
+	 * @param {Object} props        Props.
+	 * @param {Object} props.visits Figures.
+	 */
+	function Visits( { visits } ) {
+		return el(
+			'div',
+			{ className: 'eo-seo-gsc__visits' },
+			el( 'h3', null, __( 'Once on the page (Google Analytics)', 'eo-seo' ) ),
+			visits.sessions || visits.previous
+				? el(
+					'div',
+					{ className: 'eo-seo-gsc__tiles' },
+					tile( __( 'Visits', 'eo-seo' ), formatNumber( visits.sessions ), el( Delta, { current: visits.sessions, previous: visits.previous } ) ),
+					tile( __( 'Engaged visits', 'eo-seo' ), visits.sessions ? formatNumber( visits.engagement * 100 ) + ' %' : '–', null ),
+					tile( __( 'Average duration', 'eo-seo' ), visits.sessions ? formatDuration( visits.duration ) : '–', null ),
+					tile( __( 'Key events', 'eo-seo' ), formatNumber( visits.key_events ), null )
+				)
+				: el( 'p', null, __( 'No visit from the search engines started on this page over the period.', 'eo-seo' ) )
+		);
+	}
+
+	/**
 	 * Search Console figures of the content: totals, focus keyphrase, suggestions, searches and
 	 * other pages of the site on the same searches. Read from the copy kept by EO SEO.
 	 *
@@ -348,6 +420,17 @@
 	function GoogleStats( { postId, keyphrase } ) {
 		const [ data, setData ] = useState( null );
 		const [ failed, setFailed ] = useState( false );
+		const [ updates, setUpdates ] = useState( 0 );
+
+		// Analytics figures older than a day: updated in the background, then read again.
+		const refresh = !! ( data && data.refresh );
+		useEffect( () => {
+			if ( refresh && ! updates ) {
+				wp.apiFetch( { path: '/eo-seo/v1/analytics/refresh', method: 'POST' } )
+					.then( ( answer ) => answer.updated && setUpdates( 1 ) )
+					.catch( () => {} );
+			}
+		}, [ refresh, updates ] );
 
 		useEffect( () => {
 			const timer = setTimeout( () => {
@@ -359,7 +442,7 @@
 					.catch( () => setFailed( true ) );
 			}, data ? 800 : 0 );
 			return () => clearTimeout( timer );
-		}, [ postId, keyphrase ] ); // eslint-disable-line react-hooks/exhaustive-deps
+		}, [ postId, keyphrase, updates ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 		if ( failed ) {
 			return el( 'p', { className: 'eo-seo-gsc__empty' }, __( 'The Search Console figures could not be loaded.', 'eo-seo' ) );
@@ -367,18 +450,22 @@
 		if ( ! data ) {
 			return el( Spinner );
 		}
+		// Without the Search Console figures, those of Analytics are still shown.
+		const visits = data.analytics ? el( Visits, { visits: data.analytics } ) : null;
+		const alone = ( message ) => ( visits ? el( 'div', { className: 'eo-seo-gsc' }, message, visits, suggestions( data.insights ) ) : message );
+
 		if ( ! data.connected ) {
-			return el(
+			return alone( el(
 				'div',
 				{ className: 'eo-seo-gsc__empty' },
 				el( 'p', null, __( 'Connect the site to Google Search Console to see here the searches that show this page, its clicks and its position.', 'eo-seo' ) ),
 				data.settings_url
 					? el( Button, { variant: 'secondary', href: data.settings_url }, __( 'Connect Search Console', 'eo-seo' ) )
 					: el( 'p', null, __( 'Ask an administrator of the site to connect it.', 'eo-seo' ) )
-			);
+			) );
 		}
 		if ( ! data.stats ) {
-			return el( 'p', { className: 'eo-seo-gsc__empty' }, __( 'The Search Console figures are being copied: come back in a few minutes.', 'eo-seo' ) );
+			return alone( el( 'p', { className: 'eo-seo-gsc__empty' }, __( 'The Search Console figures are being copied: come back in a few minutes.', 'eo-seo' ) ) );
 		}
 		if ( ! data.published ) {
 			return el( 'p', { className: 'eo-seo-gsc__empty' }, __( 'Google shows only published pages: the figures appear once the page is online.', 'eo-seo' ) );
@@ -386,8 +473,6 @@
 
 		const { stats, insights } = data;
 		const { current, previous } = stats;
-		const tile = ( label, value, delta ) =>
-			el( 'div', { className: 'eo-seo-gsc__tile' }, el( 'span', { className: 'eo-seo-gsc__label' }, label ), el( 'strong', null, value ), delta );
 		const target = stats.keyphrase;
 
 		return el(
@@ -411,6 +496,7 @@
 				tile( __( 'Click-through rate', 'eo-seo' ), current.impressions ? formatNumber( current.ctr * 100, 1 ) + ' %' : '–', null ),
 				tile( __( 'Average position', 'eo-seo' ), current.position ? formatNumber( current.position, 1 ) : '–', el( Delta, { current: current.position, previous: previous.position, lowerIsBetter: true } ) )
 			),
+			visits,
 			target
 				? el(
 					'div',
@@ -440,20 +526,7 @@
 						)
 				)
 				: null,
-			insights.length
-				? el(
-					'div',
-					{ className: 'eo-seo-checks-group' },
-					el( 'h3', null, __( 'Suggestions', 'eo-seo' ) ),
-					el(
-						'ul',
-						{ className: 'eo-seo-checks' },
-						insights.map( ( item, index ) =>
-							el( 'li', { key: item.id + index, className: 'eo-seo-check eo-seo-check--' + ( 'good' === item.level ? 'ok' : item.level ) }, el( 'span', null, item.message ) )
-						)
-					)
-				)
-				: null,
+			suggestions( insights ),
 			stats.queries.length
 				? el(
 					'div',

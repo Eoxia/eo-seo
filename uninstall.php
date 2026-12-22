@@ -19,7 +19,7 @@ function eo_seo_uninstall_site(): void {
 	}
 
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Uninstallation: drops the plugin tables and metas.
-	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}eo_seo_redirections, {$wpdb->prefix}eo_seo_404, {$wpdb->prefix}eo_seo_gsc_pages, {$wpdb->prefix}eo_seo_gsc_queries" );
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}eo_seo_redirections, {$wpdb->prefix}eo_seo_404, {$wpdb->prefix}eo_seo_gsc_pages, {$wpdb->prefix}eo_seo_gsc_queries, {$wpdb->prefix}eo_seo_ga_pages" );
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_eo_seo_' ) . '%' ) );
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_eo_seo_' ) . '%' ) );
 	$wpdb->query( $wpdb->prepare( "DELETE p, m FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID WHERE p.post_type = %s", 'eo_seo_proposal' ) );
@@ -32,10 +32,11 @@ function eo_seo_uninstall_site(): void {
 	\EoSeo\Google\Connection::disconnect();
 	delete_transient( 'eo_seo_gsc_summary' );
 	delete_transient( 'eo_seo_gsc_opportunities' );
+	delete_transient( 'eo_seo_analytics_lock' );
 
 	wp_clear_scheduled_hook( 'eo_seo_gsc_sync' );
 
-	foreach ( array( 'eo_seo_google', 'eo_seo_gsc_sync', 'eo_seo_settings', 'eo_seo_db_version', 'eo_seo_redirections_count', 'eo_seo_scan', 'eo_seo_home_check', 'eo_seo_settings_log', 'eo_seo_installed' ) as $option ) {
+	foreach ( array( 'eo_seo_google', 'eo_seo_analytics', 'eo_seo_gsc_sync', 'eo_seo_settings', 'eo_seo_db_version', 'eo_seo_redirections_count', 'eo_seo_scan', 'eo_seo_home_check', 'eo_seo_settings_log', 'eo_seo_installed' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_transient( 'eo_seo_404_count' );
