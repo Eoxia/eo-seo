@@ -167,7 +167,7 @@ final class Status {
 
 		$types = array_keys( Settings::post_types() );
 		if ( ! $types ) {
-			return array();
+			return self::levels_from_rows( array() );
 		}
 
 		$placeholders = implode( ',', array_fill( 0, count( $types ), '%s' ) );

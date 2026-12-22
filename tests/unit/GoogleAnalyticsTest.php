@@ -175,7 +175,13 @@ final class GoogleAnalyticsTest extends TestCase {
 		$state = Analytics::state();
 		update_option( Analytics::OPTION, array( 'time' => time() - 2 * DAY_IN_SECONDS ) + $state );
 		$this->assertFalse( Analytics::should_refresh(), 'Tried less than an hour ago.' );
-		update_option( Analytics::OPTION, array( 'time' => time() - 2 * DAY_IN_SECONDS, 'attempt' => time() - 2 * HOUR_IN_SECONDS ) + $state );
+		update_option(
+			Analytics::OPTION,
+			array(
+				'time'    => time() - 2 * DAY_IN_SECONDS,
+				'attempt' => time() - 2 * HOUR_IN_SECONDS,
+			) + $state
+		);
 		$this->assertTrue( Analytics::should_refresh() );
 	}
 
@@ -187,7 +193,13 @@ final class GoogleAnalyticsTest extends TestCase {
 		$route = static fn() => rest_do_request( new \WP_REST_Request( 'POST', '/eo-seo/v1/analytics/refresh' ) );
 		$this->assertFalse( $route()->get_data()['updated'], 'Fresh figures.' );
 
-		update_option( Analytics::OPTION, array( 'time' => time() - 2 * DAY_IN_SECONDS, 'attempt' => 0 ) + Analytics::state() );
+		update_option(
+			Analytics::OPTION,
+			array(
+				'time'    => time() - 2 * DAY_IN_SECONDS,
+				'attempt' => 0,
+			) + Analytics::state()
+		);
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$this->assertSame( 'denied', Analytics::status() );
 		$this->assertFalse( $route()->get_data()['updated'] );

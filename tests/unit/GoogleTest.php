@@ -260,7 +260,7 @@ final class GoogleTest extends TestCase {
 	 */
 	public function test_add_site(): void {
 		$this->connect();
-		$this->answers['POST https://www.googleapis.com/siteVerification/v1/token']      = array(
+		$this->answers['POST https://www.googleapis.com/siteVerification/v1/token']       = array(
 			200,
 			array(
 				'method' => 'META',
@@ -285,7 +285,7 @@ final class GoogleTest extends TestCase {
 	 */
 	public function test_add_site_not_verified(): void {
 		$this->connect();
-		$this->answers['POST https://www.googleapis.com/siteVerification/v1/token']      = array(
+		$this->answers['POST https://www.googleapis.com/siteVerification/v1/token']       = array(
 			200,
 			array( 'token' => '<meta name="google-site-verification" content="abc" />' ),
 		);

@@ -15,6 +15,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Analysis {
 
+	/**
+	 * Content analyzed, with the unsaved values of the editor.
+	 *
+	 * @var \WP_Post
+	 */
 	public \WP_Post $post;
 
 	/**
@@ -24,16 +29,81 @@ final class Analysis {
 	 */
 	public array $values;
 
+	/**
+	 * Resolved SEO title.
+	 *
+	 * @var string
+	 */
 	public string $seo_title;
+
+	/**
+	 * Resolved meta description.
+	 *
+	 * @var string
+	 */
 	public string $description;
+
+	/**
+	 * Title of the content, as plain text.
+	 *
+	 * @var string
+	 */
 	public string $post_title;
+
+	/**
+	 * Slug, decoded.
+	 *
+	 * @var string
+	 */
 	public string $slug;
+
+	/**
+	 * Focus keyphrase.
+	 *
+	 * @var string
+	 */
 	public string $keyword;
+
+	/**
+	 * Content without the block comments.
+	 *
+	 * @var string
+	 */
 	public string $html;
+
+	/**
+	 * Text of the content.
+	 *
+	 * @var string
+	 */
 	public string $text;
+
+	/**
+	 * Introduction, as plain text.
+	 *
+	 * @var string
+	 */
 	public string $intro;
+
+	/**
+	 * Number of words of the content.
+	 *
+	 * @var int
+	 */
 	public int $word_count;
+
+	/**
+	 * Whether it is hidden from search engines.
+	 *
+	 * @var bool
+	 */
 	public bool $noindex;
+
+	/**
+	 * Whether it is the static front page.
+	 *
+	 * @var bool
+	 */
 	public bool $is_front_page;
 
 	/**

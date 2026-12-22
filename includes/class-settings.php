@@ -292,7 +292,7 @@ final class Settings {
 				'title'       => '%term% %page% %sep% %sitename%',
 				'description' => '%excerpt%',
 			);
-			$index['taxonomies'][ $name ] = true;
+			$index['taxonomies'][ $name ]     = true;
 		}
 
 		return array(
@@ -687,8 +687,13 @@ final class Settings {
 			return $current;
 		}
 
-		// A full settings array (update_option() from code) is saved as is, once sanitized.
-		$tabs = isset( $input['_tab'] ) ? array( sanitize_key( $input['_tab'] ) ) : array_keys( self::TABS );
+		if ( isset( $input['_tab'] ) ) {
+			$tabs = array( sanitize_key( $input['_tab'] ) );
+		} else {
+			// Settings saved by code (update_option()): a missing setting keeps its value, it is not a switch turned off.
+			$tabs  = array_keys( self::TABS );
+			$input = self::merge( $current, $input ) + $input;
+		}
 
 		foreach ( $tabs as $tab ) {
 			if ( ! isset( self::TABS[ $tab ] ) ) {
@@ -728,8 +733,8 @@ final class Settings {
 						continue;
 					}
 					$clean[ $context ] = array(
-						'title'       => sanitize_text_field( (string) ( $template['title'] ?? '' ) ),
-						'description' => sanitize_textarea_field( (string) ( $template['description'] ?? '' ) ),
+						'title'       => Variables::sanitize( (string) ( $template['title'] ?? '' ) ),
+						'description' => Variables::sanitize( (string) ( $template['description'] ?? '' ), true ),
 					);
 				}
 				return $clean;

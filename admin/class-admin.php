@@ -102,7 +102,17 @@ final class Admin {
 		$slug    = $pending ? 'eo-seo' : ''; // Empty parent: the page exists but is not in the menu.
 		$label   = __( 'Proposals', 'eo-seo' ) . ( $pending ? ' <span class="awaiting-mod">' . number_format_i18n( $pending ) . '</span>' : '' );
 
-		self::$screens[] = add_submenu_page( $slug, __( 'SEO proposals', 'eo-seo' ), $label, 'edit_posts', 'eo-seo-proposals', array( Proposals_Page::class, 'render' ) );
+		$hook            = add_submenu_page( $slug, __( 'SEO proposals', 'eo-seo' ), $label, 'edit_posts', 'eo-seo-proposals', array( Proposals_Page::class, 'render' ) );
+		self::$screens[] = $hook;
+		if ( $hook && ! $pending ) {
+			// WordPress reads the title of a page in the menu: it finds none for this one.
+			add_action(
+				'load-' . $hook,
+				static function (): void {
+					$GLOBALS['title'] = __( 'SEO proposals', 'eo-seo' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Title of our own screen, empty otherwise.
+				}
+			);
+		}
 	}
 
 	/**

@@ -32,6 +32,14 @@ final class Fields {
 	public const ISSUES_META = '_eo_seo_issues';
 
 	/**
+	 * Metas in the REST API: for the people who edit (context "edit"), not for the visitors,
+	 * who have no reason to read the focus keyphrase nor the indicator.
+	 */
+	private const REST_ARGS = array(
+		'schema' => array( 'context' => array( 'edit' ) ),
+	);
+
+	/**
 	 * Hooks.
 	 */
 	public static function init(): void {
@@ -76,11 +84,11 @@ final class Fields {
 				'help'  => __( 'The search query this page should rank for.', 'eo-seo' ),
 			),
 			'noindex'        => array(
-				'meta'  => '_eo_seo_noindex',
-				'type'  => 'boolean',
-				'input' => 'checkbox',
-				'label' => __( 'Hide from search engines (noindex)', 'eo-seo' ),
-				'help'  => '',
+				'meta'   => '_eo_seo_noindex',
+				'type'   => 'boolean',
+				'input'  => 'checkbox',
+				'label'  => __( 'Hide from search engines (noindex)', 'eo-seo' ),
+				'help'   => '',
 				// Shown as a positive switch (on = shown to search engines); the label above names the stored value.
 				'switch' => array(
 					'label' => __( 'Show to search engines', 'eo-seo' ),
@@ -142,7 +150,7 @@ final class Fields {
 			$args = array(
 				'type'              => $field['type'],
 				'single'            => true,
-				'show_in_rest'      => true,
+				'show_in_rest'      => self::REST_ARGS,
 				'default'           => self::default_value( $field ),
 				'sanitize_callback' => static fn( $value ) => self::sanitize( $field, $value ),
 			);
@@ -186,7 +194,7 @@ final class Fields {
 					array(
 						'type'          => 'string',
 						'single'        => true,
-						'show_in_rest'  => true,
+						'show_in_rest'  => self::REST_ARGS,
 						'auth_callback' => '__return_false',
 					)
 				);
@@ -220,8 +228,8 @@ final class Fields {
 			'checkbox' => (bool) rest_sanitize_boolean( $value ),
 			'image'    => absint( $value ),
 			'url'      => esc_url_raw( trim( (string) $value ) ),
-			'textarea' => sanitize_textarea_field( (string) $value ),
-			default    => sanitize_text_field( (string) $value ),
+			'textarea' => Variables::sanitize( (string) $value, true ),
+			default    => Variables::sanitize( (string) $value ),
 		};
 	}
 
@@ -260,9 +268,9 @@ final class Fields {
 	/**
 	 * Saves fields of a content or a term (empty values delete the meta).
 	 *
-	 * @param string                $object_type post or term.
-	 * @param int                   $object_id   ID.
-	 * @param array<string, mixed>  $values      Values keyed by field name; unknown names are ignored.
+	 * @param string               $object_type post or term.
+	 * @param int                  $object_id   ID.
+	 * @param array<string, mixed> $values      Values keyed by field name; unknown names are ignored.
 	 */
 	public static function save( string $object_type, int $object_id, array $values ): void {
 		$fields = self::all();
@@ -274,7 +282,7 @@ final class Fields {
 			if ( '' === $clean || false === $clean || 0 === $clean ) {
 				delete_metadata( $object_type, $object_id, $fields[ $name ]['meta'] );
 			} else {
-				update_metadata( $object_type, $object_id, $fields[ $name ]['meta'], $clean );
+				update_metadata( $object_type, $object_id, $fields[ $name ]['meta'], wp_slash( $clean ) ); // Unslashed by WordPress.
 			}
 		}
 	}

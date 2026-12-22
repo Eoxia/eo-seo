@@ -81,7 +81,13 @@ final class Metabox {
 	 */
 	public static function render( \WP_Post $post ): void {
 		$values  = Fields::get_post_values( $post->ID );
-		$empty   = array_merge( $values, array( 'title' => '', 'description' => '' ) ); // What the templates give.
+		$empty   = array_merge(
+			$values,
+			array(
+				'title'       => '',
+				'description' => '',
+			)
+		); // What the templates give.
 		$preview = array(
 			'title'                => Meta::post_title( $post, $values ),
 			'description'          => Meta::post_description( $post, $values ),

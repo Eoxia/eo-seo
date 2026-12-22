@@ -93,7 +93,7 @@ final class Breadcrumbs {
 			);
 		} elseif ( is_archive() ) {
 			$items[] = array(
-				'name' => wp_strip_all_tags( get_the_archive_title() ),
+				'name' => Variables::decode( wp_strip_all_tags( get_the_archive_title() ) ),
 				'url'  => '',
 			);
 		}
@@ -114,7 +114,7 @@ final class Breadcrumbs {
 	 */
 	private static function post_item( int $post_id ): array {
 		return array(
-			'name' => wp_strip_all_tags( get_the_title( $post_id ) ),
+			'name' => Variables::decode( wp_strip_all_tags( get_the_title( $post_id ) ) ),
 			'url'  => (string) get_permalink( $post_id ),
 		);
 	}
@@ -158,7 +158,7 @@ final class Breadcrumbs {
 			$link = $item instanceof \WP_Term ? get_term_link( $item ) : '';
 			if ( $item instanceof \WP_Term && ! is_wp_error( $link ) ) {
 				$items[] = array(
-					'name' => $item->name,
+					'name' => Variables::decode( $item->name ),
 					'url'  => $link,
 				);
 			}

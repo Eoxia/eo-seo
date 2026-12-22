@@ -23,6 +23,11 @@ final class Not_Found_Log {
 	private const COUNT_TRANSIENT = 'eo_seo_404_count';
 
 	/**
+	 * Most addresses kept: robots can ask for any number of them.
+	 */
+	public const MAX_ROWS = 10000;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init(): void {
@@ -42,7 +47,8 @@ final class Not_Found_Log {
 	 * Logs the current request when it ends in a 404.
 	 */
 	public static function maybe_log(): void {
-		if ( ! is_404() || is_admin() ) {
+		// A page deleted for good (410) is already handled: it only borrows the 404 template.
+		if ( ! is_404() || is_admin() || Redirections::is_gone() ) {
 			return;
 		}
 
@@ -198,7 +204,7 @@ final class Not_Found_Log {
 	}
 
 	/**
-	 * Purges the old rows.
+	 * Purges the old rows, then the least viewed ones above the maximum.
 	 */
 	public static function purge(): void {
 		global $wpdb;
@@ -206,6 +212,13 @@ final class Not_Found_Log {
 		$limit = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * (int) Settings::get( 'not_found_retention' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %s', self::table(), $limit ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
+		$extra = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::table() ) ) - self::MAX_ROWS;
+		if ( $extra > 0 ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i ORDER BY hits ASC, last_seen ASC LIMIT %d', self::table(), $extra ) );
+		}
 		delete_transient( self::COUNT_TRANSIENT );
 	}
 

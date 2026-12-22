@@ -38,7 +38,16 @@ final class VariablesTest extends TestCase {
 	 */
 	public function test_lonely_separators(): void {
 		$this->assertSame( 'Eoxia', Variables::replace( '%title% %sep% %sitename% %sep%', array( 'title' => '' ) ) );
-		$this->assertSame( 'A – B', Variables::replace( '%title% %sep% %sep% %term%', array( 'title' => 'A', 'term' => 'B' ) ) );
+		$this->assertSame(
+			'A – B',
+			Variables::replace(
+				'%title% %sep% %sep% %term%',
+				array(
+					'title' => 'A',
+					'term'  => 'B',
+				)
+			)
+		);
 	}
 
 	/**
@@ -66,5 +75,17 @@ final class VariablesTest extends TestCase {
 
 		$this->assertSame( 'Services – Eoxia', Meta::post_title( $page ) );
 		$this->assertSame( 'We build sites & plugins.', Meta::post_description( $page ) );
+	}
+
+	/**
+	 * Every variable survives the sanitization; the tags do not.
+	 */
+	public function test_sanitize_keeps_the_variables(): void {
+		$all = implode( ' ', array_keys( Variables::available() ) );
+
+		$this->assertSame( $all, Variables::sanitize( $all ) );
+		$this->assertSame( $all, Variables::sanitize( $all, true ) );
+		$this->assertSame( '%date% x', Variables::sanitize( "<b>%date%</b>\nx<script>alert(1)</script>" ) );
+		$this->assertSame( '%date%', \EoSeo\Fields::sanitize( array( 'input' => 'text' ), '%date%' ) );
 	}
 }

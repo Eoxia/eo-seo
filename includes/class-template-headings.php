@@ -46,7 +46,7 @@ final class Template_Headings {
 			$template = self::find_template( $post );
 			if ( $template ) {
 				if ( ! isset( self::$cache[ $template->id ] ) ) {
-					$found                         = self::scan( parse_blocks( (string) $template->content ), 0 );
+					$found                        = self::scan( parse_blocks( (string) $template->content ), 0 );
 					self::$cache[ $template->id ] = array(
 						'known'    => true,
 						'title_h1' => $found['title_h1'],

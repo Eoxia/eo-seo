@@ -352,23 +352,23 @@ final class Abilities {
 
 		return array(
 			// Stated plainly: other tools (EO Tools' own SEO audit) may not know EO SEO.
-			'seo_plugin'         => array(
+			'seo_plugin'        => array(
 				'active'                   => 'EO SEO',
 				'version'                  => EO_SEO_VERSION,
 				'outputs_on_front'         => ! $others,
 				'other_seo_plugins_active' => $others,
 			),
-			'items'              => Site_Audit::run(),
-			'contents_by_level'  => Status::count_by_level(),
-			'terms_by_level'     => Status::count_terms_by_level(),
-			'pending_proposals'  => Proposals::count_pending(),
-			'not_found_log'      => array(
+			'items'             => Site_Audit::run(),
+			'contents_by_level' => Status::count_by_level(),
+			'terms_by_level'    => Status::count_terms_by_level(),
+			'pending_proposals' => Proposals::count_pending(),
+			'not_found_log'     => array(
 				'to_handle'     => Not_Found_Log::count_new(),
 				'logging_since' => $since ? gmdate( 'c', $since ) : null,
 				'note'          => 'EO SEO logs the 404 errors since it was activated, without the vulnerability probes. Another plugin (EO Tools 404 module…) may keep an older log of its own: its figures differ.',
 			),
-			'google'             => Google\Report::availability() + array( 'details' => 'eo-seo/list-opportunities' ),
-			'scan'               => Site_Scan::state(),
+			'google'            => Google\Report::availability() + array( 'details' => 'eo-seo/list-opportunities' ),
+			'scan'              => Site_Scan::state(),
 		);
 	}
 
@@ -388,30 +388,30 @@ final class Abilities {
 		$result   = Checks::run( $analysis );
 
 		return array(
-			'id'          => $post->ID,
-			'title'       => $analysis->post_title,
-			'url'         => (string) get_permalink( $post ),
-			'status'      => $post->post_status,
-			'post_type'   => $post->post_type,
-			'fields'      => $analysis->values,
-			'resolved'    => array(
+			'id'         => $post->ID,
+			'title'      => $analysis->post_title,
+			'url'        => (string) get_permalink( $post ),
+			'status'     => $post->post_status,
+			'post_type'  => $post->post_type,
+			'fields'     => $analysis->values,
+			'resolved'   => array(
 				'seo_title'   => $analysis->seo_title,
 				'description' => $analysis->description,
 				'noindex'     => $analysis->noindex,
 			),
-			'indicator'   => array(
+			'indicator'  => array(
 				'level'  => $result['level'],
 				'points' => $result['passed'] . '/' . $result['total'],
 			),
-			'checks'      => $result['checks'],
-			'word_count'  => $analysis->word_count,
-			'headings'    => $analysis->headings,
-			'links'       => array(
+			'checks'     => $result['checks'],
+			'word_count' => $analysis->word_count,
+			'headings'   => $analysis->headings,
+			'links'      => array(
 				'internal' => array_values( array_map( static fn( $l ) => $l['href'], array_filter( $analysis->links, static fn( $l ) => $l['internal'] ) ) ),
 				'external' => array_values( array_map( static fn( $l ) => $l['href'], array_filter( $analysis->links, static fn( $l ) => ! $l['internal'] ) ) ),
 				'incoming' => 'publish' === $post->post_status ? Link_Checker::has_incoming_link( $post ) : null,
 			),
-			'keyword'     => '' === $analysis->keyword ? null : array(
+			'keyword'    => '' === $analysis->keyword ? null : array(
 				'keyphrase'      => $analysis->keyword,
 				'in_seo_title'   => $analysis->contains_keyword( $analysis->seo_title ),
 				'in_title'       => $analysis->contains_keyword( $analysis->post_title ),
@@ -492,7 +492,7 @@ final class Abilities {
 			$taxonomies = array( $taxonomy );
 		}
 
-		$args = array(
+		$args  = array(
 			'taxonomy'   => $taxonomies,
 			'hide_empty' => false,
 			'meta_key'   => Fields::STATUS_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Paginated, on demand.

@@ -211,4 +211,60 @@ final class RedirectionsTest extends TestCase {
 
 		$this->assertSame( 0, Redirections::count() );
 	}
+
+	/**
+	 * An address deleted for good (410) does not come back in the 404 log.
+	 */
+	public function test_gone_is_not_logged(): void {
+		$agent                      = $_SERVER['HTTP_USER_AGENT'] ?? '';
+		$_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0';
+		Redirections::save( Redirections::validate( '/removed', '', 410 ) );
+
+		$this->go_to( home_url( '/removed/' ) );
+		Redirections::maybe_redirect();
+		Redirections::maybe_gone();
+		Not_Found_Log::maybe_log();
+
+		$gone = new \ReflectionProperty( Redirections::class, 'gone' );
+		$gone->setAccessible( true );
+		$this->assertTrue( $gone->getValue() );
+		$gone->setValue( null, false );
+		$this->assertSame( 0, Not_Found_Log::query()['total'] );
+
+		// The same request without the 410 is logged: the test would see it.
+		Not_Found_Log::maybe_log();
+		$_SERVER['HTTP_USER_AGENT'] = $agent;
+		$this->assertSame( 1, Not_Found_Log::query()['total'] );
+	}
+
+	/**
+	 * A content published at an old address is visible: the automatic redirection goes, the manual ones stay.
+	 */
+	public function test_new_content_takes_an_old_address_back(): void {
+		$page = $this->publish( array( 'post_name' => 'contact' ) );
+		wp_update_post(
+			array(
+				'ID'        => $page->ID,
+				'post_name' => 'contact-us',
+			)
+		);
+		Redirections::save( Redirections::validate( '/promo', '/contact-us/' ) );
+		$this->assertNotNull( Redirections::find( '/contact' ) );
+
+		$this->publish( array( 'post_name' => 'contact' ) );
+		$this->publish( array( 'post_name' => 'promo' ) );
+
+		$this->assertNull( Redirections::find( '/contact' ) );
+		$this->assertNotNull( Redirections::find( '/promo' ) );
+	}
+
+	/**
+	 * A CSV saved by Excel (UTF-8 mark) without header row: the first line is imported.
+	 */
+	public function test_import_with_bom(): void {
+		$result = Redirections::import_csv( "\xEF\xBB\xBF/one,/new-one\n/two,/new-two\n" );
+
+		$this->assertSame( 2, $result['saved'] );
+		$this->assertNotNull( Redirections::find( '/one' ) );
+	}
 }

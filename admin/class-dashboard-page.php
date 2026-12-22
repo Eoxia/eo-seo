@@ -27,15 +27,15 @@ final class Dashboard_Page {
 	 * Renders the screen.
 	 */
 	public static function render(): void {
-		$items  = Site_Audit::run();
-		$groups = array(
+		$items    = Site_Audit::run();
+		$groups   = array(
 			'settings' => __( 'Settings', 'eo-seo' ),
 			'indexing' => __( 'Indexing', 'eo-seo' ),
 			'contents' => __( 'Contents', 'eo-seo' ),
 		);
-		$levels = Status::count_by_level();
-		$scan   = Site_Scan::state();
-		$labels = Checks::levels();
+		$levels   = Status::count_by_level();
+		$scan     = Site_Scan::state();
+		$labels   = Checks::levels();
 		$statuses = array_column( $items, 'status' );
 		$score    = array(
 			'good'    => count( array_keys( $statuses, 'good', true ) ),

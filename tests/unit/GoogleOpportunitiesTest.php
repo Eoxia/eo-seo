@@ -124,7 +124,7 @@ final class GoogleOpportunitiesTest extends TestCase {
 		update_post_meta( $noindex->ID, '_eo_seo_noindex', '1' );
 		$url = array_map( 'get_permalink', $posts );
 
-		$this->rows['date,page']  = array(
+		$this->rows['date,page'] = array(
 			// Position 3, 1,000 impressions, 5 clicks: expected 10 %, gain 1,000 × (10 % − 0.5 %) = 95.
 			self::row( array( self::day( 0 ), $url['title'] ), 5, 1000, 3.0 ),
 			// 40 clicks the 28 days before, 10 now: gain 30.

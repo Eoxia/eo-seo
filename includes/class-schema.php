@@ -40,7 +40,8 @@ final class Schema {
 					'@context' => 'https://schema.org',
 					'@graph'   => $graph,
 				),
-				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+				// JSON_HEX_TAG: a text holding "</script>" must not close the tag.
+				JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
 			),
 			array( 'type' => 'application/ld+json' )
 		);
@@ -62,11 +63,11 @@ final class Schema {
 			'@type'      => 'WebSite',
 			'@id'        => $home . '#website',
 			'url'        => $home,
-			'name'       => get_bloginfo( 'name' ),
+			'name'       => Variables::decode( get_bloginfo( 'name' ) ),
 			'inLanguage' => get_bloginfo( 'language' ),
 		);
 		if ( '' !== get_bloginfo( 'description' ) ) {
-			$website['description'] = get_bloginfo( 'description' );
+			$website['description'] = Variables::decode( get_bloginfo( 'description' ) );
 		}
 		if ( $identity ) {
 			$website['publisher'] = array( '@id' => $identity['@id'] );
@@ -113,7 +114,7 @@ final class Schema {
 	 */
 	private static function identity(): ?array {
 		$settings = (array) Settings::get( 'identity' );
-		$name     = '' !== $settings['name'] ? $settings['name'] : get_bloginfo( 'name' );
+		$name     = '' !== $settings['name'] ? $settings['name'] : Variables::decode( get_bloginfo( 'name' ) );
 		$types    = array(
 			'organization'   => 'Organization',
 			'person'         => 'Person',
@@ -250,18 +251,19 @@ final class Schema {
 		$node = array(
 			'@type'            => 'Article',
 			'@id'              => $url . '#article',
-			'headline'         => wp_strip_all_tags( get_the_title( $post ) ),
+			'headline'         => Variables::decode( wp_strip_all_tags( get_the_title( $post ) ) ),
 			'mainEntityOfPage' => array( '@id' => $url . '#webpage' ),
 			'datePublished'    => (string) get_post_time( DATE_W3C, true, $post ),
 			'dateModified'     => (string) get_post_modified_time( DATE_W3C, true, $post ),
 			'author'           => array(
 				'@type' => 'Person',
-				'name'  => (string) get_the_author_meta( 'display_name', (int) $post->post_author ),
+				'name'  => Variables::decode( (string) get_the_author_meta( 'display_name', (int) $post->post_author ) ),
 			),
 			'inLanguage'       => get_bloginfo( 'language' ),
 		);
-
-		if ( Settings::get( 'author_archives' ) ) {
+		if ( '' === $node['author']['name'] ) {
+			unset( $node['author'] ); // Content without author (import, deleted account).
+		} elseif ( Settings::get( 'author_archives' ) ) {
 			$node['author']['url'] = get_author_posts_url( (int) $post->post_author );
 		}
 

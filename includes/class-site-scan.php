@@ -281,7 +281,11 @@ final class Site_Scan {
 		$ids    = array();
 		$values = Fields::get_post_values( $post->ID );
 
-		foreach ( array( '_eo_seo_title' => $values['title'], '_eo_seo_description' => $values['description'], '_eo_seo_focus_keyword' => $values['focus_keyword'] ) as $key => $value ) {
+		foreach ( array(
+			'_eo_seo_title'         => $values['title'],
+			'_eo_seo_description'   => $values['description'],
+			'_eo_seo_focus_keyword' => $values['focus_keyword'],
+		) as $key => $value ) {
 			if ( '' === trim( (string) $value ) ) {
 				continue;
 			}

@@ -45,7 +45,7 @@ defined( 'ABSPATH' ) || exit;
 			<form method="post" action="<?php echo esc_url( admin_url( 'options.php' ) ); ?>" class="eo-seo-settings__form">
 				<?php settings_fields( 'eo_seo' ); ?>
 				<input type="hidden" name="<?php echo esc_attr( $option ); ?>[_tab]" value="<?php echo esc_attr( $tab ); ?>" />
-				<?php include EO_SEO_DIR . 'admin/views/settings-' . $tab . '.php'; ?>
+				<?php require EO_SEO_DIR . 'admin/views/settings-' . $tab . '.php'; ?>
 				<div class="eo-seo-savebar">
 					<button type="submit" class="eo-seo-button eo-seo-button--primary"><?php esc_html_e( 'Save the changes', 'eo-seo' ); ?></button>
 				</div>

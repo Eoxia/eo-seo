@@ -60,7 +60,15 @@ final class UninstallTest extends TestCase {
 		wp_cache_flush();
 		$this->assertFalse( self::option_stored( Settings::OPTION ) );
 		$this->assertSame( '', get_post_meta( $page->ID, '_eo_seo_description', true ) );
-		$this->assertSame( array(), get_posts( array( 'post_type' => Proposals::POST_TYPE, 'post_status' => 'any' ) ) );
+		$this->assertSame(
+			array(),
+			get_posts(
+				array(
+					'post_type'   => Proposals::POST_TYPE,
+					'post_status' => 'any',
+				)
+			)
+		);
 		$this->assertSame( '', get_user_meta( self::$admin_id, 'eo_seo_compat_notice', true ) );
 		$this->assertNotNull( get_post( $page->ID ), 'Contents are never deleted.' );
 

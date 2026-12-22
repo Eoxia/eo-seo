@@ -33,16 +33,16 @@ final class NotFoundLogTest extends TestCase {
 	 */
 	public static function provide_addresses(): array {
 		return array(
-			'php file'       => array( '/shell.php', true ),
-			'env file'       => array( '/.env', true ),
-			'git folder'     => array( '/.git/config', true ),
-			'login'          => array( '/wp-login.php', true ),
-			'phpmyadmin'     => array( '/phpmyadmin/index', true ),
-			'backup'         => array( '/backup.sql', true ),
-			'old article'    => array( '/2019/10/old-article', false ),
-			'missing page'   => array( '/our-services', false ),
-			'missing pdf'    => array( '/files/brochure.pdf', false ),
-			'with a query'   => array( '/page?utm_source=x', false ),
+			'php file'     => array( '/shell.php', true ),
+			'env file'     => array( '/.env', true ),
+			'git folder'   => array( '/.git/config', true ),
+			'login'        => array( '/wp-login.php', true ),
+			'phpmyadmin'   => array( '/phpmyadmin/index', true ),
+			'backup'       => array( '/backup.sql', true ),
+			'old article'  => array( '/2019/10/old-article', false ),
+			'missing page' => array( '/our-services', false ),
+			'missing pdf'  => array( '/files/brochure.pdf', false ),
+			'with a query' => array( '/page?utm_source=x', false ),
 		);
 	}
 
@@ -103,5 +103,27 @@ final class NotFoundLogTest extends TestCase {
 		Not_Found_Log::purge();
 
 		$this->assertSame( array( '/recent' ), array_map( static fn( $row ) => $row->url, Not_Found_Log::query()['rows'] ) );
+	}
+
+	/**
+	 * The least viewed addresses go above the maximum.
+	 */
+	public function test_purge_keeps_a_maximum(): void {
+		global $wpdb;
+
+		$values = array();
+		for ( $i = 0; $i < Not_Found_Log::MAX_ROWS + 5; $i++ ) {
+			$values[] = "('/robot-{$i}', MD5('/robot-{$i}'), 1, UTC_TIMESTAMP(), UTC_TIMESTAMP(), '', 'new')";
+		}
+		foreach ( array_chunk( $values, 1000 ) as $chunk ) {
+			$wpdb->query( 'INSERT INTO ' . Not_Found_Log::table() . ' (url, url_hash, hits, first_seen, last_seen, referrer, status) VALUES ' . implode( ',', $chunk ) ); // phpcs:ignore WordPress.DB
+		}
+		Not_Found_Log::log( '/lost' );
+		Not_Found_Log::log( '/lost' );
+
+		Not_Found_Log::purge();
+
+		$this->assertSame( Not_Found_Log::MAX_ROWS, Not_Found_Log::count_new() );
+		$this->assertTrue( Not_Found_Log::is_logged( '/lost' ) );
 	}
 }

@@ -48,7 +48,7 @@ final class Checks {
 		$fields = Fields::all();
 
 		$checks = array(
-			'title_custom'          => array(
+			'title_custom'           => array(
 				'label'    => __( 'Custom SEO title', 'eo-seo' ),
 				'group'    => 'title',
 				'severity' => 'improve',
@@ -56,13 +56,13 @@ final class Checks {
 					? array( true, __( 'The SEO title is written for this page.', 'eo-seo' ) )
 					: array( false, __( 'The SEO title comes from the template, which repeats the page title: Google accepts it. A title written for this page can make people click more.', 'eo-seo' ) ),
 			),
-			'title_length'          => array(
+			'title_length'           => array(
 				'label'    => __( 'SEO title length', 'eo-seo' ),
 				'group'    => 'title',
 				'severity' => 'improve',
 				'callback' => static fn( Analysis $a ) => self::length_result( $a->seo_title, $fields['title'] ),
 			),
-			'title_unique'          => array(
+			'title_unique'           => array(
 				'label'    => __( 'Unique SEO title', 'eo-seo' ),
 				'group'    => 'title',
 				'severity' => 'problem',
@@ -74,7 +74,7 @@ final class Checks {
 						: array( true, __( 'No other content has this SEO title.', 'eo-seo' ) );
 				},
 			),
-			'description_present'   => array(
+			'description_present'    => array(
 				'label'    => __( 'Meta description', 'eo-seo' ),
 				'group'    => 'description',
 				'severity' => 'improve',
@@ -88,14 +88,14 @@ final class Checks {
 						: array( false, __( 'No meta description: search engines will pick a piece of text themselves.', 'eo-seo' ) );
 				},
 			),
-			'description_length'    => array(
+			'description_length'     => array(
 				'label'    => __( 'Meta description length', 'eo-seo' ),
 				'group'    => 'description',
 				'severity' => 'improve',
 				// Only a written description is measured: the automatic one is cut to the right length.
 				'callback' => static fn( Analysis $a ) => '' === (string) $a->values['description'] ? array( null, '' ) : self::length_result( $a->description, $fields['description'] ),
 			),
-			'description_unique'    => array(
+			'description_unique'     => array(
 				'label'    => __( 'Unique meta description', 'eo-seo' ),
 				'group'    => 'description',
 				'severity' => 'improve',
@@ -110,7 +110,7 @@ final class Checks {
 						: array( true, __( 'No other content has this meta description.', 'eo-seo' ) );
 				},
 			),
-			'keyword_set'           => array(
+			'keyword_set'            => array(
 				'label'    => __( 'Focus keyphrase', 'eo-seo' ),
 				'group'    => 'keyword',
 				'severity' => 'improve',
@@ -118,7 +118,7 @@ final class Checks {
 					? array( true, __( 'A focus keyphrase is set.', 'eo-seo' ) )
 					: array( false, __( 'Set a focus keyphrase to check how well the page targets it.', 'eo-seo' ) ),
 			),
-			'keyword_unique'        => array(
+			'keyword_unique'         => array(
 				'label'    => __( 'Keyphrase not targeted elsewhere', 'eo-seo' ),
 				'group'    => 'keyword',
 				'severity' => 'improve',
@@ -131,11 +131,11 @@ final class Checks {
 						: array( true, __( 'No other content targets this keyphrase.', 'eo-seo' ) );
 				},
 			),
-			'keyword_in_title'      => self::keyword_check( __( 'Keyphrase in the SEO title', 'eo-seo' ), static fn( Analysis $a ) => $a->seo_title ),
-			'keyword_in_post_title' => self::keyword_check( __( 'Keyphrase in the page title', 'eo-seo' ), static fn( Analysis $a ) => $a->post_title ),
+			'keyword_in_title'       => self::keyword_check( __( 'Keyphrase in the SEO title', 'eo-seo' ), static fn( Analysis $a ) => $a->seo_title ),
+			'keyword_in_post_title'  => self::keyword_check( __( 'Keyphrase in the page title', 'eo-seo' ), static fn( Analysis $a ) => $a->post_title ),
 			'keyword_in_description' => self::keyword_check( __( 'Keyphrase in the meta description', 'eo-seo' ), static fn( Analysis $a ) => $a->description ),
-			'keyword_in_intro'      => self::keyword_check( __( 'Keyphrase in the introduction', 'eo-seo' ), static fn( Analysis $a ) => $a->intro ),
-			'keyword_in_slug'       => array(
+			'keyword_in_intro'       => self::keyword_check( __( 'Keyphrase in the introduction', 'eo-seo' ), static fn( Analysis $a ) => $a->intro ),
+			'keyword_in_slug'        => array(
 				'label'    => __( 'Keyphrase in the address', 'eo-seo' ),
 				'group'    => 'keyword',
 				'severity' => 'improve',
@@ -149,7 +149,7 @@ final class Checks {
 						: array( false, __( 'The keyphrase is not in the address. Google gives it little weight: change the address only for a new page.', 'eo-seo' ) );
 				},
 			),
-			'content_not_empty'     => array(
+			'content_not_empty'      => array(
 				'label'    => __( 'Content', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'problem',
@@ -158,7 +158,7 @@ final class Checks {
 					/* translators: %d: number of words. */
 					: array( false, sprintf( _n( 'Almost empty page (%d word).', 'Almost empty page (%d words).', $a->word_count, 'eo-seo' ), $a->word_count ) ),
 			),
-			'content_length'        => array(
+			'content_length'         => array(
 				'label'    => __( 'Text length', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'improve',
@@ -168,7 +168,7 @@ final class Checks {
 					/* translators: %d: number of words. */
 					: array( false, sprintf( __( '%d words. Google sets no minimum: a longer text helps when the subject needs it.', 'eo-seo' ), $a->word_count ) ),
 			),
-			'canonical'             => array(
+			'canonical'              => array(
 				'label'    => __( 'Canonical URL', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'problem',
@@ -182,7 +182,7 @@ final class Checks {
 						: array( false, __( 'The canonical URL points to another page: this page will not appear in search results.', 'eo-seo' ) );
 				},
 			),
-			'h1'                    => array(
+			'h1'                     => array(
 				'label'    => __( 'H1 heading', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'improve',
@@ -212,7 +212,7 @@ final class Checks {
 						: array( false, sprintf( __( '%d H1 headings in the content: keep only one. A good practice for the structure and the accessibility of the page, not a Google requirement.', 'eo-seo' ), $h1 ) );
 				},
 			),
-			'images_alt'            => array(
+			'images_alt'             => array(
 				'label'    => __( 'Alternative texts', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'improve',
@@ -227,7 +227,7 @@ final class Checks {
 						: array( false, sprintf( _n( '%d image has no alternative text.', '%d images have no alternative text.', $missing, 'eo-seo' ), $missing ) );
 				},
 			),
-			'internal_links'        => array(
+			'internal_links'         => array(
 				'label'    => __( 'Internal links', 'eo-seo' ),
 				'group'    => 'links',
 				'severity' => 'improve',
@@ -239,7 +239,7 @@ final class Checks {
 						: array( false, __( 'Add links to other pages of the site.', 'eo-seo' ) );
 				},
 			),
-			'broken_links'          => array(
+			'broken_links'           => array(
 				'label'    => __( 'Broken or redirected links', 'eo-seo' ),
 				'group'    => 'links',
 				'severity' => 'improve',
@@ -251,7 +251,7 @@ final class Checks {
 						: array( false, sprintf( __( 'Fix these links: %s', 'eo-seo' ), implode( ', ', $bad ) ) );
 				},
 			),
-			'orphan'                => array(
+			'orphan'                 => array(
 				'label'    => __( 'Incoming links', 'eo-seo' ),
 				'group'    => 'links',
 				'severity' => 'improve',
@@ -264,7 +264,7 @@ final class Checks {
 						: array( false, __( 'Orphan page: no other page or menu links to it.', 'eo-seo' ) );
 				},
 			),
-			'long_sentences'        => array(
+			'long_sentences'         => array(
 				'label'    => __( 'Sentence length', 'eo-seo' ),
 				'group'    => 'readability',
 				'severity' => 'readability',
@@ -281,7 +281,7 @@ final class Checks {
 						: array( false, sprintf( __( '%d%% of the sentences have more than 25 words: shorten some of them.', 'eo-seo' ), $share ) );
 				},
 			),
-			'long_paragraphs'       => array(
+			'long_paragraphs'        => array(
 				'label'    => __( 'Paragraph length', 'eo-seo' ),
 				'group'    => 'readability',
 				'severity' => 'readability',
@@ -296,7 +296,7 @@ final class Checks {
 						: array( false, sprintf( _n( '%d paragraph has more than 150 words.', '%d paragraphs have more than 150 words.', $long, 'eo-seo' ), $long ) );
 				},
 			),
-			'subheadings'           => array(
+			'subheadings'            => array(
 				'label'    => __( 'Subheadings', 'eo-seo' ),
 				'group'    => 'readability',
 				'severity' => 'readability',

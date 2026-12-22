@@ -94,4 +94,19 @@ final class UrlTest extends TestCase {
 		$this->assertSame( 'http://example.org/new-page/', Url::target_url( '/new-page/' ) );
 		$this->assertSame( 'https://other.example.com/', Url::target_url( 'https://other.example.com/' ) );
 	}
+
+	/**
+	 * Same site with http or https; a domain that only starts the same is another site.
+	 */
+	public function test_target_of_the_same_site(): void {
+		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		add_filter( 'http_request_host_is_external', '__return_true' );
+
+		$this->assertSame( '/page/?a=1#b', Url::normalize_target( 'http://' . $host . '/page/?a=1#b' ) );
+		$this->assertSame( '/page/', Url::normalize_target( 'https://' . $host . '/page/' ) );
+		$this->assertSame( '/', Url::normalize_target( 'https://' . $host ) );
+
+		add_filter( 'pre_option_home', static fn() => 'http://93.184.216.3' );
+		$this->assertSame( 'http://93.184.216.34/x', Url::normalize_target( 'http://93.184.216.34/x' ) );
+	}
 }

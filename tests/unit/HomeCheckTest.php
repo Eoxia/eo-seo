@@ -50,7 +50,10 @@ final class HomeCheckTest extends TestCase {
 			return array(
 				'headers'  => array( 'location' => $this->http_answer[1] ),
 				'body'     => '',
-				'response' => array( 'code' => $this->http_answer[0], 'message' => '' ),
+				'response' => array(
+					'code'    => $this->http_answer[0],
+					'message' => '',
+				),
 				'cookies'  => array(),
 			);
 		}
@@ -58,7 +61,10 @@ final class HomeCheckTest extends TestCase {
 		return array(
 			'headers'  => array(),
 			'body'     => $this->html,
-			'response' => array( 'code' => 200, 'message' => 'OK' ),
+			'response' => array(
+				'code'    => 200,
+				'message' => 'OK',
+			),
 			'cookies'  => array(),
 		);
 	}
@@ -140,7 +146,14 @@ final class HomeCheckTest extends TestCase {
 			Home_Check::OPTION,
 			array(
 				'time'  => time(),
-				'items' => array( array( 'id' => 'home_title', 'status' => 'good', 'label' => 'Titre', 'message' => 'Un seul titre' ) ),
+				'items' => array(
+					array(
+						'id'      => 'home_title',
+						'status'  => 'good',
+						'label'   => 'Titre',
+						'message' => 'Un seul titre',
+					),
+				),
 			)
 		);
 

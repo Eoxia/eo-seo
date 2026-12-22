@@ -39,6 +39,8 @@ final class Redirections {
 
 	/**
 	 * Whether the current request ends in a 410.
+	 *
+	 * @var bool
 	 */
 	private static bool $gone = false;
 
@@ -50,6 +52,7 @@ final class Redirections {
 		add_action( 'template_redirect', array( self::class, 'maybe_gone' ), 1 );
 		add_action( 'pre_post_update', array( self::class, 'remember_links' ), 10, 1 );
 		add_action( 'post_updated', array( self::class, 'redirect_changed_links' ), 10, 3 );
+		add_action( 'wp_after_insert_post', array( self::class, 'free_address' ), 10, 2 );
 	}
 
 	/**
@@ -72,7 +75,7 @@ final class Redirections {
 	 * Redirection of a normalized source.
 	 *
 	 * @param string $source Normalized source.
-	 * @return object{id: string, source: string, target: string, type: string}|null
+	 * @return object{id: string, source: string, target: string, type: string, origin: string}|null
 	 */
 	public static function find( string $source ): ?object {
 		global $wpdb;
@@ -82,7 +85,7 @@ final class Redirections {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table, indexed lookup by hash.
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT id, source, target, type FROM %i WHERE source_hash = %s', self::table(), md5( $source ) ) );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT id, source, target, type, origin FROM %i WHERE source_hash = %s', self::table(), md5( $source ) ) );
 
 		return $row ? $row : null;
 	}
@@ -131,6 +134,13 @@ final class Redirections {
 			status_header( 410 );
 			nocache_headers();
 		}
+	}
+
+	/**
+	 * Whether the requested address was deleted for good (410).
+	 */
+	public static function is_gone(): bool {
+		return self::$gone;
 	}
 
 	/**
@@ -320,14 +330,15 @@ final class Redirections {
 	public static function import_csv( string $csv ): array {
 		$saved  = 0;
 		$errors = array();
-		$lines  = preg_split( '/\R/', $csv );
+		// Excel starts its UTF-8 files with an invisible mark (BOM).
+		$lines = preg_split( '/\R/', (string) preg_replace( '/^\xEF\xBB\xBF/', '', $csv ) );
 
 		foreach ( (array) $lines as $number => $line ) {
 			if ( '' === trim( (string) $line ) ) {
 				continue;
 			}
 			$delimiter = substr_count( (string) $line, ';' ) > substr_count( (string) $line, ',' ) ? ';' : ',';
-			$columns   = array_map( 'trim', str_getcsv( (string) $line, $delimiter ) );
+			$columns   = array_map( 'trim', str_getcsv( (string) $line, $delimiter, '"', '' ) );
 			if ( 0 === $number && ! str_starts_with( $columns[0], '/' ) && ! str_starts_with( $columns[0], 'http' ) ) {
 				continue; // Header row.
 			}
@@ -424,6 +435,25 @@ final class Redirections {
 			if ( ! is_wp_error( $redirection ) ) {
 				self::save( $redirection, 'slug' );
 			}
+		}
+	}
+
+	/**
+	 * A content published at an old address takes it back: the automatic redirection of this
+	 * address would hide it. The redirections made by a person are kept.
+	 *
+	 * @param int      $post_id Post ID.
+	 * @param \WP_Post $post    Content.
+	 */
+	public static function free_address( int $post_id, \WP_Post $post ): void {
+		if ( 0 === self::count() || 'publish' !== $post->post_status || ! isset( Settings::post_types()[ $post->post_type ] ) ) {
+			return;
+		}
+
+		$source = Url::normalize_source( (string) get_permalink( $post_id ) );
+		$row    = is_wp_error( $source ) ? null : self::find( $source );
+		if ( $row && 'slug' === $row->origin ) {
+			self::delete( array( (int) $row->id ) );
 		}
 	}
 

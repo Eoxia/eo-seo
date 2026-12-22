@@ -4,6 +4,7 @@
 /tests
 .distignore
 .gitignore
+.phpunit.result.cache
 .editorconfig
 phpcs.xml.dist
 README.md

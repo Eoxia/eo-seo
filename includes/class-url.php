@@ -94,11 +94,20 @@ final class Url {
 				/* translators: %s: address. */
 				return new \WP_Error( 'eo_seo_invalid_target', sprintf( __( 'Invalid destination address: %s', 'eo-seo' ), $url ) );
 			}
-			$home = home_url();
-			if ( 0 !== stripos( $url, $home ) ) {
+			// Same site with http or https; "example.community" is not "example.com".
+			$site = (array) wp_parse_url( home_url() );
+			$home = self::home_path();
+			$path = $parts['path'] ?? '/';
+			if (
+				strtolower( $parts['host'] ) !== strtolower( (string) ( $site['host'] ?? '' ) )
+				|| ( $parts['port'] ?? 0 ) !== ( $site['port'] ?? 0 )
+				|| ! str_starts_with( $path . '/', $home . '/' )
+			) {
 				return esc_url_raw( $url ); // Another site.
 			}
-			$url = substr( $url, strlen( $home ) );
+			$url = substr( $path, strlen( $home ) )
+				. ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' )
+				. ( isset( $parts['fragment'] ) ? '#' . $parts['fragment'] : '' );
 		} else {
 			$home = self::home_path();
 			if ( '' !== $home && str_starts_with( '/' . ltrim( $url, '/' ) . '/', $home . '/' ) ) {

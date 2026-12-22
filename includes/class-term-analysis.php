@@ -14,6 +14,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Term_Analysis {
 
+	/**
+	 * Term analyzed.
+	 *
+	 * @var \WP_Term
+	 */
 	public \WP_Term $term;
 
 	/**
@@ -23,11 +28,46 @@ final class Term_Analysis {
 	 */
 	public array $values;
 
+	/**
+	 * Resolved SEO title.
+	 *
+	 * @var string
+	 */
 	public string $seo_title;
+
+	/**
+	 * Resolved meta description.
+	 *
+	 * @var string
+	 */
 	public string $description;
+
+	/**
+	 * Introduction, as plain text.
+	 *
+	 * @var string
+	 */
 	public string $intro;
+
+	/**
+	 * Number of words of the introduction.
+	 *
+	 * @var int
+	 */
 	public int $intro_words;
+
+	/**
+	 * Number of contents of the term.
+	 *
+	 * @var int
+	 */
 	public int $contents;
+
+	/**
+	 * Whether it is hidden from search engines.
+	 *
+	 * @var bool
+	 */
 	public bool $noindex;
 
 	/**

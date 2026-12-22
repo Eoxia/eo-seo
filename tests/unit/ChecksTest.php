@@ -41,15 +41,33 @@ final class ChecksTest extends TestCase {
 	public function test_levels(): void {
 		$subject = new \stdClass();
 
-		$good = Checks::evaluate( array( 'a' => self::stub( 'problem', true ), 'b' => self::stub( 'improve', true ) ), $subject );
+		$good = Checks::evaluate(
+			array(
+				'a' => self::stub( 'problem', true ),
+				'b' => self::stub( 'improve', true ),
+			),
+			$subject
+		);
 		$this->assertSame( Checks::LEVEL_GOOD, $good['level'] );
 		$this->assertSame( array( 2, 2 ), array( $good['passed'], $good['total'] ) );
 
-		$improve = Checks::evaluate( array( 'a' => self::stub( 'problem', true ), 'b' => self::stub( 'improve', false ) ), $subject );
+		$improve = Checks::evaluate(
+			array(
+				'a' => self::stub( 'problem', true ),
+				'b' => self::stub( 'improve', false ),
+			),
+			$subject
+		);
 		$this->assertSame( Checks::LEVEL_IMPROVE, $improve['level'] );
 		$this->assertSame( 1, $improve['passed'] );
 
-		$problem = Checks::evaluate( array( 'a' => self::stub( 'problem', false ), 'b' => self::stub( 'improve', false ) ), $subject );
+		$problem = Checks::evaluate(
+			array(
+				'a' => self::stub( 'problem', false ),
+				'b' => self::stub( 'improve', false ),
+			),
+			$subject
+		);
 		$this->assertSame( Checks::LEVEL_PROBLEM, $problem['level'] );
 	}
 

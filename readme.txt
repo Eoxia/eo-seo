@@ -54,7 +54,7 @@ A review of the whole site with a link to fix each point: settings (visibility, 
 
 = Works with EO Tools =
 
-EO SEO registers abilities (WordPress Abilities API) that the AI connected to EO Tools uses to audit the site and propose changes. The AI never changes the live site: it may only fill in the SEO fields of drafts. For published contents, terms and redirections it sends proposals, which a person reviews in EO SEO › Proposals (before and after, applied one by one or in batch). A proposal whose value changed in the meantime is flagged, and proposals expire after 30 days. When the site is connected to Search Console, the AI also reads the figures and the opportunities (clicks, searches, positions), to propose for example a new title for a page that is seen but not clicked.
+EO SEO registers abilities (WordPress Abilities API) that the AI connected to EO Tools uses to audit the site and propose changes. The AI never changes a published content: it writes directly the SEO fields of drafts only. For published contents, terms and redirections it sends proposals, which a person reviews in EO SEO › Proposals (before and after, applied one by one or in batch). A proposal whose value changed in the meantime is flagged, and proposals expire after 30 days. An administrator can also let it change the EO SEO settings, which apply at once: every old value is kept in EO SEO › Settings › Tools, and this tool can be turned off in EO Tools. When the site is connected to Search Console, the AI also reads the figures and the opportunities (clicks, searches, positions), to propose for example a new title for a page that is seen but not clicked.
 
 EO SEO works without EO Tools: these abilities are simply not used.
 
@@ -108,7 +108,7 @@ Yes, but not both on the front: while another SEO plugin is active, EO SEO print
 
 = Does the AI change my site on its own? =
 
-No. With EO Tools, the AI reads the audits and prepares changes. Only the SEO fields of drafts are written directly; everything that is online waits for a person to apply it.
+It never changes your contents online: with EO Tools, the AI reads the audits and prepares changes, which wait for a person to apply them. It writes directly the SEO fields of drafts and, for an administrator, the settings of EO SEO, with a log of the old values. Each of these tools can be turned off in EO Tools.
 
 = Which languages does the readability review support? =
 

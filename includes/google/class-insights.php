@@ -118,7 +118,7 @@ final class Insights {
 			)
 		);
 		if ( $close ) {
-			$names   = array_map(
+			$names = array_map(
 				/* translators: 1: search, 2: average position. */
 				static fn( array $query ): string => sprintf( __( '"%1$s" (%2$s)', 'eo-seo' ), $query['query'], number_format_i18n( $query['position'], 1 ) ),
 				array_slice( $close, 0, 3 )

@@ -275,7 +275,9 @@ final class Site_Audit {
 	 * @param string $message Message.
 	 * @param string $fix_url  Where to fix it.
 	 * @param string $view_url Where to see the result (sitemap, robots.txt…), empty when there is nothing to see.
-	 * @return array{id: string, group: string, status: string, label: string, message: string, fix_url: string, view_url: string}
+	 * @param string $action_url   Address of an action to run (check now…), empty when there is none.
+	 * @param string $action_label Label of this action.
+	 * @return array{id: string, group: string, status: string, label: string, message: string, fix_url: string, view_url: string, action_url: string, action_label: string}
 	 */
 	private static function item( string $id, string $group, string $status, string $label, string $message, string $fix_url, string $view_url = '', string $action_url = '', string $action_label = '' ): array {
 		return compact( 'id', 'group', 'status', 'label', 'message', 'fix_url', 'view_url', 'action_url', 'action_label' );

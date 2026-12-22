@@ -23,26 +23,63 @@ final class SettingsTest extends TestCase {
 		$hours = Settings::sanitize_hours(
 			array(
 				'monday'  => array(
-					array( 'opens' => '14:00', 'closes' => '18:00' ),
-					array( 'opens' => '9:00', 'closes' => '12h00' ),
-					array( 'opens' => '25:00', 'closes' => '26:00' ),
-					array( 'opens' => '10:00', 'closes' => '10:00' ),
+					array(
+						'opens'  => '14:00',
+						'closes' => '18:00',
+					),
+					array(
+						'opens'  => '9:00',
+						'closes' => '12h00',
+					),
+					array(
+						'opens'  => '25:00',
+						'closes' => '26:00',
+					),
+					array(
+						'opens'  => '10:00',
+						'closes' => '10:00',
+					),
 					array( 'opens' => '10:00' ),
 				),
-				'friday'  => array( array( 'opens' => '18:00', 'closes' => '02:00' ) ),
-				'holiday' => array( array( 'opens' => '09:00', 'closes' => '12:00' ) ),
+				'friday'  => array(
+					array(
+						'opens'  => '18:00',
+						'closes' => '02:00',
+					),
+				),
+				'holiday' => array(
+					array(
+						'opens'  => '09:00',
+						'closes' => '12:00',
+					),
+				),
 			)
 		);
 
 		$this->assertSame( Settings::DAYS, array_keys( $hours ) );
 		$this->assertSame(
 			array(
-				array( 'opens' => '09:00', 'closes' => '12:00' ),
-				array( 'opens' => '14:00', 'closes' => '18:00' ),
+				array(
+					'opens'  => '09:00',
+					'closes' => '12:00',
+				),
+				array(
+					'opens'  => '14:00',
+					'closes' => '18:00',
+				),
 			),
 			$hours['monday']
 		);
-		$this->assertSame( array( array( 'opens' => '18:00', 'closes' => '02:00' ) ), $hours['friday'], 'Past midnight.' );
+		$this->assertSame(
+			array(
+				array(
+					'opens'  => '18:00',
+					'closes' => '02:00',
+				),
+			),
+			$hours['friday'],
+			'Past midnight.'
+		);
 		$this->assertSame( array(), $hours['sunday'] );
 	}
 
@@ -55,18 +92,37 @@ final class SettingsTest extends TestCase {
 				'monday'  => array(
 					'open'   => '1',
 					'ranges' => array(
-						array( 'opens' => '08:30', 'closes' => '17:30' ),
-						array( 'opens' => '', 'closes' => '' ),
+						array(
+							'opens'  => '08:30',
+							'closes' => '17:30',
+						),
+						array(
+							'opens'  => '',
+							'closes' => '',
+						),
 					),
 				),
 				'tuesday' => array(
 					'open'   => '0',
-					'ranges' => array( array( 'opens' => '08:30', 'closes' => '17:30' ) ),
+					'ranges' => array(
+						array(
+							'opens'  => '08:30',
+							'closes' => '17:30',
+						),
+					),
 				),
 			)
 		);
 
-		$this->assertSame( array( array( 'opens' => '08:30', 'closes' => '17:30' ) ), $hours['monday'] );
+		$this->assertSame(
+			array(
+				array(
+					'opens'  => '08:30',
+					'closes' => '17:30',
+				),
+			),
+			$hours['monday']
+		);
 		$this->assertSame( array(), $hours['tuesday'] );
 	}
 
@@ -95,10 +151,21 @@ final class SettingsTest extends TestCase {
 					'type'  => 'local_business',
 					'hours' => array(
 						'monday'  => array(
-							array( 'opens' => '09:00', 'closes' => '12:00' ),
-							array( 'opens' => '14:00', 'closes' => '18:00' ),
+							array(
+								'opens'  => '09:00',
+								'closes' => '12:00',
+							),
+							array(
+								'opens'  => '14:00',
+								'closes' => '18:00',
+							),
 						),
-						'tuesday' => array( array( 'opens' => '09:00', 'closes' => '18:00' ) ),
+						'tuesday' => array(
+							array(
+								'opens'  => '09:00',
+								'closes' => '18:00',
+							),
+						),
 					),
 				),
 			)
@@ -107,7 +174,12 @@ final class SettingsTest extends TestCase {
 			array(
 				'identity' => array(
 					'hours' => array(
-						'monday'  => array( array( 'opens' => '10:00', 'closes' => '16:00' ) ),
+						'monday'  => array(
+							array(
+								'opens'  => '10:00',
+								'closes' => '16:00',
+							),
+						),
 						'tuesday' => array(),
 					),
 				),
@@ -117,7 +189,15 @@ final class SettingsTest extends TestCase {
 
 		$identity = Settings::get( 'identity' );
 		$this->assertSame( 'local_business', $identity['type'] );
-		$this->assertSame( array( array( 'opens' => '10:00', 'closes' => '16:00' ) ), $identity['hours']['monday'] );
+		$this->assertSame(
+			array(
+				array(
+					'opens'  => '10:00',
+					'closes' => '16:00',
+				),
+			),
+			$identity['hours']['monday']
+		);
 		$this->assertSame( array(), $identity['hours']['tuesday'], 'An empty list closes the day.' );
 	}
 
@@ -138,15 +218,26 @@ final class SettingsTest extends TestCase {
 	 */
 	public function test_opening_hours_specification(): void {
 		$week  = array(
-			array( 'opens' => '09:00', 'closes' => '12:00' ),
-			array( 'opens' => '14:00', 'closes' => '18:00' ),
+			array(
+				'opens'  => '09:00',
+				'closes' => '12:00',
+			),
+			array(
+				'opens'  => '14:00',
+				'closes' => '18:00',
+			),
 		);
 		$specs = Schema::opening_hours(
 			array(
 				'monday'   => $week,
 				'tuesday'  => $week,
 				'friday'   => $week,
-				'saturday' => array( array( 'opens' => '09:00', 'closes' => '12:00' ) ),
+				'saturday' => array(
+					array(
+						'opens'  => '09:00',
+						'closes' => '12:00',
+					),
+				),
 				'sunday'   => array(),
 			)
 		);
@@ -180,7 +271,14 @@ final class SettingsTest extends TestCase {
 	 * The hours are in the structured data of a local business only.
 	 */
 	public function test_hours_in_the_graph(): void {
-		$hours = array( 'monday' => array( array( 'opens' => '09:00', 'closes' => '18:00' ) ) );
+		$hours = array(
+			'monday' => array(
+				array(
+					'opens'  => '09:00',
+					'closes' => '18:00',
+				),
+			),
+		);
 		Settings::update( array( 'identity' => array( 'hours' => $hours ) ) );
 		$this->go_to( home_url( '/' ) );
 		$this->assertArrayNotHasKey( 'openingHoursSpecification', Schema::graph()[0] );
@@ -259,5 +357,32 @@ final class SettingsTest extends TestCase {
 		$this->assertStringContainsString( 'Show to search engines', $html );
 		$this->assertStringContainsString( 'type="hidden" name="eo_seo[noindex]" value="1"', $html );
 		$this->assertDoesNotMatchRegularExpression( '/checked=/', $html, 'In noindex: the switch is off.' );
+	}
+
+	/**
+	 * Settings saved by code: the missing ones keep their value (nothing is turned off by accident).
+	 */
+	public function test_partial_settings_keep_the_others(): void {
+		$before = Settings::all();
+
+		$this->assertSame( $before, Settings::sanitize_input( array() ) );
+
+		$saved = Settings::sanitize_input( array( 'index' => array( 'post_types' => array( 'page' => false ) ) ) );
+		$this->assertFalse( $saved['index']['post_types']['page'] );
+		$this->assertTrue( $saved['index']['post_types']['post'] );
+		$this->assertSame( $before['not_found_retention'], $saved['not_found_retention'] );
+	}
+
+	/**
+	 * Saving again and again does not damage the variables of the templates.
+	 */
+	public function test_variables_survive_the_saving(): void {
+		$templates = Settings::defaults()['templates'];
+
+		$once  = Settings::sanitize_value( 'templates', $templates, $templates );
+		$twice = Settings::sanitize_value( 'templates', $once, $templates );
+
+		$this->assertSame( $templates, $twice );
+		$this->assertSame( '%date% %sep% %sitename%', $twice['date']['title'] );
 	}
 }

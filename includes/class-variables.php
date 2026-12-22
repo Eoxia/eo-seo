@@ -43,8 +43,8 @@ final class Variables {
 	 */
 	public static function replace( string $template, array $values ): string {
 		$values += array(
-			'sitename' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
-			'tagline'  => wp_specialchars_decode( get_bloginfo( 'description' ), ENT_QUOTES ),
+			'sitename' => self::decode( get_bloginfo( 'name' ) ),
+			'tagline'  => self::decode( get_bloginfo( 'description' ) ),
 			'sep'      => (string) Settings::get( 'separator' ),
 			'page'     => self::page(),
 		);
@@ -59,6 +59,22 @@ final class Variables {
 	}
 
 	/**
+	 * Sanitizes a typed text and keeps its variables: WordPress takes the "%da" of "%date%"
+	 * for an encoded character and removes it.
+	 *
+	 * @param string $text      Typed text.
+	 * @param bool   $multiline Whether the line breaks are kept.
+	 */
+	public static function sanitize( string $text, bool $multiline = false ): string {
+		// Private-use characters around the names while the text is sanitized.
+		$text = str_replace( array( "\u{E000}", "\u{E001}" ), '', $text );
+		$text = (string) preg_replace( '/%([a-z_]+)%/', "\u{E000}$1\u{E001}", $text );
+		$text = $multiline ? sanitize_textarea_field( $text ) : sanitize_text_field( $text );
+
+		return str_replace( array( "\u{E000}", "\u{E001}" ), '%', $text );
+	}
+
+	/**
 	 * Values of a content.
 	 *
 	 * @param \WP_Post $post Content.
@@ -66,9 +82,9 @@ final class Variables {
 	 */
 	public static function for_post( \WP_Post $post ): array {
 		return array(
-			'title'   => wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES ),
+			'title'   => self::decode( get_the_title( $post ) ),
 			'excerpt' => self::excerpt( $post ),
-			'author'  => (string) get_the_author_meta( 'display_name', (int) $post->post_author ),
+			'author'  => self::decode( (string) get_the_author_meta( 'display_name', (int) $post->post_author ) ),
 		);
 	}
 
@@ -80,18 +96,32 @@ final class Variables {
 	 */
 	public static function for_term( \WP_Term $term ): array {
 		return array(
-			'term'    => $term->name,
-			'title'   => $term->name,
+			'term'    => self::decode( $term->name ),
+			'title'   => self::decode( $term->name ),
 			'excerpt' => self::shorten( wp_strip_all_tags( (string) $term->description ) ),
 		);
 	}
 
 	/**
+	 * Plain text of a name stored or filtered as HTML ("&#8217;", "&amp;"): the real characters, escaped when printed.
+	 *
+	 * @param string $text Text with HTML entities.
+	 */
+	public static function decode( string $text ): string {
+		return html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	}
+
+	/**
 	 * Short description of a content: its excerpt, or the beginning of its text.
+	 * Empty for a content protected by a password: its text must not reach the public tags.
 	 *
 	 * @param \WP_Post $post Content.
 	 */
 	public static function excerpt( \WP_Post $post ): string {
+		if ( '' !== $post->post_password ) {
+			return '';
+		}
+
 		$text = '' !== trim( $post->post_excerpt ) ? $post->post_excerpt : excerpt_remove_blocks( $post->post_content );
 
 		return self::shorten( wp_strip_all_tags( strip_shortcodes( $text ) ) );

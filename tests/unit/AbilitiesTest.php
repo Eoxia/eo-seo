@@ -103,7 +103,13 @@ final class AbilitiesTest extends TestCase {
 		$this->assertSame( array( 'separator' ), array_keys( $made ) );
 		$this->assertSame( '|', Settings::get( 'separator' ) );
 		$this->assertFalse( Settings::get( 'delete_data' ) );
-		$this->assertSame( array( 'before' => '–', 'after' => '|' ), Settings::get_log()[0]['changes']['separator'] );
+		$this->assertSame(
+			array(
+				'before' => '–',
+				'after'  => '|',
+			),
+			Settings::get_log()[0]['changes']['separator']
+		);
 	}
 
 	/**

@@ -30,12 +30,12 @@ final class Compat {
 	 */
 	public static function known_plugins(): array {
 		$plugins = array(
-			'Yoast SEO'            => 'WPSEO_VERSION',
-			'SEOKEY'               => 'SEOKEY_VERSION',
-			'Rank Math'            => 'RANK_MATH_VERSION',
-			'SEOPress'             => 'SEOPRESS_VERSION',
-			'All in One SEO'       => 'AIOSEO_VERSION',
-			'The SEO Framework'    => 'THE_SEO_FRAMEWORK_VERSION',
+			'Yoast SEO'         => 'WPSEO_VERSION',
+			'SEOKEY'            => 'SEOKEY_VERSION',
+			'Rank Math'         => 'RANK_MATH_VERSION',
+			'SEOPress'          => 'SEOPRESS_VERSION',
+			'All in One SEO'    => 'AIOSEO_VERSION',
+			'The SEO Framework' => 'THE_SEO_FRAMEWORK_VERSION',
 		);
 
 		/**

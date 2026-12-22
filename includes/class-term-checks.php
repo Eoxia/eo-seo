@@ -36,7 +36,7 @@ final class Term_Checks {
 		$fields = Fields::all();
 
 		$checks = array(
-			'term_contents'    => array(
+			'term_contents'     => array(
 				'label'    => __( 'Contents of the archive', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'improve',
@@ -51,7 +51,7 @@ final class Term_Checks {
 						: array( false, sprintf( _n( 'Thin archive: %1$d content (at least %2$d recommended), or hide it (noindex).', 'Thin archive: %1$d contents (at least %2$d recommended), or hide it (noindex).', $a->contents, 'eo-seo' ), $a->contents, self::MIN_CONTENTS ) );
 				},
 			),
-			'term_empty'       => array(
+			'term_empty'        => array(
 				'label'    => __( 'Empty archive', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'problem',
@@ -59,7 +59,7 @@ final class Term_Checks {
 					? array( false, __( 'This archive has no content: search engines see an empty page. Add contents, or hide it (noindex).', 'eo-seo' ) )
 					: array( null, '' ),
 			),
-			'term_intro'       => array(
+			'term_intro'        => array(
 				'label'    => __( 'Introduction text', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'improve',
@@ -74,7 +74,7 @@ final class Term_Checks {
 						: array( false, sprintf( __( 'Short introduction text (%1$d words): aim for at least %2$d.', 'eo-seo' ), $a->intro_words, self::MIN_INTRO_WORDS ) );
 				},
 			),
-			'term_description' => array(
+			'term_description'  => array(
 				'label'    => __( 'Meta description', 'eo-seo' ),
 				'group'    => 'description',
 				'severity' => 'improve',

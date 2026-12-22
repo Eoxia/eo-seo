@@ -30,7 +30,13 @@ final class ProposalsTest extends TestCase {
 		$this->assertSame( 'Old description.', Fields::get_post_values( $page->ID )['description'] );
 
 		$item = Proposals::get( $id );
-		$this->assertSame( array( 'before' => 'Old description.', 'after' => 'New description.' ), $item['changes']['description'] );
+		$this->assertSame(
+			array(
+				'before' => 'Old description.',
+				'after'  => 'New description.',
+			),
+			$item['changes']['description']
+		);
 		$this->assertSame( '', $item['conflict'] );
 
 		$this->assertTrue( Proposals::apply( $id ) );
