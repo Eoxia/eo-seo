@@ -115,6 +115,10 @@ final class GoogleOpportunitiesTest extends TestCase {
 			),
 		);
 		update_post_meta( $posts['title']->ID, '_eo_seo_focus_keyword', 'débouchage lyon' );
+		// Saved by the editor with the switch off: still indexed, so invisible. Hidden ones are not listed.
+		update_post_meta( $posts['hidden']->ID, '_eo_seo_noindex', '' );
+		$noindex = $this->publish( array( 'post_date' => gmdate( 'Y-m-d H:i:s', time() - 120 * DAY_IN_SECONDS ) ) );
+		update_post_meta( $noindex->ID, '_eo_seo_noindex', '1' );
 		$url = array_map( 'get_permalink', $posts );
 
 		$this->rows['date,page']  = array(

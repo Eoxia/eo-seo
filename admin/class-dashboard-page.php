@@ -52,7 +52,7 @@ final class Dashboard_Page {
 	}
 
 	/**
-	 * Card "Google opportunities": state of the connection, totals of the site, and the 10
+	 * Card "Google opportunities": state of the connection, totals of the site, and the 50
 	 * opportunities with the biggest gain, overall and per type.
 	 *
 	 * @return array<string, mixed>
@@ -63,9 +63,9 @@ final class Dashboard_Page {
 		$lists     = array();
 
 		if ( $data ) {
-			$lists['all'] = array_slice( $data['items'], 0, 10 );
+			$lists['all'] = array_slice( $data['items'], 0, 50 );
 			foreach ( array_keys( Opportunities::types() ) as $type ) {
-				$lists[ $type ] = array_slice( array_values( array_filter( $data['items'], static fn( array $item ): bool => $type === $item['type'] ) ), 0, 10 );
+				$lists[ $type ] = array_slice( array_values( array_filter( $data['items'], static fn( array $item ): bool => $type === $item['type'] ) ), 0, 50 );
 			}
 			// Link to the Google tab of the editor, for the people who can edit the content.
 			foreach ( $lists as &$list ) {

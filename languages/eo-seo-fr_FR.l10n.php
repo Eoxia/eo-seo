@@ -646,5 +646,7 @@ return array (
     'over 28 days' => 'sur 28 jours',
     'not estimated' => 'non estimé',
     '≈ +%s click' => '≈ +%s clic' . "\0" . '≈ +%s clics',
+    'Show %s other page' => 'Voir %s autre page' . "\0" . 'Voir les %s autres pages',
+    'Show less' => 'Voir moins',
   ),
 );

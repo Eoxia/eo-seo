@@ -859,6 +859,8 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 	border-top: 1px solid var(--eo-seo-border);
 }
 .eo-seo-opps__item:first-child { border-top: 0; }
+.eo-seo-opps__item[hidden] { display: none; }
+.eo-seo-opps__more { margin-top: 4px; }
 .eo-seo-opps__text { display: grid; gap: 2px; min-width: 0; }
 .eo-seo-opps__text strong { overflow-wrap: anywhere; }
 .eo-seo-opps__text > span:last-child { color: var(--eo-seo-muted); }

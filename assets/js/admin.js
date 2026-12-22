@@ -237,8 +237,23 @@
 		} );
 	} );
 
-	// Dashboard, Google opportunities: one list per type, the filters show one. Without JavaScript: the 10 first.
+	// Dashboard, Google opportunities: one list per type, the filters show one.
 	document.querySelectorAll( '[data-eo-seo-opps]' ).forEach( ( card ) => {
+		// One page per list, the others behind "Show the N other pages". Without JavaScript: the whole list.
+		card.querySelectorAll( '[data-eo-seo-opps-more]' ).forEach( ( button ) => {
+			const items = [ ...button.closest( '.eo-seo-opps__panel' ).querySelectorAll( '.eo-seo-opps__item' ) ].slice( 1 );
+			const show = ( open ) => {
+				items.forEach( ( item ) => {
+					item.hidden = ! open;
+				} );
+				button.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+				button.textContent = open ? button.dataset.less : button.dataset.more;
+			};
+			show( false );
+			button.hidden = false;
+			button.addEventListener( 'click', () => show( 'false' === button.getAttribute( 'aria-expanded' ) ) );
+		} );
+
 		const filters = card.querySelector( '[data-eo-seo-opps-filters]' );
 		if ( ! filters ) {
 			return;

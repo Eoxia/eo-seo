@@ -448,11 +448,18 @@ final class Opportunities {
 				'posts_per_page'   => self::PER_TYPE,
 				'post__not_in'     => $shown ? $shown : array( 0 ),
 				'date_query'       => array( array( 'before' => gmdate( 'Y-m-d', $start ) ) ),
+				// Not hidden: no value, or the empty value the editor saves when the switch is off.
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- At most PER_TYPE contents, once per update.
 				'meta_query'       => array(
+					'relation' => 'OR',
 					array(
 						'key'     => '_eo_seo_noindex',
 						'compare' => 'NOT EXISTS',
+					),
+					array(
+						'key'     => '_eo_seo_noindex',
+						'value'   => '1',
+						'compare' => '!=',
 					),
 				),
 				'orderby'          => 'date',

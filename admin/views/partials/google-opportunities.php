@@ -104,6 +104,14 @@ defined( 'ABSPATH' ) || exit;
 							</li>
 						<?php endforeach; ?>
 					</ol>
+					<?php
+					$eo_seo_more = count( $eo_seo_list ) - 1;
+					if ( $eo_seo_more > 0 ) :
+						/* translators: %s: number of pages. */
+						$eo_seo_more_label = sprintf( _n( 'Show %s other page', 'Show the %s other pages', $eo_seo_more, 'eo-seo' ), number_format_i18n( $eo_seo_more ) );
+						?>
+						<button type="button" class="eo-seo-button eo-seo-button--link eo-seo-opps__more" aria-expanded="false" data-eo-seo-opps-more data-more="<?php echo esc_attr( $eo_seo_more_label ); ?>" data-less="<?php esc_attr_e( 'Show less', 'eo-seo' ); ?>" hidden><?php echo esc_html( $eo_seo_more_label ); ?></button>
+					<?php endif; ?>
 				<?php endif; ?>
 			</div>
 		<?php endforeach; ?>

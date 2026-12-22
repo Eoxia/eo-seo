@@ -2755,3 +2755,14 @@ msgid "≈ +%s click"
 msgid_plural "≈ +%s clicks"
 msgstr[0] "≈ +%s clic"
 msgstr[1] "≈ +%s clics"
+
+#. translators: %s: number of pages.
+#: admin/views/partials/google-opportunities.php:111
+msgid "Show %s other page"
+msgid_plural "Show the %s other pages"
+msgstr[0] "Voir %s autre page"
+msgstr[1] "Voir les %s autres pages"
+
+#: admin/views/partials/google-opportunities.php:113
+msgid "Show less"
+msgstr "Voir moins"
