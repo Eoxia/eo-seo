@@ -220,6 +220,9 @@ final class GoogleOpportunitiesTest extends TestCase {
 
 		$this->assertStringContainsString( 'data-eo-seo-opps', $html );
 		$this->assertStringContainsString( 'Title to rewrite', $html );
+		// Each change has its tooltip: both values, linked for the screen readers.
+		$this->assertStringContainsString( 'aria-describedby="eo-seo-change-search-0"', $html );
+		$this->assertMatchesRegularExpression( '#id="eo-seo-change-search-0".*?28 days before</span> <strong>40<#s', $html );
 		$this->assertStringContainsString( esc_url( add_query_arg( 'eo-seo', 'google', get_edit_post_link( $posts['title']->ID, 'raw' ) ) ), $html );
 
 		// No property: an invitation to connect instead.

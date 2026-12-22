@@ -16,17 +16,11 @@ if ( ! $google['analytics']['tiles'] && ! $google['analytics']['refresh'] ) {
 <div class="eo-seo-opps__analytics" data-eo-seo-analytics<?php echo $google['analytics']['refresh'] ? ' data-refresh' : ''; ?>>
 	<?php if ( $google['analytics']['tiles'] ) : ?>
 		<h3 class="eo-seo-subtitle"><?php esc_html_e( 'Once on the site (Google Analytics)', 'eo-seo' ); ?></h3>
-		<div class="eo-seo-opps__tiles">
-			<?php foreach ( $google['analytics']['tiles'] as $eo_seo_tile ) : ?>
-				<div class="eo-seo-opps__tile">
-					<span class="eo-seo-opps__label"><?php echo esc_html( $eo_seo_tile['label'] ); ?></span>
-					<strong><?php echo esc_html( $eo_seo_tile['value'] ); ?></strong>
-					<?php if ( '' !== $eo_seo_tile['delta'] ) : ?>
-						<span class="eo-seo-opps__delta<?php echo $eo_seo_tile['trend'] ? ' eo-seo-opps__delta--' . esc_attr( $eo_seo_tile['trend'] ) : ''; ?>" title="<?php esc_attr_e( 'Compared with the 28 days before', 'eo-seo' ); ?>"><?php echo esc_html( $eo_seo_tile['delta'] ); ?></span>
-					<?php endif; ?>
-				</div>
-			<?php endforeach; ?>
-		</div>
+		<?php
+		$eo_seo_tiles = $google['analytics']['tiles'];
+		$eo_seo_group = 'visits';
+		include EO_SEO_DIR . 'admin/views/partials/google-tiles.php';
+		?>
 		<p class="eo-seo-help">
 			<?php
 			printf(

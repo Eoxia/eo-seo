@@ -3022,3 +3022,15 @@ msgstr ""
 #: assets/js/editor.js:408
 msgid "No visit from the search engines started on this page over the period."
 msgstr ""
+
+#: admin/views/partials/google-tiles.php:25
+msgid "Last 28 days"
+msgstr ""
+
+#: admin/views/partials/google-tiles.php:26
+msgid "28 days before"
+msgstr ""
+
+#: admin/class-dashboard-page.php:137
+msgid "Position 1 is the top of Google: a lower number is better."
+msgstr ""

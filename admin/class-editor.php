@@ -111,7 +111,7 @@ final class Editor {
 		wp_enqueue_script(
 			'eo-seo-editor',
 			EO_SEO_URL . 'assets/js/editor.js',
-			array( 'wp-a11y', 'wp-api-fetch', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins', 'wp-preferences', 'wp-url' ),
+			array( 'wp-a11y', 'wp-api-fetch', 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins', 'wp-preferences', 'wp-url' ),
 			Admin::asset_version( 'assets/js/editor.js' ),
 			true
 		);

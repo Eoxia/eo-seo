@@ -36,17 +36,11 @@ defined( 'ABSPATH' ) || exit;
 		<p class="eo-seo-help"><?php esc_html_e( 'The Search Console figures are being copied: come back in a few minutes.', 'eo-seo' ); ?></p>
 		<?php include EO_SEO_DIR . 'admin/views/partials/google-analytics.php'; ?>
 	<?php else : ?>
-		<div class="eo-seo-opps__tiles">
-			<?php foreach ( $google['tiles'] as $eo_seo_tile ) : ?>
-				<div class="eo-seo-opps__tile">
-					<span class="eo-seo-opps__label"><?php echo esc_html( $eo_seo_tile['label'] ); ?></span>
-					<strong><?php echo esc_html( $eo_seo_tile['value'] ); ?></strong>
-					<?php if ( '' !== $eo_seo_tile['delta'] ) : ?>
-						<span class="eo-seo-opps__delta<?php echo $eo_seo_tile['trend'] ? ' eo-seo-opps__delta--' . esc_attr( $eo_seo_tile['trend'] ) : ''; ?>" title="<?php esc_attr_e( 'Compared with the 28 days before', 'eo-seo' ); ?>"><?php echo esc_html( $eo_seo_tile['delta'] ); ?></span>
-					<?php endif; ?>
-				</div>
-			<?php endforeach; ?>
-		</div>
+		<?php
+		$eo_seo_tiles = $google['tiles'];
+		$eo_seo_group = 'search';
+		include EO_SEO_DIR . 'admin/views/partials/google-tiles.php';
+		?>
 
 		<?php include EO_SEO_DIR . 'admin/views/partials/google-analytics.php'; ?>
 

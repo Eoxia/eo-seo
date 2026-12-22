@@ -18,6 +18,7 @@
 	const { Fragment, createPortal, useEffect, useRef, useState } = wp.element;
 	const { __, _n, sprintf } = wp.i18n;
 	const { useSelect, useDispatch } = wp.data;
+	const { useInstanceId } = wp.compose;
 	const editor = wp.editor || {};
 	const PluginSidebar = editor.PluginSidebar || ( wp.editPost && wp.editPost.PluginSidebar );
 	const PluginSidebarMoreMenuItem = editor.PluginSidebarMoreMenuItem || ( wp.editPost && wp.editPost.PluginSidebarMoreMenuItem );
@@ -309,31 +310,38 @@
 	}
 
 	/**
-	 * Change against the period before, as a small coloured text.
+	 * Change against the period before, as a small coloured text with a tooltip (both values).
 	 *
 	 * @param {Object}  props          Props.
 	 * @param {number}  props.current  Value of the period.
 	 * @param {number}  props.previous Value of the period before.
+	 * @param {string}  props.label    Name of the figure.
 	 * @param {boolean} props.lowerIsBetter Whether a lower value is better (position).
 	 */
-	function Delta( { current, previous, lowerIsBetter } ) {
+	function Delta( { current, previous, label, lowerIsBetter } ) {
+		const id = useInstanceId( Delta, 'eo-seo-gsc-tip' );
 		if ( ! previous || ( lowerIsBetter && ! current ) ) {
 			return null;
 		}
 		const change = lowerIsBetter ? previous - current : ( current - previous ) / previous;
-		if ( Math.abs( change ) < ( lowerIsBetter ? 0.1 : 0.01 ) ) {
-			return el( 'span', { className: 'eo-seo-gsc__delta' }, __( 'stable', 'eo-seo' ) );
-		}
-		const text = lowerIsBetter
-			? ( change > 0 ? '▲ ' : '▼ ' ) + formatNumber( Math.abs( change ), 1 )
-			: ( change > 0 ? '▲ ' : '▼ ' ) + formatNumber( Math.abs( change ) * 100 ) + ' %';
+		const stable = Math.abs( change ) < ( lowerIsBetter ? 0.1 : 0.01 );
+		const size = lowerIsBetter ? formatNumber( Math.abs( change ), 1 ) : formatNumber( Math.abs( change ) * 100 ) + ' %';
+		const figure = ( name, value ) =>
+			el( 'span', { className: 'eo-seo-gsc__tip-figure' }, el( 'span', null, name ), ' ', el( 'strong', null, formatNumber( value, lowerIsBetter ? 1 : 0 ) ) );
 		return el(
 			'span',
-			{
-				className: 'eo-seo-gsc__delta eo-seo-gsc__delta--' + ( change > 0 ? 'up' : 'down' ),
-				title: __( 'Compared with the 28 days before', 'eo-seo' ),
-			},
-			text
+			{ className: 'eo-seo-gsc__change', tabIndex: 0, 'aria-describedby': id },
+			stable
+				? el( 'span', { className: 'eo-seo-gsc__delta' }, __( 'stable', 'eo-seo' ) )
+				: el( 'span', { className: 'eo-seo-gsc__delta eo-seo-gsc__delta--' + ( change > 0 ? 'up' : 'down' ) }, ( change > 0 ? '▲ ' : '▼ ' ) + size ),
+			el(
+				'span',
+				{ className: 'eo-seo-gsc__tip', role: 'tooltip', id },
+				el( 'span', { className: 'eo-seo-gsc__tip-title' }, label ),
+				figure( __( 'Last 28 days', 'eo-seo' ), current ),
+				figure( __( '28 days before', 'eo-seo' ), previous ),
+				lowerIsBetter ? el( 'span', { className: 'eo-seo-gsc__tip-hint' }, __( 'Position 1 is the top of Google: a lower number is better.', 'eo-seo' ) ) : null
+			)
 		);
 	}
 
@@ -400,7 +408,7 @@
 				? el(
 					'div',
 					{ className: 'eo-seo-gsc__tiles' },
-					tile( __( 'Visits', 'eo-seo' ), formatNumber( visits.sessions ), el( Delta, { current: visits.sessions, previous: visits.previous } ) ),
+					tile( __( 'Visits', 'eo-seo' ), formatNumber( visits.sessions ), el( Delta, { label: __( 'Visits', 'eo-seo' ), current: visits.sessions, previous: visits.previous } ) ),
 					tile( __( 'Engaged visits', 'eo-seo' ), visits.sessions ? formatNumber( visits.engagement * 100 ) + ' %' : '–', null ),
 					tile( __( 'Average duration', 'eo-seo' ), visits.sessions ? formatDuration( visits.duration ) : '–', null ),
 					tile( __( 'Key events', 'eo-seo' ), formatNumber( visits.key_events ), null )
@@ -491,10 +499,10 @@
 			el(
 				'div',
 				{ className: 'eo-seo-gsc__tiles' },
-				tile( __( 'Clicks', 'eo-seo' ), formatNumber( current.clicks ), el( Delta, { current: current.clicks, previous: previous.clicks } ) ),
-				tile( __( 'Impressions', 'eo-seo' ), formatNumber( current.impressions ), el( Delta, { current: current.impressions, previous: previous.impressions } ) ),
+				tile( __( 'Clicks', 'eo-seo' ), formatNumber( current.clicks ), el( Delta, { label: __( 'Clicks', 'eo-seo' ), current: current.clicks, previous: previous.clicks } ) ),
+				tile( __( 'Impressions', 'eo-seo' ), formatNumber( current.impressions ), el( Delta, { label: __( 'Impressions', 'eo-seo' ), current: current.impressions, previous: previous.impressions } ) ),
 				tile( __( 'Click-through rate', 'eo-seo' ), current.impressions ? formatNumber( current.ctr * 100, 1 ) + ' %' : '–', null ),
-				tile( __( 'Average position', 'eo-seo' ), current.position ? formatNumber( current.position, 1 ) : '–', el( Delta, { current: current.position, previous: previous.position, lowerIsBetter: true } ) )
+				tile( __( 'Average position', 'eo-seo' ), current.position ? formatNumber( current.position, 1 ) : '–', el( Delta, { label: __( 'Average position', 'eo-seo' ), current: current.position, previous: previous.position, lowerIsBetter: true } ) )
 			),
 			visits,
 			target

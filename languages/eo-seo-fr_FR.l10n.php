@@ -689,5 +689,8 @@ return array (
     'The answer of Site Kit could not be read.' => 'La réponse de Site Kit n’a pas pu être lue.',
     'Once on the page (Google Analytics)' => 'Une fois sur la page (Google Analytics)',
     'No visit from the search engines started on this page over the period.' => 'Aucune visite depuis les moteurs de recherche n’est arrivée sur cette page pendant la période.',
+    'Last 28 days' => '28 derniers jours',
+    '28 days before' => '28 jours précédents',
+    'Position 1 is the top of Google: a lower number is better.' => 'La position 1 est tout en haut de Google : plus le chiffre est bas, mieux c’est.',
   ),
 );

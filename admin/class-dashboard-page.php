@@ -103,7 +103,7 @@ final class Dashboard_Page {
 		if ( $site ) {
 			$known = $site['sessions'] > 0;
 			$tiles = array(
-				array( __( 'Visits', 'eo-seo' ), number_format_i18n( $site['sessions'] ), Stats::change( $site['sessions'], $site['previous'] ) ),
+				array( __( 'Visits', 'eo-seo' ), number_format_i18n( $site['sessions'] ), Stats::change( $site['sessions'], $site['previous'] ), number_format_i18n( $site['previous'] ) ),
 				array( __( 'Engaged visits', 'eo-seo' ), $known ? number_format_i18n( $site['engagement'] * 100 ) . ' %' : '–', array( '', '' ) ),
 				array( __( 'Average duration', 'eo-seo' ), $known ? Analytics::format_duration( $site['duration'] ) : '–', array( '', '' ) ),
 				array( __( 'Key events', 'eo-seo' ), number_format_i18n( $site['key_events'] ), array( '', '' ) ),
@@ -124,16 +124,16 @@ final class Dashboard_Page {
 	 *
 	 * @param array<string, float|int> $now    Totals of the period.
 	 * @param array<string, float|int> $before Totals of the period before.
-	 * @return array<int, array{label: string, value: string, delta: string, trend: string}>
+	 * @return array<int, array<string, string>>
 	 */
 	private static function tiles( array $now, array $before ): array {
 		$change = array( Stats::class, 'change' );
 
 		$tiles = array(
-			array( __( 'Clicks', 'eo-seo' ), number_format_i18n( $now['clicks'] ), $change( $now['clicks'], $before['clicks'] ) ),
-			array( __( 'Impressions', 'eo-seo' ), number_format_i18n( $now['impressions'] ), $change( $now['impressions'], $before['impressions'] ) ),
+			array( __( 'Clicks', 'eo-seo' ), number_format_i18n( $now['clicks'] ), $change( $now['clicks'], $before['clicks'] ), number_format_i18n( $before['clicks'] ) ),
+			array( __( 'Impressions', 'eo-seo' ), number_format_i18n( $now['impressions'] ), $change( $now['impressions'], $before['impressions'] ), number_format_i18n( $before['impressions'] ) ),
 			array( __( 'Click-through rate', 'eo-seo' ), $now['impressions'] ? number_format_i18n( $now['ctr'] * 100, 1 ) . ' %' : '–', array( '', '' ) ),
-			array( __( 'Average position', 'eo-seo' ), $now['position'] ? number_format_i18n( $now['position'], 1 ) : '–', $change( $now['position'], $before['position'], true ) ),
+			array( __( 'Average position', 'eo-seo' ), $now['position'] ? number_format_i18n( $now['position'], 1 ) : '–', $change( $now['position'], $before['position'], true ), number_format_i18n( $before['position'], 1 ), __( 'Position 1 is the top of Google: a lower number is better.', 'eo-seo' ) ),
 		);
 
 		return self::format_tiles( $tiles );
@@ -142,16 +142,18 @@ final class Dashboard_Page {
 	/**
 	 * Names the values of the tiles for the view.
 	 *
-	 * @param array<int, array{0: string, 1: string, 2: array{0: string, 1: string}}> $tiles Label, value, change.
-	 * @return array<int, array{label: string, value: string, delta: string, trend: string}>
+	 * @param array<int, array{0: string, 1: string, 2: array{0: string, 1: string}, 3?: string, 4?: string}> $tiles Label, value, change, value before, hint.
+	 * @return array<int, array{label: string, value: string, delta: string, trend: string, previous: string, hint: string}>
 	 */
 	private static function format_tiles( array $tiles ): array {
 		return array_map(
 			static fn( array $tile ): array => array(
-				'label' => $tile[0],
-				'value' => $tile[1],
-				'delta' => $tile[2][0],
-				'trend' => $tile[2][1],
+				'label'    => $tile[0],
+				'value'    => $tile[1],
+				'delta'    => $tile[2][0],
+				'trend'    => $tile[2][1],
+				'previous' => $tile[3] ?? '',
+				'hint'     => $tile[4] ?? '',
 			),
 			$tiles
 		);

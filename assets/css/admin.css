@@ -828,7 +828,7 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 .eo-seo-opps__empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .eo-seo-opps__empty p { max-width: 640px; margin: 0; }
 .eo-seo-opps__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
-.eo-seo-opps__tile { display: grid; gap: 2px; padding: 12px 14px; border-radius: 8px; background: var(--eo-seo-subtle); }
+.eo-seo-opps__tile { position: relative; display: grid; align-content: start; gap: 2px; padding: 12px 14px; border-radius: 8px; background: var(--eo-seo-subtle); }
 .eo-seo-opps__analytics { margin: 0 0 20px; }
 .eo-seo-opps__analytics .eo-seo-opps__tiles { margin-bottom: 8px; }
 .eo-seo-opps__tile strong { font-size: 20px; line-height: 1.3; }
@@ -836,6 +836,12 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 .eo-seo-opps__delta { color: var(--eo-seo-muted); font-size: 12px; }
 .eo-seo-opps__delta--up { color: var(--eo-seo-good); }
 .eo-seo-opps__delta--down { color: var(--eo-seo-problem); }
+
+/* Tooltip of a change: under its tile and as wide, so that it never leaves the card. */
+.eo-seo-change { position: static; justify-self: start; padding: 0; border-radius: 4px; }
+.eo-seo-change .eo-seo-tip__content { top: calc(100% + 4px); right: 0; left: 0; width: auto; transform: none; }
+.eo-seo-change .eo-seo-tip__figure { flex-wrap: wrap; gap: 0 12px; }
+.eo-seo-change .eo-seo-tip__figure strong { font-size: 13px; line-height: inherit; }
 .eo-seo-opps__filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .eo-seo-opps__filter {
 	padding: 4px 12px;
