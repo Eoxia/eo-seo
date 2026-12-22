@@ -317,7 +317,7 @@
 	 * @param {boolean} props.lowerIsBetter Whether a lower value is better (position).
 	 */
 	function Delta( { current, previous, lowerIsBetter } ) {
-		if ( ! previous || ! current ) {
+		if ( ! previous || ( lowerIsBetter && ! current ) ) {
 			return null;
 		}
 		const change = lowerIsBetter ? previous - current : ( current - previous ) / previous;

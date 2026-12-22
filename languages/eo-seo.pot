@@ -2847,3 +2847,24 @@ msgstr[1] ""
 #: admin/views/partials/google-opportunities.php:113
 msgid "Show less"
 msgstr ""
+
+#: admin/class-google-column.php:120
+msgid "Not published"
+msgstr ""
+
+#. translators: 1: start date, 2: end date.
+#: admin/class-google-column.php:137
+msgid "From %1$s to %2$s"
+msgstr ""
+
+#: admin/class-google-column.php:151
+msgid "Clicks of the 28 days before"
+msgstr ""
+
+#: admin/views/list-clicks.php:33
+msgid "Google showed this page on no search."
+msgstr ""
+
+#: admin/views/list-clicks.php:39
+msgid "Click the figure to see the searches of the page."
+msgstr ""

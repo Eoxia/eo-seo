@@ -878,3 +878,22 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 	.eo-seo-opps__item { grid-template-columns: 1fr; gap: 8px; }
 	.eo-seo-opps__gain { justify-items: start; }
 }
+
+/* ---------- Content lists: "Clicks" column (Search Console) ---------- */
+
+.fixed .column-eo_seo_clicks { width: 7em; }
+.eo-seo-clicks { flex-direction: column; padding: 0; border-radius: 0; line-height: 1.4; }
+.eo-seo-clicks .eo-seo-tip__content { width: 270px; }
+.eo-seo-clicks:focus-within .eo-seo-tip__content { display: flex; }
+.eo-seo-tip__figure { display: flex; justify-content: space-between; gap: 16px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12); color: #dcdcde; font-size: 13px; }
+.eo-seo-tip__figure strong { color: #fff; font-weight: 600; white-space: nowrap; }
+.eo-seo-tip__hint { padding-top: 2px; color: #a7aaad; }
+.eo-seo-clicks__value { font-weight: 600; }
+.eo-seo-clicks__delta { color: var(--eo-seo-muted); font-size: 12px; }
+.eo-seo-clicks__delta--up { color: var(--eo-seo-good); }
+.eo-seo-clicks__delta--down { color: var(--eo-seo-problem); }
+
+/* Narrow screens: the tooltip goes under the figure, there is no room on its left. */
+@media (max-width: 782px) {
+	.eo-seo-clicks .eo-seo-tip__content { top: calc(100% + 4px); right: auto; left: 0; transform: none; }
+}

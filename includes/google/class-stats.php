@@ -154,6 +154,77 @@ final class Stats {
 	}
 
 	/**
+	 * Days of the figures shown: the last 28 days of data, and the 28 before.
+	 *
+	 * @return array{start: string, end: string, previous_start: string, previous_end: string}|null Null when no figure was copied yet.
+	 */
+	public static function period(): ?array {
+		$state = self::state();
+		if ( ! $state['time'] || '' === $state['until'] ) {
+			return null;
+		}
+
+		$end   = strtotime( $state['until'] );
+		$start = $end - ( self::PERIOD - 1 ) * DAY_IN_SECONDS;
+
+		return array(
+			'start'          => gmdate( 'Y-m-d', $start ),
+			'end'            => gmdate( 'Y-m-d', $end ),
+			'previous_start' => gmdate( 'Y-m-d', $start - self::PERIOD * DAY_IN_SECONDS ),
+			'previous_end'   => gmdate( 'Y-m-d', $start - DAY_IN_SECONDS ),
+		);
+	}
+
+	/**
+	 * Clicks of several contents over the period and the period before, in one query (content lists).
+	 *
+	 * @param int[] $post_ids Contents.
+	 * @return array<int, array{clicks: int, impressions: int, position: float, previous: int}> By content; contents Google never showed are missing.
+	 */
+	public static function totals_by_post( array $post_ids ): array {
+		global $wpdb;
+
+		$period   = self::period();
+		$post_ids = array_values( array_filter( array_map( 'intval', $post_ids ) ) );
+		if ( ! $period || ! $post_ids ) {
+			return array();
+		}
+
+		$in = implode( ', ', array_fill( 0, count( $post_ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Custom table, one query per list screen; $in is a list of %d placeholders.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT post_id,
+					SUM( IF( day >= %s, clicks, 0 ) ) AS clicks,
+					SUM( IF( day >= %s, impressions, 0 ) ) AS impressions,
+					SUM( IF( day >= %s, position * impressions, 0 ) ) AS weighted,
+					SUM( IF( day < %s, clicks, 0 ) ) AS previous
+				FROM %i WHERE post_id IN ( $in ) AND day BETWEEN %s AND %s GROUP BY post_id",
+				array_merge(
+					array( $period['start'], $period['start'], $period['start'], $period['start'], self::pages_table() ),
+					$post_ids,
+					array( $period['previous_start'], $period['end'] )
+				)
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+
+		$totals = array();
+		foreach ( (array) $rows as $row ) {
+			$impressions                     = (int) $row['impressions'];
+			$totals[ (int) $row['post_id'] ] = array(
+				'clicks'      => (int) $row['clicks'],
+				'impressions' => $impressions,
+				'position'    => $impressions ? round( (float) $row['weighted'] / $impressions, 1 ) : 0.0,
+				'previous'    => (int) $row['previous'],
+			);
+		}
+
+		return $totals;
+	}
+
+	/**
 	 * Runs an update in the background in a minute (after the connection).
 	 */
 	public static function schedule(): void {

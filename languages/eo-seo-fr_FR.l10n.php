@@ -648,5 +648,10 @@ return array (
     '≈ +%s click' => '≈ +%s clic' . "\0" . '≈ +%s clics',
     'Show %s other page' => 'Voir %s autre page' . "\0" . 'Voir les %s autres pages',
     'Show less' => 'Voir moins',
+    'Not published' => 'Non publié',
+    'From %1$s to %2$s' => 'Du %1$s au %2$s',
+    'Clicks of the 28 days before' => 'Clics des 28 jours précédents',
+    'Google showed this page on no search.' => 'Google n’a affiché cette page sur aucune recherche.',
+    'Click the figure to see the searches of the page.' => 'Cliquez sur le chiffre pour voir les recherches de la page.',
   ),
 );

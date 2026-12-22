@@ -36,6 +36,8 @@ final class Admin {
 
 		Actions::init();
 		Google_Actions::init();
+		// Search Console figures: useful even next to another SEO plugin.
+		Google_Column::init();
 		Term_Fields::init();
 		// Alternative texts are not handled by the other SEO plugins: always available.
 		Media_Alt::init();

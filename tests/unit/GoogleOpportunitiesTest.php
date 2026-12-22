@@ -8,13 +8,14 @@
 namespace EoSeo\Tests;
 
 use EoSeo\Admin\Dashboard_Page;
+use EoSeo\Admin\Google_Column;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Crypto;
 use EoSeo\Google\Opportunities;
 use EoSeo\Google\Stats;
 
 /**
- * Detection of each type, estimated gain, order, cache, dashboard card.
+ * Detection of each type, estimated gain, order, cache, dashboard card, "Clicks" column of the lists.
  */
 final class GoogleOpportunitiesTest extends TestCase {
 
@@ -226,5 +227,106 @@ final class GoogleOpportunitiesTest extends TestCase {
 		$html = (string) ob_get_clean();
 		$this->assertStringContainsString( 'Connect Search Console', $html );
 		$this->assertStringNotContainsString( 'Title to rewrite', $html );
+	}
+	/**
+	 * Clicks of several contents in one query, with those of the 28 days before.
+	 */
+	public function test_totals_by_post(): void {
+		$posts  = $this->site();
+		$totals = Stats::totals_by_post( array( $posts['title']->ID, $posts['drop']->ID, $posts['hidden']->ID ) );
+
+		$this->assertSame(
+			array(
+				'clicks'      => 5,
+				'impressions' => 1000,
+				'position'    => 3.0,
+				'previous'    => 0,
+			),
+			$totals[ $posts['title']->ID ]
+		);
+		$this->assertSame( 10, $totals[ $posts['drop']->ID ]['clicks'] );
+		$this->assertSame( 40, $totals[ $posts['drop']->ID ]['previous'] );
+		$this->assertArrayNotHasKey( $posts['hidden']->ID, $totals );
+		$this->assertSame( array(), Stats::totals_by_post( array() ) );
+	}
+
+	/**
+	 * The "Clicks" column: after the SEO column, the clicks with their change, a link to the Google tab.
+	 */
+	public function test_list_column(): void {
+		global $wp_query;
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertFalse( Google_Column::enabled() ); // No figures yet.
+		$posts = $this->site();
+		$this->assertTrue( Google_Column::enabled() );
+
+		$this->assertSame(
+			array( 'cb', 'title', 'eo_seo', Google_Column::COLUMN, 'date' ),
+			array_keys( Google_Column::columns( array_fill_keys( array( 'cb', 'title', 'eo_seo', 'date' ), '' ) ) )
+		);
+		$this->assertSame( array( 'title', Google_Column::COLUMN, 'date' ), array_keys( Google_Column::columns( array_fill_keys( array( 'title', 'date' ), '' ) ) ) );
+
+		$draft = self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'draft',
+			)
+		);
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Query of the list.
+		$wp_query = new \WP_Query(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'any',
+				'post__in'    => array( $posts['title']->ID, $posts['drop']->ID, $draft ),
+			)
+		);
+		( new \ReflectionProperty( Google_Column::class, 'totals' ) )->setValue( null, null );
+
+		$cell = static function ( int $post_id ): string {
+			ob_start();
+			Google_Column::cell( Google_Column::COLUMN, $post_id );
+			return (string) ob_get_clean();
+		};
+
+		$html = $cell( $posts['title']->ID );
+		$this->assertStringContainsString( '>5</a>', $html );
+		$this->assertStringContainsString( esc_url( add_query_arg( 'eo-seo', 'google', get_edit_post_link( $posts['title']->ID, 'raw' ) ) ), $html );
+		// Tooltip: linked to the figure, with one line per figure.
+		$tip = 'eo-seo-clicks-tip-' . $posts['title']->ID;
+		$this->assertStringContainsString( 'aria-describedby="' . $tip . '"', $html );
+		$this->assertStringContainsString( 'id="' . $tip . '"', $html );
+		$this->assertStringContainsString( '<strong>1,000</strong>', $html );
+		$this->assertStringContainsString( '<strong>0.5 %</strong>', $html );
+		$this->assertStringNotContainsString( ' title=', $html );
+		$this->assertStringContainsString( 'Google showed this page on no search.', $cell( $posts['other']->ID ) );
+		$this->assertStringContainsString( '▼ 75 %', $cell( $posts['drop']->ID ) );
+		$this->assertStringContainsString( 'Not published', $cell( $draft ) );
+	}
+
+	/**
+	 * Sorted by clicks: the most clicked first, contents Google never showed last.
+	 */
+	public function test_list_sort(): void {
+		$posts = $this->site();
+		set_current_screen( 'edit-page' );
+		add_filter( 'posts_clauses', array( Google_Column::class, 'sort' ), 10, 2 ); // Hooked by the admin, not loaded here.
+
+		$previous                = $GLOBALS['wp_the_query'];
+		$query                   = new \WP_Query();
+		$GLOBALS['wp_the_query'] = $query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Main query of the list.
+		$ids                     = $query->query(
+			array(
+				'post_type'      => 'page',
+				'orderby'        => Google_Column::COLUMN,
+				'order'          => 'desc',
+				'fields'         => 'ids',
+				'posts_per_page' => -1,
+			)
+		);
+		$GLOBALS['wp_the_query'] = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored.
+		set_current_screen( 'front' );
+
+		$this->assertSame( array( $posts['drop']->ID, $posts['title']->ID ), array_slice( $ids, 0, 2 ) );
 	}
 }

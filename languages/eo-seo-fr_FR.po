@@ -2766,3 +2766,24 @@ msgstr[1] "Voir les %s autres pages"
 #: admin/views/partials/google-opportunities.php:113
 msgid "Show less"
 msgstr "Voir moins"
+
+#: admin/class-google-column.php:120
+msgid "Not published"
+msgstr "Non publié"
+
+#. translators: 1: start date, 2: end date.
+#: admin/class-google-column.php:137
+msgid "From %1$s to %2$s"
+msgstr "Du %1$s au %2$s"
+
+#: admin/class-google-column.php:151
+msgid "Clicks of the 28 days before"
+msgstr "Clics des 28 jours précédents"
+
+#: admin/views/list-clicks.php:33
+msgid "Google showed this page on no search."
+msgstr "Google n’a affiché cette page sur aucune recherche."
+
+#: admin/views/list-clicks.php:39
+msgid "Click the figure to see the searches of the page."
+msgstr "Cliquez sur le chiffre pour voir les recherches de la page."
