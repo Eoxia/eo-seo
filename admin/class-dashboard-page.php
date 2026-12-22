@@ -10,6 +10,7 @@ namespace EoSeo\Admin;
 use EoSeo\Checks;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Opportunities;
+use EoSeo\Google\Stats;
 use EoSeo\Site_Audit;
 use EoSeo\Site_Scan;
 use EoSeo\Status;
@@ -97,7 +98,7 @@ final class Dashboard_Page {
 	 * @return array<int, array{label: string, value: string, delta: string, trend: string}>
 	 */
 	private static function tiles( array $now, array $before ): array {
-		$change = array( self::class, 'change' );
+		$change = array( Stats::class, 'change' );
 
 		$tiles = array(
 			array( __( 'Clicks', 'eo-seo' ), number_format_i18n( $now['clicks'] ), $change( $now['clicks'], $before['clicks'] ) ),
@@ -115,27 +116,5 @@ final class Dashboard_Page {
 			),
 			$tiles
 		);
-	}
-
-	/**
-	 * Change against the period before, as shown next to a figure.
-	 *
-	 * @param float $current         Value of the period.
-	 * @param float $previous        Value of the period before.
-	 * @param bool  $lower_is_better Position: going down is better.
-	 * @return array{0: string, 1: string} Text (empty: nothing to compare), trend (up, down or empty).
-	 */
-	public static function change( float $current, float $previous, bool $lower_is_better = false ): array {
-		// No figure before (or no position now): nothing to compare. No click now against some before: ▼ 100 %.
-		if ( ! $previous || ( $lower_is_better && ! $current ) ) {
-			return array( '', '' );
-		}
-		$diff = $lower_is_better ? $previous - $current : ( $current - $previous ) / $previous;
-		if ( abs( $diff ) < ( $lower_is_better ? 0.1 : 0.01 ) ) {
-			return array( __( 'stable', 'eo-seo' ), '' );
-		}
-		$text = $lower_is_better ? number_format_i18n( abs( $diff ), 1 ) : number_format_i18n( abs( $diff ) * 100 ) . ' %';
-
-		return array( ( $diff > 0 ? '▲ ' : '▼ ' ) . $text, $diff > 0 ? 'up' : 'down' );
 	}
 }

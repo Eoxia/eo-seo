@@ -176,6 +176,35 @@ final class Stats {
 	}
 
 	/**
+	 * Whether there are figures to show: connected, a property chosen, and a first copy made.
+	 */
+	public static function available(): bool {
+		return Connection::is_connected() && '' !== Connection::data()['property'] && null !== self::period();
+	}
+
+	/**
+	 * Change against the period before, as shown next to a figure.
+	 *
+	 * @param float $current         Value of the period.
+	 * @param float $previous        Value of the period before.
+	 * @param bool  $lower_is_better Position: going down is better.
+	 * @return array{0: string, 1: string} Text (empty: nothing to compare), trend (up, down or empty).
+	 */
+	public static function change( float $current, float $previous, bool $lower_is_better = false ): array {
+		// No figure before (or no position now): nothing to compare. No click now against some before: ▼ 100 %.
+		if ( ! $previous || ( $lower_is_better && ! $current ) ) {
+			return array( '', '' );
+		}
+		$diff = $lower_is_better ? $previous - $current : ( $current - $previous ) / $previous;
+		if ( abs( $diff ) < ( $lower_is_better ? 0.1 : 0.01 ) ) {
+			return array( __( 'stable', 'eo-seo' ), '' );
+		}
+		$text = $lower_is_better ? number_format_i18n( abs( $diff ), 1 ) : number_format_i18n( abs( $diff ) * 100 ) . ' %';
+
+		return array( ( $diff > 0 ? '▲ ' : '▼ ' ) . $text, $diff > 0 ? 'up' : 'down' );
+	}
+
+	/**
 	 * Clicks of several contents over the period and the period before, in one query (content lists).
 	 *
 	 * @param int[] $post_ids Contents.

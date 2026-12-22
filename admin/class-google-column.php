@@ -8,7 +8,6 @@
 namespace EoSeo\Admin;
 
 use EoSeo\Compat;
-use EoSeo\Google\Connection;
 use EoSeo\Google\Stats;
 use EoSeo\Settings;
 
@@ -46,7 +45,7 @@ final class Google_Column {
 	 * Whether the column is shown: connected, with figures.
 	 */
 	public static function enabled(): bool {
-		return Connection::is_connected() && '' !== Connection::data()['property'] && null !== Stats::period();
+		return Stats::available();
 	}
 
 	/**
@@ -129,7 +128,7 @@ final class Google_Column {
 			'previous'    => 0,
 		);
 
-		[ $delta, $trend ] = Dashboard_Page::change( $totals['clicks'], $totals['previous'] );
+		[ $delta, $trend ] = Stats::change( $totals['clicks'], $totals['previous'] );
 
 		$title = sprintf(
 			/* translators: 1: start date, 2: end date. */

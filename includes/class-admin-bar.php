@@ -7,6 +7,9 @@
 
 namespace EoSeo;
 
+use EoSeo\Google\Insights;
+use EoSeo\Google\Stats;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -151,6 +154,10 @@ final class Admin_Bar {
 			self::line( $bar, 'eo-seo-checks', 'eo-seo-more', '', sprintf( _n( 'And %d other point: open it to see them all.', 'And %d other points: open it to see them all.', $more, 'eo-seo' ), $more ) );
 		}
 
+		if ( 'post' === $subject['type'] ) {
+			self::google( $bar, $subject['object'] );
+		}
+
 		// What search engines get.
 		$bar->add_group(
 			array(
@@ -169,6 +176,82 @@ final class Admin_Bar {
 					'id'     => 'eo-seo-edit',
 					'title'  => esc_html__( 'Edit the SEO', 'eo-seo' ),
 					'href'   => $edit,
+				)
+			);
+		}
+	}
+
+	/**
+	 * Search Console figures of the content, from the copy in the database (Google is not called).
+	 *
+	 * @param \WP_Admin_Bar $bar  Admin bar.
+	 * @param \WP_Post      $post Content.
+	 */
+	private static function google( \WP_Admin_Bar $bar, \WP_Post $post ): void {
+		if ( 'publish' !== $post->post_status || ! Stats::available() ) {
+			return;
+		}
+		$stats = Stats::for_post( $post->ID, (string) get_post_meta( $post->ID, '_eo_seo_focus_keyword', true ) );
+		if ( ! $stats ) {
+			return;
+		}
+
+		$bar->add_group(
+			array(
+				'parent' => 'eo-seo',
+				'id'     => 'eo-seo-google',
+			)
+		);
+		self::line( $bar, 'eo-seo-google', 'eo-seo-google-title', '', '', __( 'Google, last 28 days', 'eo-seo' ) );
+
+		$current = $stats['current'];
+		if ( $current['impressions'] ) {
+			[ $delta, $trend ] = Stats::change( $current['clicks'], $stats['previous']['clicks'] );
+
+			/* translators: %s: number of clicks. */
+			$clicks = '<strong>' . esc_html( sprintf( _n( '%s click', '%s clicks', $current['clicks'], 'eo-seo' ), number_format_i18n( $current['clicks'] ) ) ) . '</strong>';
+			if ( '' !== $delta ) {
+				$clicks .= ' <span class="eo-seo-ab-delta eo-seo-ab-delta--' . esc_attr( $trend ) . '">' . esc_html( $delta ) . '</span><span class="screen-reader-text"> ' . esc_html__( 'Compared with the 28 days before', 'eo-seo' ) . '</span>';
+			}
+			$bar->add_node(
+				array(
+					'parent' => 'eo-seo-google',
+					'id'     => 'eo-seo-google-figures',
+					'title'  => '<span class="eo-seo-ab-line">' . $clicks . ' · ' . esc_html(
+						sprintf(
+							/* translators: 1: number of impressions, 2: average position. */
+							__( '%1$s impressions · average position %2$s', 'eo-seo' ),
+							number_format_i18n( $current['impressions'] ),
+							number_format_i18n( $current['position'], 1 )
+						)
+					) . '</span>',
+				)
+			);
+
+			if ( $stats['queries'] ) {
+				$queries = array_map(
+					/* translators: 1: search, 2: average position. */
+					static fn( array $query ): string => sprintf( __( '"%1$s" (%2$s)', 'eo-seo' ), $query['query'], number_format_i18n( $query['position'], 1 ) ),
+					array_slice( $stats['queries'], 0, 3 )
+				);
+				self::line( $bar, 'eo-seo-google', 'eo-seo-google-queries', '', implode( ', ', $queries ), __( 'Main searches', 'eo-seo' ) );
+			}
+		}
+
+		$insight = Insights::main( Insights::for_post( $stats, $post ) );
+		if ( $insight ) {
+			self::line( $bar, 'eo-seo-google', 'eo-seo-google-insight', $insight['level'], $insight['message'] );
+		}
+
+		// Only the block editor has the Google tab.
+		$edit = (string) get_edit_post_link( $post->ID, 'raw' );
+		if ( $current['impressions'] && '' !== $edit && use_block_editor_for_post( $post ) ) {
+			$bar->add_node(
+				array(
+					'parent' => 'eo-seo-google',
+					'id'     => 'eo-seo-google-open',
+					'title'  => esc_html__( 'See the Google figures', 'eo-seo' ),
+					'href'   => add_query_arg( 'eo-seo', 'google', $edit ),
 				)
 			);
 		}
@@ -220,6 +303,9 @@ final class Admin_Bar {
 			#wpadminbar #wp-admin-bar-eo-seo .ab-submenu .eo-seo-ab-line, #wpadminbar #wp-admin-bar-eo-seo .ab-submenu .eo-seo-ab-line * { line-height: 18px; }
 			#wpadminbar .eo-seo-ab-line .eo-seo-ab-dot { margin-right: 6px; }
 			#wpadminbar .eo-seo-ab-line strong { font-weight: 600; }
+			#wpadminbar #wp-admin-bar-eo-seo-google { margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.15); }
+			#wpadminbar .eo-seo-ab-delta--up { color: #68de7c; }
+			#wpadminbar .eo-seo-ab-delta--down { color: #ff8085; }
 			@media screen and (max-width: 782px) {
 				#wpadminbar #wp-admin-bar-eo-seo { display: block; }
 				#wpadminbar .eo-seo-ab > .ab-item { padding: 0 8px; }

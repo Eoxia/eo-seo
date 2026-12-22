@@ -2868,3 +2868,27 @@ msgstr ""
 #: admin/views/list-clicks.php:39
 msgid "Click the figure to see the searches of the page."
 msgstr ""
+
+#: includes/class-admin-bar.php:205
+msgid "Google, last 28 days"
+msgstr ""
+
+#. translators: %s: number of clicks.
+#: includes/class-admin-bar.php:212
+msgid "%s click"
+msgid_plural "%s clicks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of impressions, 2: average position.
+#: includes/class-admin-bar.php:223
+msgid "%1$s impressions · average position %2$s"
+msgstr ""
+
+#: includes/class-admin-bar.php:237
+msgid "Main searches"
+msgstr ""
+
+#: includes/class-admin-bar.php:253
+msgid "See the Google figures"
+msgstr ""

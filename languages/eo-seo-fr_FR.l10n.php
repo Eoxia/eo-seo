@@ -653,5 +653,10 @@ return array (
     'Clicks of the 28 days before' => 'Clics des 28 jours précédents',
     'Google showed this page on no search.' => 'Google n’a affiché cette page sur aucune recherche.',
     'Click the figure to see the searches of the page.' => 'Cliquez sur le chiffre pour voir les recherches de la page.',
+    'Google, last 28 days' => 'Google, 28 derniers jours',
+    '%s click' => '%s clic' . "\0" . '%s clics',
+    '%1$s impressions · average position %2$s' => '%1$s impressions · position moyenne %2$s',
+    'Main searches' => 'Recherches principales',
+    'See the Google figures' => 'Voir les chiffres Google',
   ),
 );

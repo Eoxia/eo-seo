@@ -2787,3 +2787,27 @@ msgstr "Google n’a affiché cette page sur aucune recherche."
 #: admin/views/list-clicks.php:39
 msgid "Click the figure to see the searches of the page."
 msgstr "Cliquez sur le chiffre pour voir les recherches de la page."
+
+#: includes/class-admin-bar.php:205
+msgid "Google, last 28 days"
+msgstr "Google, 28 derniers jours"
+
+#. translators: %s: number of clicks.
+#: includes/class-admin-bar.php:212
+msgid "%s click"
+msgid_plural "%s clicks"
+msgstr[0] "%s clic"
+msgstr[1] "%s clics"
+
+#. translators: 1: number of impressions, 2: average position.
+#: includes/class-admin-bar.php:223
+msgid "%1$s impressions · average position %2$s"
+msgstr "%1$s impressions · position moyenne %2$s"
+
+#: includes/class-admin-bar.php:237
+msgid "Main searches"
+msgstr "Recherches principales"
+
+#: includes/class-admin-bar.php:253
+msgid "See the Google figures"
+msgstr "Voir les chiffres Google"

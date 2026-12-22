@@ -7,10 +7,12 @@
 
 namespace EoSeo\Tests;
 
+use EoSeo\Admin_Bar;
 use EoSeo\Admin\Dashboard_Page;
 use EoSeo\Admin\Google_Column;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Crypto;
+use EoSeo\Google\Insights;
 use EoSeo\Google\Opportunities;
 use EoSeo\Google\Stats;
 
@@ -328,5 +330,67 @@ final class GoogleOpportunitiesTest extends TestCase {
 		set_current_screen( 'front' );
 
 		$this->assertSame( array( $posts['drop']->ID, $posts['title']->ID ), array_slice( $ids, 0, 2 ) );
+	}
+
+	/**
+	 * One suggestion is kept: problems first, good news last.
+	 */
+	public function test_main_insight(): void {
+		$items = array_map(
+			static fn( array $item ): array => array(
+				'id'      => $item[0],
+				'level'   => $item[1],
+				'message' => '',
+			),
+			array( array( 'keyphrase_top', 'good' ), array( 'no_keyphrase', 'improve' ), array( 'almost_top', 'improve' ), array( 'clicks_drop', 'problem' ) )
+		);
+
+		$this->assertSame( 'clicks_drop', Insights::main( $items )['id'] );
+		$this->assertSame( 'almost_top', Insights::main( array_slice( $items, 0, 3 ) )['id'] );
+		$this->assertSame( 'keyphrase_top', Insights::main( array_slice( $items, 0, 1 ) )['id'] );
+		$this->assertNull( Insights::main( array() ) );
+	}
+
+	/**
+	 * Nodes of the admin bar on the page of a content.
+	 *
+	 * @param \WP_Post $post Content.
+	 */
+	private function admin_bar( \WP_Post $post ): \WP_Admin_Bar {
+		require_once ABSPATH . WPINC . '/class-wp-admin-bar.php';
+		add_filter( 'show_admin_bar', '__return_true' );
+		$this->go_to( get_permalink( $post ) );
+		( new \ReflectionProperty( Admin_Bar::class, 'subject' ) )->setValue( null, null );
+		$bar = new \WP_Admin_Bar();
+		Admin_Bar::menu( $bar );
+
+		return $bar;
+	}
+
+	/**
+	 * Admin bar: the figures in the menu, one line when Google never showed the page, nothing without figures.
+	 */
+	public function test_admin_bar(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$bar = $this->admin_bar( $this->publish() );
+		$this->assertNotNull( $bar->get_node( 'eo-seo' ) );
+		$this->assertNull( $bar->get_node( 'eo-seo-google' ) );
+
+		$posts = $this->site();
+		$bar   = $this->admin_bar( $posts['drop'] );
+		$html  = $bar->get_node( 'eo-seo-google-figures' )->title;
+		$this->assertStringContainsString( '10 clicks', $html );
+		$this->assertStringContainsString( '▼ 75 %', $html );
+		$this->assertStringContainsString( '50 impressions · average position 15.0', $html );
+		$this->assertStringContainsString( 'chauffe-eau', $bar->get_node( 'eo-seo-google-queries' )->title );
+		$this->assertStringContainsString( 'Clicks are dropping', $bar->get_node( 'eo-seo-google-insight' )->title );
+		$this->assertStringContainsString( 'eo-seo=google', $bar->get_node( 'eo-seo-google-open' )->href );
+		$this->assertStringNotContainsString( 'clicks', $bar->get_node( 'eo-seo' )->title );
+
+		$bar = $this->admin_bar( $posts['hidden'] );
+		$this->assertNotNull( $bar->get_node( 'eo-seo-google-insight' ) );
+		$this->assertNull( $bar->get_node( 'eo-seo-google-figures' ) );
+		$this->assertNull( $bar->get_node( 'eo-seo-google-open' ) );
 	}
 }

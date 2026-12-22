@@ -153,6 +153,25 @@ final class Insights {
 	}
 
 	/**
+	 * The most important suggestion, where there is room for one only (admin bar): problems first,
+	 * then what can bring clicks, and the good news when there is nothing else.
+	 *
+	 * @param array<int, array{id: string, level: string, message: string}> $items Suggestions of for_post().
+	 * @return array{id: string, level: string, message: string}|null
+	 */
+	public static function main( array $items ): ?array {
+		$levels = array( 'problem', 'improve', 'good' );
+		$ids    = array( 'clicks_drop', 'keyphrase_missing', 'low_ctr', 'almost_top', 'cannibalization', 'keyphrase_not_main', 'no_keyphrase' );
+		$rank   = static fn( array $item ): array => array(
+			(int) array_search( $item['level'], $levels, true ),
+			in_array( $item['id'], $ids, true ) ? (int) array_search( $item['id'], $ids, true ) : count( $ids ),
+		);
+		usort( $items, static fn( array $a, array $b ): int => $rank( $a ) <=> $rank( $b ) );
+
+		return $items[0] ?? null;
+	}
+
+	/**
 	 * A suggestion.
 	 *
 	 * @param string $id      Identifier.
