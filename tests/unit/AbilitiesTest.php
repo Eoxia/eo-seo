@@ -26,6 +26,8 @@ final class AbilitiesTest extends TestCase {
 			'eo-seo/audit-post'           => 'read',
 			'eo-seo/list-issues'          => 'read',
 			'eo-seo/list-404'             => 'read',
+			'eo-seo/list-opportunities'   => 'read',
+			'eo-seo/get-google-stats'     => 'read',
 			'eo-seo/get-settings'         => 'read',
 			'eo-seo/update-draft-seo'     => 'write',
 			'eo-seo/propose-seo'          => 'sensitive',
@@ -35,7 +37,7 @@ final class AbilitiesTest extends TestCase {
 	}
 
 	/**
-	 * The nine abilities are registered, private to MCP, with their risk level for EO Tools.
+	 * The abilities are registered, private to MCP, with their risk level for EO Tools.
 	 */
 	public function test_registered(): void {
 		foreach ( self::expected() as $name => $risk ) {

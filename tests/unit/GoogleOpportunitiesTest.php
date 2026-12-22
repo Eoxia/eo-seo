@@ -393,4 +393,81 @@ final class GoogleOpportunitiesTest extends TestCase {
 		$this->assertNull( $bar->get_node( 'eo-seo-google-figures' ) );
 		$this->assertNull( $bar->get_node( 'eo-seo-google-open' ) );
 	}
+
+	/**
+	 * Ability list-opportunities: figures of the site, filter, current title, proposal already waiting.
+	 */
+	public function test_ability_list_opportunities(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$ability = wp_get_ability( 'eo-seo/list-opportunities' );
+
+		$result = $ability->execute( array() );
+		$this->assertFalse( $result['available'] );
+		$this->assertStringContainsString( 'not copied yet', $result['reason'] );
+
+		$posts  = $this->site();
+		$result = $ability->execute( array() );
+		$this->assertTrue( $result['available'] );
+		$this->assertSame( 15, $result['site']['current']['clicks'] );
+		$this->assertSame( 40, $result['site']['previous']['clicks'] );
+		$this->assertSame( 6, $result['total'] );
+		$this->assertSame( 'title', $result['items'][0]['type'] );
+		$this->assertSame( 95, $result['items'][0]['estimated_gain'] );
+		$this->assertStringContainsString( 'Plombier Lyon', $result['items'][0]['seo_title'] );
+		$this->assertFalse( $result['items'][0]['pending_proposal'] );
+
+		// The whole way: the AI proposes a title, nothing changes, and the content is flagged.
+		$proposed = wp_get_ability( 'eo-seo/propose-seo' )->execute(
+			array(
+				'items' => array(
+					array(
+						'type'   => 'post',
+						'id'     => $posts['title']->ID,
+						'fields' => array( 'title' => 'Plombier à Lyon : devis gratuit' ),
+						'reason' => '1,000 impressions, 5 clicks.',
+					),
+				),
+			)
+		);
+		$this->assertCount( 1, $proposed['proposals'] );
+		$result = $ability->execute( array( 'type' => 'title' ) );
+		$this->assertSame( 1, $result['total'] );
+		$this->assertTrue( $result['items'][0]['pending_proposal'] );
+		$this->assertStringNotContainsString( 'devis', $result['items'][0]['seo_title'] );
+
+		$this->assertSame( array(), $ability->execute( array( 'page' => 2 ) )['items'] );
+		$this->assertWPError( $ability->execute( array( 'type' => 'other' ) ) );
+	}
+
+	/**
+	 * Ability get-google-stats: figures, searches, focus keyphrase, competing pages, suggestions.
+	 */
+	public function test_ability_get_google_stats(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$posts   = $this->site();
+		$ability = wp_get_ability( 'eo-seo/get-google-stats' );
+
+		$result = $ability->execute( array( 'url' => get_permalink( $posts['title'] ) ) );
+		$this->assertSame( $posts['title']->ID, $result['id'] );
+		$this->assertSame( 0.5, $result['current']['ctr_percent'] );
+		$this->assertNull( $result['previous']['position'] );
+		$this->assertSame( 'plombier', $result['queries'][0]['query'] );
+		$this->assertSame( 'débouchage lyon', $result['focus_keyword'] );
+		$this->assertNull( $result['focus_keyword_now'] );
+		$this->assertSame( $posts['other']->ID, $result['competing_pages'][0]['pages'][0]['id'] );
+		$this->assertContains( 'low_ctr', array_column( $result['suggestions'], 'id' ) );
+
+		$this->assertWPError( $ability->execute( array( 'id' => 999999 ) ) );
+
+		// Not connected any more: the reason, and still the current title.
+		Connection::save( array( 'property' => '' ) );
+		$result = $ability->execute( array( 'id' => $posts['title']->ID ) );
+		$this->assertFalse( $result['available'] );
+		$this->assertStringContainsString( 'property', $result['reason'] );
+		$this->assertArrayNotHasKey( 'current', $result );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertWPError( $ability->execute( array( 'id' => $posts['title']->ID ) ) );
+		$this->assertWPError( wp_get_ability( 'eo-seo/list-opportunities' )->execute( array() ) );
+	}
 }

@@ -658,5 +658,8 @@ return array (
     '%1$s impressions · average position %2$s' => '%1$s impressions · position moyenne %2$s',
     'Main searches' => 'Recherches principales',
     'See the Google figures' => 'Voir les chiffres Google',
+    'Reads the Search Console figures of the site and the pages worth working first.' => 'Lit les chiffres Search Console du site et les pages à travailler en priorité.',
+    'Google figures of a content' => 'Chiffres Google d’un contenu',
+    'Reads the Search Console figures and the searches of one content.' => 'Lit les chiffres Search Console et les recherches d’un contenu.',
   ),
 );

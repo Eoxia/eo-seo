@@ -54,7 +54,7 @@ A review of the whole site with a link to fix each point: settings (visibility, 
 
 = Works with EO Tools =
 
-EO SEO registers abilities (WordPress Abilities API) that the AI connected to EO Tools uses to audit the site and propose changes. The AI never changes the live site: it may only fill in the SEO fields of drafts. For published contents, terms and redirections it sends proposals, which a person reviews in EO SEO › Proposals (before and after, applied one by one or in batch). A proposal whose value changed in the meantime is flagged, and proposals expire after 30 days.
+EO SEO registers abilities (WordPress Abilities API) that the AI connected to EO Tools uses to audit the site and propose changes. The AI never changes the live site: it may only fill in the SEO fields of drafts. For published contents, terms and redirections it sends proposals, which a person reviews in EO SEO › Proposals (before and after, applied one by one or in batch). A proposal whose value changed in the meantime is flagged, and proposals expire after 30 days. When the site is connected to Search Console, the AI also reads the figures and the opportunities (clicks, searches, positions), to propose for example a new title for a page that is seen but not clicked.
 
 EO SEO works without EO Tools: these abilities are simply not used.
 

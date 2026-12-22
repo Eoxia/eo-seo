@@ -2892,3 +2892,15 @@ msgstr ""
 #: includes/class-admin-bar.php:253
 msgid "See the Google figures"
 msgstr ""
+
+#: includes/class-abilities.php:160
+msgid "Reads the Search Console figures of the site and the pages worth working first."
+msgstr ""
+
+#: includes/class-abilities.php:165
+msgid "Google figures of a content"
+msgstr ""
+
+#: includes/class-abilities.php:171
+msgid "Reads the Search Console figures and the searches of one content."
+msgstr ""

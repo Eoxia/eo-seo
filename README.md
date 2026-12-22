@@ -27,7 +27,7 @@ Other hooks: `eo_seo_schema_graph`, `eo_seo_breadcrumbs`, `eo_seo_current_meta`,
 
 ## Abilities (for EO Tools)
 
-Category `eo-seo`, `mcp.public` false, risk level in `meta.eo_tools`: `audit-site`, `audit-post`, `list-issues`, `list-404`, `get-settings` (read), `update-draft-seo` (write), `propose-seo`, `propose-redirections` (sensitive: proposals applied by a human in EO SEO › Proposals, or EO Tools › To validate through `eo_tools_mcp_proposal_types`).
+Category `eo-seo`, `mcp.public` false, risk level in `meta.eo_tools`: `audit-site`, `audit-post`, `list-issues`, `list-404`, `list-opportunities`, `get-google-stats` (Search Console figures, from the local copy), `get-settings` (read), `update-draft-seo` (write), `propose-seo`, `propose-redirections` (sensitive: proposals applied by a human in EO SEO › Proposals, or EO Tools › To validate through `eo_tools_mcp_proposal_types`).
 
 ## Checks before a commit
 
