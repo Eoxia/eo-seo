@@ -4,7 +4,7 @@ Tags: seo, meta description, sitemap, redirections, schema
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -19,7 +19,7 @@ EO SEO covers every important part of SEO without turning into a maze of setting
 * SEO title, meta description, focus keyphrase, noindex, canonical URL and social sharing (Open Graph, X cards) for every content and term.
 * Title and description templates per post type, taxonomy and archive, with variables (%title%, %sitename%, %sep%, %excerpt%, %term%, %page%…).
 * Default sharing image.
-* An "EO SEO" sidebar in the block editor, opened from a badge in its top bar: Google preview, character counters, indicator and checks. Classic editor and term screens get an SEO box.
+* An "EO SEO" panel in the block editor, below the content or in the sidebar, as you prefer: Google preview, character counters, indicator and checks. A colored badge in the top bar opens it. Classic editor and term screens get an SEO box.
 
 = Per-page SEO indicator =
 
@@ -126,5 +126,14 @@ All the languages that separate words with spaces. It only measures the length o
 
 == Changelog ==
 
-= 0.1.0 =
-* First prototype.
+= 1.0.0 =
+First public version.
+
+* SEO title, meta description, focus keyphrase and social sharing for every content and term, with templates and variables.
+* Red, orange or green indicator with the points to fix, in the editor, in the lists and in the admin bar.
+* Choice of what search engines see, sitemap, robots.txt rules, structured data and breadcrumbs block.
+* 301, 302 and 410 redirections, CSV import, automatic redirection when an address changes, 404 log.
+* List of the images without alternative text, to fill in from the media library.
+* Dashboard: review of the whole site, with a link to fix each point.
+* Google Search Console: figures of each page and opportunities to win clicks. Google Analytics through Site Kit.
+* With EO Tools, the AI audits the site and proposes changes, which a person validates.

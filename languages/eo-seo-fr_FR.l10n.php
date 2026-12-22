@@ -4,7 +4,7 @@ return array (
   'domain' => 'eo-seo',
   'plural-forms' => 'nplurals=2; plural=n > 1;',
   'language' => 'fr_FR',
-  'project-id-version' => 'EO SEO 0.1.0',
+  'project-id-version' => 'EO SEO 1.0.0',
   'messages' => 
   array (
     'Redirection saved.' => 'Redirection enregistrée.',

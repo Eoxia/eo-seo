@@ -3,7 +3,7 @@
  * Plugin Name:       EO SEO
  * Plugin URI:        https://github.com/Eoxia/eo-seo
  * Description:       A complete, lightweight SEO plugin: metadata, per-page SEO indicator, indexing, structured data, redirections and 404 log.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Author:            Eoxia
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EO_SEO_VERSION', '0.1.0' );
+define( 'EO_SEO_VERSION', '1.0.0' );
 define( 'EO_SEO_FILE', __FILE__ );
 define( 'EO_SEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EO_SEO_URL', plugin_dir_url( __FILE__ ) );
