@@ -213,6 +213,8 @@ final class Stats {
 			)
 		);
 
+		Opportunities::flush();
+
 		return true;
 	}
 
@@ -411,13 +413,15 @@ final class Stats {
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', self::queries_table() ) );
 		// phpcs:enable
 		delete_option( self::SYNC_OPTION );
+		Opportunities::flush();
 	}
 
 	/**
 	 * Days of daily figures kept (Settings › Tools).
 	 */
 	public static function retention(): int {
-		return (int) Settings::get( 'gsc_retention' );
+		// At least 60 days (a value saved before this minimum): the 28 days before must stay comparable.
+		return max( 60, (int) Settings::get( 'gsc_retention' ) );
 	}
 
 	/**

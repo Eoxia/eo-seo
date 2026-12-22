@@ -330,7 +330,7 @@ msgid "Google Search Console figures"
 msgstr ""
 
 #: admin/views/settings-tools.php:28
-msgid "Daily figures of each page copied from Search Console. Older days are deleted every day; Google itself keeps 16 months, so nothing is lost for good. 180 days compare the last 3 months with the 3 before."
+msgid "Daily figures of each page copied from Search Console. Older days are deleted every day; Google itself keeps 16 months, so nothing is lost for good. At least 60 days, to compare the last 28 days with the 28 before."
 msgstr ""
 
 #: admin/views/settings-tools.php:31
@@ -2742,3 +2742,97 @@ msgstr ""
 #: includes/google/class-insights.php:118
 msgid "\"%1$s\" (%2$s)"
 msgstr ""
+
+#: includes/google/class-opportunities.php:47
+msgid "Title to rewrite"
+msgstr ""
+
+#: includes/google/class-opportunities.php:48
+msgid "Almost on page 1"
+msgstr ""
+
+#: includes/google/class-opportunities.php:49
+msgid "Cannibalization"
+msgstr ""
+
+#: includes/google/class-opportunities.php:50
+msgid "Dropping"
+msgstr ""
+
+#: includes/google/class-opportunities.php:51
+msgid "Focus keyphrase not reached"
+msgstr ""
+
+#: includes/google/class-opportunities.php:52
+msgid "Invisible"
+msgstr ""
+
+#. translators: 1: impressions, 2: click-through rate, 3: average position.
+#: includes/google/class-opportunities.php:229
+msgid "%1$s impressions but %2$s of clicks at position %3$s: rewrite the SEO title and the meta description."
+msgstr ""
+
+#. translators: %s: list of searches with their position.
+#: includes/google/class-opportunities.php:286
+msgid "Close to the first results on %s: enrich the page on these subjects."
+msgstr ""
+
+#. translators: 1: search, 2: list of page titles.
+#: includes/google/class-opportunities.php:341
+msgid "\"%1$s\" shows %2$s: give each page its own subject, or merge them."
+msgstr ""
+
+#. translators: 1: clicks of the period, 2: clicks of the period before.
+#: includes/google/class-opportunities.php:372
+msgid "%1$s clicks over the last 28 days against %2$s the 28 days before."
+msgstr ""
+
+#. translators: 1: focus keyphrase, 2: search.
+#: includes/google/class-opportunities.php:419
+msgid "Focus keyphrase \"%1$s\": Google shows the page on other searches, mostly \"%2$s\"."
+msgstr ""
+
+#: includes/google/class-opportunities.php:473
+msgid "Google showed this page on no search: check that it is indexed, and that it answers a search people make."
+msgstr ""
+
+#: admin/views/partials/google-opportunities.php:14
+msgid "Google opportunities"
+msgstr ""
+
+#. translators: 1: start date, 2: end date.
+#: admin/views/partials/google-opportunities.php:20
+msgid "The pages to work first, from what Google showed from %1$s to %2$s. The gain is an estimate of the clicks a page could win over 28 days, from the usual click-through rate of its position."
+msgstr ""
+
+#: admin/views/partials/google-opportunities.php:31
+msgid "Connect the site to Google Search Console: EO SEO will list here the pages that can win the most clicks, and why."
+msgstr ""
+
+#: admin/views/partials/google-opportunities.php:50
+msgid "Type of opportunity"
+msgstr ""
+
+#. translators: %s: number of opportunities.
+#: admin/views/partials/google-opportunities.php:54
+msgid "All (%s)"
+msgstr ""
+
+#: admin/views/partials/google-opportunities.php:74
+msgid "Nothing urgent: no opportunity found in the figures of the period."
+msgstr ""
+
+#: admin/views/partials/google-opportunities.php:90
+msgid "over 28 days"
+msgstr ""
+
+#: admin/views/partials/google-opportunities.php:92
+msgid "not estimated"
+msgstr ""
+
+#. translators: %s: number of clicks.
+#: admin/views/partials/google-opportunities.php:89
+msgid "≈ +%s click"
+msgid_plural "≈ +%s clicks"
+msgstr[0] ""
+msgstr[1] ""

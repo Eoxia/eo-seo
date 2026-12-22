@@ -30,6 +30,8 @@
 
 	// Identifier of the sidebar: plugin name / sidebar name.
 	const SIDEBAR = 'eo-seo/sidebar';
+	// ?eo-seo=open (admin bar) or ?eo-seo=google (dashboard, Google opportunities): read before the address is cleaned.
+	const DEEP_LINK = new URL( window.location.href ).searchParams.get( 'eo-seo' );
 	// EO SEO metabox (admin/class-metabox.php): its box, its container, and its panel in the preferences.
 	const ZONE_BOX = 'eo-seo';
 	const ZONE = 'eo-seo-zone';
@@ -600,7 +602,7 @@
 			'div',
 			{ className: 'eo-seo-zone' },
 			el( 'div', { className: 'eo-seo-zone__head' }, el( Summary, { result } ), el( PlaceButton, { to: 'side', onClick: onMove } ) ),
-			el( TabPanel, { className: 'eo-seo-zone__tabs', tabs }, ( tab ) => {
+			el( TabPanel, { className: 'eo-seo-zone__tabs', tabs, initialTabName: 'google' === DEEP_LINK && google ? 'google' : undefined }, ( tab ) => {
 				switch ( tab.name ) {
 					case 'search':
 						return el(
@@ -775,7 +777,7 @@
 				),
 				el( PanelBody, { title: __( 'Search engines', 'eo-seo' ), initialOpen: true }, fieldsOf( GROUPS.main ) ),
 				el( PanelBody, { title: __( 'Checks', 'eo-seo' ), initialOpen: true }, result ? el( Checks, { result } ) : el( Spinner ) ),
-				el( PanelBody, { title: __( 'Google', 'eo-seo' ), initialOpen: false }, google ),
+				el( PanelBody, { title: __( 'Google', 'eo-seo' ), initialOpen: 'google' === DEEP_LINK }, google ),
 				el( PanelBody, { title: __( 'Social sharing', 'eo-seo' ), initialOpen: false }, fieldsOf( GROUPS.social ) ),
 				el( PanelBody, { title: __( 'Advanced', 'eo-seo' ), initialOpen: false }, fieldsOf( GROUPS.advanced ) )
 			),
@@ -787,7 +789,7 @@
 	wp.plugins.registerPlugin( 'eo-seo', { render: EoSeo } );
 
 	/**
-	 * "Edit the SEO" from the admin bar of the site (?eo-seo=open): shows the EO SEO panel where
+	 * "Edit the SEO" from the admin bar of the site (?eo-seo=open), or "Open" from the Google opportunities of the dashboard (?eo-seo=google, Google tab): shows the EO SEO panel where
 	 * the person keeps it.
 	 *
 	 * Run once when the script loads, outside the component: the editor mounts the plugins more
@@ -796,7 +798,7 @@
 	 */
 	( function openFromAdminBar() {
 		const url = new URL( window.location.href );
-		if ( 'open' !== url.searchParams.get( 'eo-seo' ) ) {
+		if ( 'open' !== DEEP_LINK && 'google' !== DEEP_LINK ) {
 			return;
 		}
 

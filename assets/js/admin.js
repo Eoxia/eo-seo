@@ -236,4 +236,25 @@
 			} );
 		} );
 	} );
+
+	// Dashboard, Google opportunities: one list per type, the filters show one. Without JavaScript: the 10 first.
+	document.querySelectorAll( '[data-eo-seo-opps]' ).forEach( ( card ) => {
+		const filters = card.querySelector( '[data-eo-seo-opps-filters]' );
+		if ( ! filters ) {
+			return;
+		}
+		filters.hidden = false;
+		filters.addEventListener( 'click', ( event ) => {
+			const button = event.target.closest( 'button[data-type]' );
+			if ( ! button ) {
+				return;
+			}
+			filters.querySelectorAll( 'button' ).forEach( ( other ) => {
+				other.setAttribute( 'aria-pressed', other === button ? 'true' : 'false' );
+			} );
+			card.querySelectorAll( '.eo-seo-opps__panel' ).forEach( ( panel ) => {
+				panel.hidden = panel.dataset.type !== button.dataset.type;
+			} );
+		} );
+	} );
 } )();

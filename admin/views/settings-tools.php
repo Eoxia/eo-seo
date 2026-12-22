@@ -25,11 +25,11 @@ defined( 'ABSPATH' ) || exit;
 <section class="eo-seo-card">
 	<header class="eo-seo-card__head">
 		<h2 class="eo-seo-card__title"><?php esc_html_e( 'Google Search Console figures', 'eo-seo' ); ?></h2>
-		<p><?php esc_html_e( 'Daily figures of each page copied from Search Console. Older days are deleted every day; Google itself keeps 16 months, so nothing is lost for good. 180 days compare the last 3 months with the 3 before.', 'eo-seo' ); ?></p>
+		<p><?php esc_html_e( 'Daily figures of each page copied from Search Console. Older days are deleted every day; Google itself keeps 16 months, so nothing is lost for good. At least 60 days, to compare the last 28 days with the 28 before.', 'eo-seo' ); ?></p>
 	</header>
 	<div class="eo-seo-input-suffix">
 		<label class="screen-reader-text" for="eo-seo-gsc-retention"><?php esc_html_e( 'Search Console figures retention', 'eo-seo' ); ?></label>
-		<input type="number" id="eo-seo-gsc-retention" class="eo-seo-input eo-seo-input--number" min="30" max="480" name="<?php echo esc_attr( $option ); ?>[gsc_retention]" value="<?php echo esc_attr( (string) $settings['gsc_retention'] ); ?>" />
+		<input type="number" id="eo-seo-gsc-retention" class="eo-seo-input eo-seo-input--number" min="60" max="480" name="<?php echo esc_attr( $option ); ?>[gsc_retention]" value="<?php echo esc_attr( (string) $settings['gsc_retention'] ); ?>" />
 		<span><?php esc_html_e( 'days', 'eo-seo' ); ?></span>
 	</div>
 </section>

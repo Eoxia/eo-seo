@@ -31,6 +31,7 @@ function eo_seo_uninstall_site(): void {
 	require_once __DIR__ . '/includes/google/class-search-console.php';
 	\EoSeo\Google\Connection::disconnect();
 	delete_transient( 'eo_seo_gsc_summary' );
+	delete_transient( 'eo_seo_gsc_opportunities' );
 
 	wp_clear_scheduled_hook( 'eo_seo_gsc_sync' );
 

@@ -475,7 +475,7 @@ final class Settings {
 				),
 				'gsc_retention'       => array(
 					'type'        => 'integer',
-					'minimum'     => 30,
+					'minimum'     => 60,
 					'maximum'     => 480,
 					'description' => 'Days of daily Search Console figures kept in the database.',
 				),
@@ -766,7 +766,7 @@ final class Settings {
 				return min( 365, max( 7, absint( $value ) ) );
 
 			case 'gsc_retention':
-				return min( 480, max( 30, absint( $value ) ) );
+				return min( 480, max( 60, absint( $value ) ) ); // 60: the last 28 days compared with the 28 before.
 
 			case 'x_username':
 				return ltrim( sanitize_text_field( (string) $value ), '@' );

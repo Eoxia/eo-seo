@@ -10,6 +10,7 @@
  * @var array<string, string>             $labels Level labels.
  * @var array<string, int>                $score  Review points: good, total.
  * @var array<string, int|string>         $scan   State of the site scan.
+ * @var array<string, mixed>              $google Google opportunities card.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -48,6 +49,8 @@ $eo_seo_status_labels = array(
 			</a>
 		<?php endforeach; ?>
 	</div>
+
+	<?php require __DIR__ . '/partials/google-opportunities.php'; ?>
 
 	<?php $eo_seo_running = 'running' === $scan['status']; ?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="eo-seo-card eo-seo-scan<?php echo $eo_seo_running ? ' is-running' : ''; ?>" data-eo-seo-scan data-running="<?php echo $eo_seo_running ? '1' : '0'; ?>">

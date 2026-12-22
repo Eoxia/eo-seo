@@ -241,18 +241,18 @@ final class GoogleStatsTest extends TestCase {
 		Stats::sync();
 		$this->assertSame( 2, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', Stats::pages_table() ) ) );
 
-		Settings::update( array( 'gsc_retention' => 30 ), 'test' );
+		Settings::update( array( 'gsc_retention' => 60 ), 'test' );
 		Stats::purge();
 		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', Stats::pages_table() ) ) );
 	}
 
 	/**
-	 * Retention between 30 and 480 days, 180 by default.
+	 * Retention between 60 and 480 days, 180 by default.
 	 */
 	public function test_retention_setting(): void {
 		$this->assertSame( 180, Settings::get( 'gsc_retention' ) );
 		Settings::update( array( 'gsc_retention' => 5 ), 'test' );
-		$this->assertSame( 30, Settings::get( 'gsc_retention' ) );
+		$this->assertSame( 60, Settings::get( 'gsc_retention' ) );
 		Settings::update( array( 'gsc_retention' => 9999 ), 'test' );
 		$this->assertSame( 480, Settings::get( 'gsc_retention' ) );
 	}
