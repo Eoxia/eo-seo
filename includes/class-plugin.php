@@ -23,6 +23,7 @@ final class Plugin {
 		Fields::init();
 		Status::init();
 		Site_Scan::init();
+		Archive_Pages::init();
 		Redirections::init();
 		Not_Found_Log::init();
 		Proposals::init();

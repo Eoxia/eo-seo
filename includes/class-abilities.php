@@ -405,6 +405,8 @@ final class Abilities {
 			),
 			'checks'     => $result['checks'],
 			'word_count' => $analysis->word_count,
+			// A list or a tool of the site (news, shop, cart, account…): no text is expected.
+			'archive'    => $analysis->is_archive,
 			'headings'   => $analysis->headings,
 			'links'      => array(
 				'internal' => array_values( array_map( static fn( $l ) => $l['href'], array_filter( $analysis->links, static fn( $l ) => $l['internal'] ) ) ),

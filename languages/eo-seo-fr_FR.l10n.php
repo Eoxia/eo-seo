@@ -7,6 +7,7 @@ return array (
   'project-id-version' => 'EO SEO 1.0.0',
   'messages' => 
   array (
+    'This page shows a list or a tool of the site (news, shop, cart, account…): the length of its text and its links are not checked.' => 'Cette page affiche une liste ou un outil du site (actualités, boutique, panier, compte…) : la longueur de son texte et ses liens ne sont pas vérifiés.',
     'Redirection saved.' => 'Redirection enregistrée.',
     'Redirections deleted.' => 'Redirections supprimées.',
     'Choose a CSV file.' => 'Choisissez un fichier CSV.',

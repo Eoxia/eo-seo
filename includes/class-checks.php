@@ -134,7 +134,8 @@ final class Checks {
 			'keyword_in_title'       => self::keyword_check( __( 'Keyphrase in the SEO title', 'eo-seo' ), static fn( Analysis $a ) => $a->seo_title ),
 			'keyword_in_post_title'  => self::keyword_check( __( 'Keyphrase in the page title', 'eo-seo' ), static fn( Analysis $a ) => $a->post_title ),
 			'keyword_in_description' => self::keyword_check( __( 'Keyphrase in the meta description', 'eo-seo' ), static fn( Analysis $a ) => $a->description ),
-			'keyword_in_intro'       => self::keyword_check( __( 'Keyphrase in the introduction', 'eo-seo' ), static fn( Analysis $a ) => $a->intro ),
+			// An archive page may have no introduction at all.
+			'keyword_in_intro'       => self::keyword_check( __( 'Keyphrase in the introduction', 'eo-seo' ), static fn( Analysis $a ) => $a->is_archive && '' === $a->intro ? null : $a->intro ),
 			'keyword_in_slug'        => array(
 				'label'    => __( 'Keyphrase in the address', 'eo-seo' ),
 				'group'    => 'keyword',
@@ -153,20 +154,30 @@ final class Checks {
 				'label'    => __( 'Content', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'problem',
-				'callback' => static fn( Analysis $a ) => $a->word_count >= 50
-					? array( true, __( 'The page has content.', 'eo-seo' ) )
-					/* translators: %d: number of words. */
-					: array( false, sprintf( _n( 'Almost empty page (%d word).', 'Almost empty page (%d words).', $a->word_count, 'eo-seo' ), $a->word_count ) ),
+				'callback' => static function ( Analysis $a ) {
+					if ( $a->is_archive ) {
+						return array( null, '' ); // Explained by "Text length".
+					}
+					return $a->word_count >= 50
+						? array( true, __( 'The page has content.', 'eo-seo' ) )
+						/* translators: %d: number of words. */
+						: array( false, sprintf( _n( 'Almost empty page (%d word).', 'Almost empty page (%d words).', $a->word_count, 'eo-seo' ), $a->word_count ) );
+				},
 			),
 			'content_length'         => array(
 				'label'    => __( 'Text length', 'eo-seo' ),
 				'group'    => 'content',
 				'severity' => 'improve',
-				'callback' => static fn( Analysis $a ) => $a->word_count >= 300
-					/* translators: %d: number of words. */
-					? array( true, sprintf( __( '%d words.', 'eo-seo' ), $a->word_count ) )
-					/* translators: %d: number of words. */
-					: array( false, sprintf( __( '%d words. Google sets no minimum: a longer text helps when the subject needs it.', 'eo-seo' ), $a->word_count ) ),
+				'callback' => static function ( Analysis $a ) {
+					if ( $a->is_archive ) {
+						return array( true, __( 'This page shows a list or a tool of the site (news, shop, cart, account…): the length of its text and its links are not checked.', 'eo-seo' ) );
+					}
+					return $a->word_count >= 300
+						/* translators: %d: number of words. */
+						? array( true, sprintf( __( '%d words.', 'eo-seo' ), $a->word_count ) )
+						/* translators: %d: number of words. */
+						: array( false, sprintf( __( '%d words. Google sets no minimum: a longer text helps when the subject needs it.', 'eo-seo' ), $a->word_count ) );
+				},
 			),
 			'canonical'              => array(
 				'label'    => __( 'Canonical URL', 'eo-seo' ),
@@ -187,6 +198,9 @@ final class Checks {
 				'group'    => 'content',
 				'severity' => 'improve',
 				'callback' => static function ( Analysis $a ) {
+					if ( $a->is_posts_page ) {
+						return array( null, '' ); // Displayed by the template of the blog, not the one of the pages.
+					}
 					$h1       = count( array_filter( $a->headings, static fn( $h ) => 1 === $h['level'] ) );
 					$template = Template_Headings::for_post( $a->post );
 
@@ -232,6 +246,9 @@ final class Checks {
 				'group'    => 'links',
 				'severity' => 'improve',
 				'callback' => static function ( Analysis $a ) {
+					if ( $a->is_archive ) {
+						return array( null, '' ); // The list itself links to the contents.
+					}
 					$count = count( array_filter( $a->links, static fn( $l ) => $l['internal'] ) );
 					return $count > 0
 						/* translators: %d: number of links. */
@@ -487,7 +504,7 @@ final class Checks {
 	 * Definition of a "keyphrase in …" check.
 	 *
 	 * @param string   $label Label.
-	 * @param callable $text  Returns the text to search in.
+	 * @param callable $text  Returns the text to search in (null: not applicable).
 	 * @return array<string, mixed>
 	 */
 	private static function keyword_check( string $label, callable $text ): array {
@@ -496,9 +513,15 @@ final class Checks {
 			'group'    => 'keyword',
 			'severity' => 'improve',
 			'keyword'  => true,
-			'callback' => static fn( Analysis $a ) => $a->contains_keyword( (string) $text( $a ) )
-				? array( true, __( 'The keyphrase is there.', 'eo-seo' ) )
-				: array( false, __( 'The keyphrase is missing.', 'eo-seo' ) ),
+			'callback' => static function ( Analysis $a ) use ( $text ) {
+				$searched = $text( $a );
+				if ( null === $searched ) {
+					return array( null, '' );
+				}
+				return $a->contains_keyword( (string) $searched )
+					? array( true, __( 'The keyphrase is there.', 'eo-seo' ) )
+					: array( false, __( 'The keyphrase is missing.', 'eo-seo' ) );
+			},
 		);
 	}
 }

@@ -107,6 +107,20 @@ final class Analysis {
 	public bool $is_front_page;
 
 	/**
+	 * Whether it is the page of the posts: WordPress does not show its own content.
+	 *
+	 * @var bool
+	 */
+	public bool $is_posts_page;
+
+	/**
+	 * Whether it shows a list or a tool of the site rather than a text (news, shop, cart, account…).
+	 *
+	 * @var bool
+	 */
+	public bool $is_archive;
+
+	/**
 	 * Headings: level and text.
 	 *
 	 * @var array<int, array{level: int, text: string}>
@@ -172,7 +186,9 @@ final class Analysis {
 		$this->slug          = rawurldecode( $post->post_name );
 		$this->keyword       = trim( (string) $values['focus_keyword'] );
 		$this->is_front_page = (int) get_option( 'page_on_front' ) === $post->ID;
-		$this->html          = (string) preg_replace( '/<!--.*?-->/s', '', $post->post_content );
+		$this->is_posts_page = Archive_Pages::is_posts_page( $post );
+		$this->is_archive    = Archive_Pages::is_archive( $post );
+		$this->html          = $this->is_posts_page ? '' : (string) preg_replace( '/<!--.*?-->/s', '', $post->post_content );
 
 		$this->parse();
 	}

@@ -3034,3 +3034,7 @@ msgstr ""
 #: admin/class-dashboard-page.php:137
 msgid "Position 1 is the top of Google: a lower number is better."
 msgstr ""
+
+#: includes/class-checks.php
+msgid "This page shows a list or a tool of the site (news, shop, cart, account…): the length of its text and its links are not checked."
+msgstr ""

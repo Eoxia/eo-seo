@@ -137,6 +137,108 @@ final class ChecksTest extends TestCase {
 	}
 
 	/**
+	 * The page of the posts: WordPress lists the posts, the text of the page is never shown.
+	 */
+	public function test_posts_page_text_is_not_checked(): void {
+		$page = $this->publish( array( 'post_content' => '<h1>Old</h1><p>Short.</p><img src="a.jpg">' ) );
+		$this->assertContains( 'content_not_empty', self::failed( Checks::run( new Analysis( $page ) ) ) );
+
+		update_option( 'page_for_posts', $page->ID );
+		update_option( 'show_on_front', 'page' );
+		$result = Checks::run( new Analysis( $page, array( 'fields' => array( 'focus_keyword' => 'news' ) ) ) );
+		$ids    = array_column( $result['checks'], 'id' );
+
+		$this->assertSame( Checks::LEVEL_IMPROVE, $result['level'] );
+		foreach ( array( 'content_not_empty', 'internal_links', 'keyword_in_intro', 'h1', 'images_alt' ) as $id ) {
+			$this->assertNotContains( $id, $ids );
+		}
+		foreach ( array( 'title_length', 'description_present', 'keyword_in_title' ) as $id ) {
+			$this->assertContains( $id, $ids );
+		}
+		// The reason is shown, and does not count.
+		$check = self::check( $result, 'content_length' );
+		$this->assertTrue( $check['passed'] );
+		$this->assertFalse( $check['scored'] );
+
+		// The setting is ignored by WordPress while the home page shows the posts.
+		update_option( 'show_on_front', 'posts' );
+		$this->assertContains( 'content_not_empty', self::failed( Checks::run( new Analysis( $page ) ) ) );
+	}
+
+	/**
+	 * A page that lists contents with a block: no text is required, but the one it has is checked.
+	 */
+	public function test_page_with_a_list_block(): void {
+		$page   = $this->publish( array( 'post_content' => '<!-- wp:query {"queryId":1} --><div class="wp-block-query"></div><!-- /wp:query -->' ) );
+		$fields = array( 'focus_keyword' => 'news' );
+
+		$result = Checks::run( new Analysis( $page, array( 'fields' => $fields ) ) );
+		$this->assertNotContains( 'content_not_empty', array_column( $result['checks'], 'id' ) );
+		$this->assertNotContains( 'keyword_in_intro', array_column( $result['checks'], 'id' ) );
+		$this->assertContains( 'h1', array_column( $result['checks'], 'id' ) );
+
+		$result = Checks::run(
+			new Analysis(
+				$page,
+				array(
+					'fields'  => $fields,
+					'content' => '<p>Our articles.</p>' . $page->post_content,
+				)
+			)
+		);
+		$this->assertContains( 'keyword_in_intro', self::failed( $result ) );
+	}
+
+	/**
+	 * Pages of the shop plugins: the pages they fill, only while the plugin is active; not the terms of sale.
+	 */
+	public function test_shop_pages(): void {
+		$cart  = $this->publish();
+		$terms = $this->publish();
+		$woo   = $this->publish();
+		update_option(
+			'wps_page_ids',
+			array(
+				'cart_id'                    => $cart->ID,
+				'my_account_id'              => 0,
+				'general_conditions_of_sale' => $terms->ID,
+			)
+		);
+		update_option( 'woocommerce_myaccount_page_id', (string) $woo->ID );
+		$this->assertFalse( ( new Analysis( $cart ) )->is_archive );
+		$this->assertFalse( ( new Analysis( $woo ) )->is_archive );
+
+		define( 'PLUGIN_WPSHOP_PATH', '/wpshop/' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- Constant of WPshop.
+		define( 'WC_VERSION', '1' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- Constant of WooCommerce.
+		$this->assertTrue( ( new Analysis( $cart ) )->is_archive );
+		$this->assertTrue( ( new Analysis( $woo ) )->is_archive );
+		$this->assertFalse( ( new Analysis( $terms ) )->is_archive );
+		$this->assertContains( 'content_not_empty', self::failed( Checks::run( new Analysis( $terms ) ) ) );
+	}
+
+	/**
+	 * Other plugins can declare their pages.
+	 */
+	public function test_archive_page_filter(): void {
+		$page = $this->publish();
+		add_filter( 'eo_seo_is_archive_page', static fn( bool $archive, \WP_Post $post ): bool => $archive || $post->ID === $page->ID, 10, 2 );
+
+		$this->assertNotContains( 'content_not_empty', self::failed( Checks::run( new Analysis( $page ) ) ) );
+	}
+
+	/**
+	 * Choosing another page of the posts schedules a new scan.
+	 */
+	public function test_posts_page_setting_schedules_a_scan(): void {
+		$page = $this->publish();
+		wp_clear_scheduled_hook( \EoSeo\Site_Scan::BATCH_HOOK );
+
+		update_option( 'page_for_posts', $page->ID );
+
+		$this->assertNotFalse( wp_next_scheduled( \EoSeo\Site_Scan::BATCH_HOOK ) );
+	}
+
+	/**
 	 * A page hidden from search engines is not evaluated.
 	 */
 	public function test_noindex(): void {

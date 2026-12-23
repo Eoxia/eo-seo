@@ -22,6 +22,7 @@ Two registries are the single source of truth:
 
 - `EoSeo\Fields`: SEO fields (metas `_eo_seo_*`, editor panel, term form, front tags, ability schemas). Filter `eo_seo_fields`.
 - `EoSeo\Checks`: content checks (indicator, editor, dashboard, audit abilities). Filter `eo_seo_checks`.
+- `EoSeo\Archive_Pages`: pages that show a list or a tool of the site (page of the posts, shop, cart, account, list blocks): the length of their text is not checked. Filter `eo_seo_is_archive_page` for the pages of other plugins.
 
 Other hooks: `eo_seo_schema_graph`, `eo_seo_breadcrumbs`, `eo_seo_current_meta`, `eo_seo_site_audit`, `eo_seo_conflicting_plugins`.
 
