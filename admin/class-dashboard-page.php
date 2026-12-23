@@ -11,6 +11,7 @@ use EoSeo\Checks;
 use EoSeo\Google\Analytics;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Opportunities;
+use EoSeo\Google\Page_Speed;
 use EoSeo\Google\Stats;
 use EoSeo\Site_Audit;
 use EoSeo\Site_Scan;
@@ -49,8 +50,27 @@ final class Dashboard_Page {
 		}
 
 		$google = self::google();
+		$speed  = self::speed();
 
 		include EO_SEO_DIR . 'admin/views/dashboard.php';
+	}
+
+	/**
+	 * Card "Speed of the home page".
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function speed(): array {
+		$state = Page_Speed::state();
+
+		return array(
+			'status'  => Page_Speed::status(),
+			'enabled' => $state['enabled'],
+			'error'   => $state['error'],
+			'refresh' => Page_Speed::should_refresh(),
+			'devices' => Page_Speed::report(),
+			'levels'  => Checks::levels(),
+		);
 	}
 
 	/**

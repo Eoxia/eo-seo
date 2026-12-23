@@ -322,6 +322,49 @@ final class Redirections {
 	}
 
 	/**
+	 * Redirections that lead to another redirected address: an extra step, or a circle that never ends.
+	 * New ones are refused by validate(); these come from older versions, a restored database…
+	 *
+	 * @return array{chains: string[], loops: string[]} Sources.
+	 */
+	public static function broken_paths(): array {
+		global $wpdb;
+
+		$result = array(
+			'chains' => array(),
+			'loops'  => array(),
+		);
+		if ( 0 === self::count() ) {
+			return $result;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table, dashboard only.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT source, target FROM %i WHERE type <> 410 ORDER BY id LIMIT 5000', self::table() ) );
+		$next = array();
+		foreach ( $rows as $row ) {
+			$target = '';
+			if ( ! str_starts_with( $row->target, 'http' ) ) {
+				$target = Url::normalize_source( $row->target );
+			}
+			$next[ $row->source ] = is_wp_error( $target ) ? '' : $target;
+		}
+
+		foreach ( $next as $source => $target ) {
+			if ( ! isset( $next[ $target ] ) ) {
+				continue;
+			}
+			$seen = array( $source => true );
+			while ( isset( $next[ $target ] ) && ! isset( $seen[ $target ] ) ) {
+				$seen[ $target ] = true;
+				$target          = $next[ $target ];
+			}
+			$result[ isset( $seen[ $target ] ) ? 'loops' : 'chains' ][] = (string) $source;
+		}
+
+		return $result;
+	}
+
+	/**
 	 * Imports redirections from a CSV text: source, target, type (optional, 301 by default).
 	 *
 	 * @param string $csv CSV content.

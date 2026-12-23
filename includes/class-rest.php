@@ -86,6 +86,24 @@ final class Rest {
 
 		$can_scan = static fn() => current_user_can( 'manage_options' );
 
+		// Speed of the home page: slow, so asked by the open dashboard, one device per request.
+		register_rest_route(
+			self::NAMESPACE,
+			'/page-speed',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( self::class, 'measure_speed' ),
+				'permission_callback' => $can_scan,
+				'args'                => array(
+					'device' => array(
+						'type'     => 'string',
+						'enum'     => Google\Page_Speed::DEVICES,
+						'required' => true,
+					),
+				),
+			)
+		);
+
 		register_rest_route(
 			self::NAMESPACE,
 			'/scan',
@@ -125,6 +143,18 @@ final class Rest {
 		$result = Google\Analytics::should_refresh() ? Google\Analytics::refresh() : false;
 
 		return is_wp_error( $result ) ? $result : rest_ensure_response( array( 'updated' => $result ) );
+	}
+
+	/**
+	 * Measures the speed of the home page on a device.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function measure_speed( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$result = Google\Page_Speed::measure( (string) $request['device'] );
+
+		return is_wp_error( $result ) ? $result : rest_ensure_response( array( 'measured' => true ) );
 	}
 
 	/**

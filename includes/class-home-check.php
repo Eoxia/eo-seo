@@ -13,7 +13,8 @@ defined( 'ABSPATH' ) || exit;
  * Loads the home page of the site (and its http:// address) and reads its HTML: one title,
  * one meta description, one canonical, no noindex, one H1, language and viewport, and the
  * redirection of http to https. The request goes to the site itself only, from the dashboard
- * button or the nightly maintenance; the result is kept a day.
+ * button or the nightly maintenance; the result is kept a day. Also reads the sitemap, and the other
+ * form of the address (with or without www).
  *
  * Only the measures are stored (codes, counts, title): the messages are written when they are read,
  * in the language of the person who reads them, not of the one (or the cron) that ran the check.
@@ -24,6 +25,11 @@ final class Home_Check {
 	 * Option holding the last result.
 	 */
 	public const OPTION = 'eo_seo_home_check';
+
+	/**
+	 * Files of the sitemap loaded besides its index.
+	 */
+	private const SITEMAP_PARTS = 3;
 
 	/**
 	 * Last result, in the language of the current user.
@@ -65,7 +71,9 @@ final class Home_Check {
 		if ( 200 === $facts['code'] ) {
 			$facts['html'] = self::measure_html( (string) wp_remote_retrieve_body( $response ) );
 		}
-		$facts['https'] = self::measure_https_redirect( $args );
+		$facts['https']   = self::measure_https_redirect( $args );
+		$facts['www']     = self::measure_www( $args );
+		$facts['sitemap'] = self::measure_sitemap( $args );
 
 		update_option(
 			self::OPTION,
@@ -141,6 +149,96 @@ final class Home_Check {
 	}
 
 	/**
+	 * Answer of the other form of the address: with www for a site without, and the reverse.
+	 *
+	 * @param array<string, mixed> $args Request arguments.
+	 * @return array{host: string, code: int, location: string}|null Null when there is no other form (IP address, local name). Code 0: no answer.
+	 */
+	private static function measure_www( array $args ): ?array {
+		$home = home_url( '/' );
+		$host = strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) );
+		if ( ! str_contains( $host, '.' ) || filter_var( $host, FILTER_VALIDATE_IP ) || preg_match( '/\.(local|localhost|test)$/', $host ) ) {
+			return null;
+		}
+
+		$other    = str_starts_with( $host, 'www.' ) ? substr( $host, 4 ) : 'www.' . $host;
+		$response = wp_remote_head( (string) preg_replace( '#^(https?://)[^/:]+#i', '${1}' . $other, $home ), array_merge( $args, array( 'redirection' => 0 ) ) );
+		$failed   = is_wp_error( $response );
+
+		return array(
+			'host'     => $other,
+			'code'     => $failed ? 0 : (int) wp_remote_retrieve_response_code( $response ),
+			'location' => $failed ? '' : (string) wp_remote_retrieve_header( $response, 'location' ),
+		);
+	}
+
+	/**
+	 * Reads the sitemap as a search engine: its index, then its first parts.
+	 *
+	 * @param array<string, mixed> $args Request arguments.
+	 * @return array{url: string, code: int, error: string, valid: bool, parts: int}|null The first address that fails, or the index. Null when WordPress serves no sitemap.
+	 */
+	private static function measure_sitemap( array $args ): ?array {
+		$index = wp_sitemaps_get_server()->sitemaps_enabled() ? (string) get_sitemap_url( 'index' ) : '';
+		if ( '' === $index ) {
+			return null;
+		}
+
+		$result = self::read_sitemap( $index, $args );
+		$parts  = $result['urls'];
+		foreach ( array_slice( $parts, 0, self::SITEMAP_PARTS ) as $url ) {
+			$part = self::read_sitemap( $url, $args );
+			if ( ! $part['valid'] ) {
+				$result = $part;
+				break;
+			}
+		}
+		unset( $result['urls'] );
+
+		return $result + array( 'parts' => count( $parts ) );
+	}
+
+	/**
+	 * Loads one file of the sitemap.
+	 *
+	 * @param string               $url  Address.
+	 * @param array<string, mixed> $args Request arguments.
+	 * @return array{url: string, code: int, error: string, valid: bool, urls: string[]} Urls: files listed by an index.
+	 */
+	private static function read_sitemap( string $url, array $args ): array {
+		$response = wp_remote_get( $url, $args );
+		$result   = array(
+			'url'   => $url,
+			'code'  => is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response ),
+			'error' => is_wp_error( $response ) ? $response->get_error_message() : '',
+			'valid' => false,
+			'urls'  => array(),
+		);
+		if ( 200 !== $result['code'] ) {
+			return $result;
+		}
+
+		$previous = libxml_use_internal_errors( true );
+		// Untouched body: a space or a warning printed before the XML makes it unreadable for Google too.
+		$xml = simplexml_load_string( (string) wp_remote_retrieve_body( $response ), \SimpleXMLElement::class, LIBXML_NONET );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $previous );
+
+		$result['valid'] = false !== $xml && in_array( $xml->getName(), array( 'sitemapindex', 'urlset' ), true );
+		if ( $result['valid'] && 'sitemapindex' === $xml->getName() ) {
+			foreach ( $xml->sitemap as $sitemap ) {
+				$loc = trim( (string) $sitemap->loc );
+				// Only the files of the site itself are loaded.
+				if ( wp_parse_url( $loc, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ) {
+					$result['urls'][] = $loc;
+				}
+			}
+		}
+
+		return $result;
+	}
+
+	/**
 	 * Results of the stored measures, in the language of the current user.
 	 *
 	 * @param array<string, mixed> $facts Measures stored by run().
@@ -167,6 +265,13 @@ final class Home_Check {
 		}
 
 		$items[] = self::https_item( (array) ( $facts['https'] ?? array() ) );
+		// Not measured by the older versions, or nothing to measure.
+		if ( is_array( $facts['www'] ?? null ) ) {
+			$items[] = self::www_item( $facts['www'] );
+		}
+		if ( is_array( $facts['sitemap'] ?? null ) ) {
+			$items[] = self::sitemap_item( $facts['sitemap'] );
+		}
 
 		return $items;
 	}
@@ -292,6 +397,69 @@ final class Home_Check {
 				? __( 'The http:// address redirects to https:// temporarily (302): the redirection must be permanent (301), on the server.', 'eo-seo' )
 				/* translators: %d: HTTP status code. */
 				: sprintf( __( 'The http:// address does not redirect to https:// (code %d): set up a 301 redirection on the server (hosting panel or .htaccess).', 'eo-seo' ), $code )
+		);
+	}
+
+	/**
+	 * Result of the other form of the address: one of the two must redirect to the other.
+	 *
+	 * @param array<string, mixed> $www Result of measure_www().
+	 * @return array{id: string, status: string, label: string, message: string}
+	 */
+	private static function www_item( array $www ): array {
+		$label    = __( 'Address with and without www', 'eo-seo' );
+		$host     = (string) ( $www['host'] ?? '' );
+		$code     = (int) ( $www['code'] ?? 0 );
+		$to_home  = strtolower( (string) wp_parse_url( (string) ( $www['location'] ?? '' ), PHP_URL_HOST ) ) === strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$redirect = $code >= 300 && $code < 400;
+
+		if ( $redirect && $to_home ) {
+			return in_array( $code, array( 301, 308 ), true )
+				/* translators: %s: domain name. */
+				? self::item( 'www_redirect', 'good', $label, sprintf( __( '%s redirects permanently to the address of the site.', 'eo-seo' ), $host ) )
+				/* translators: 1: domain name, 2: HTTP status code. */
+				: self::item( 'www_redirect', 'warning', $label, sprintf( __( '%1$s redirects temporarily (%2$d) to the address of the site: the redirection must be permanent (301), on the server.', 'eo-seo' ), $host, $code ) );
+		}
+		if ( 200 === $code ) {
+			/* translators: %s: domain name. */
+			return self::item( 'www_redirect', 'error', $label, sprintf( __( '%s shows the site too, without redirection: search engines may see two copies. Set up a 301 redirection on the server.', 'eo-seo' ), $host ) );
+		}
+
+		// No answer, an error, or another site: no copy of this one.
+		/* translators: %s: domain name. */
+		return self::item( 'www_redirect', 'good', $label, sprintf( __( '%s does not show the site: no copy for the search engines.', 'eo-seo' ), $host ) );
+	}
+
+	/**
+	 * Result of the reading of the sitemap.
+	 *
+	 * @param array<string, mixed> $sitemap Result of measure_sitemap().
+	 * @return array{id: string, status: string, label: string, message: string}
+	 */
+	private static function sitemap_item( array $sitemap ): array {
+		$label = __( 'Reading of the sitemap', 'eo-seo' );
+		$url   = (string) ( $sitemap['url'] ?? '' );
+		$code  = (int) ( $sitemap['code'] ?? 0 );
+
+		if ( ! empty( $sitemap['valid'] ) ) {
+			$parts = (int) ( $sitemap['parts'] ?? 0 );
+			/* translators: %d: number of files. */
+			return self::item( 'sitemap_valid', 'good', $label, sprintf( _n( 'The sitemap is readable: %d file listed.', 'The sitemap is readable: %d files listed.', $parts, 'eo-seo' ), $parts ) );
+		}
+		if ( 0 === $code ) {
+			/* translators: %s: error message. */
+			return self::item( 'sitemap_valid', 'warning', $label, sprintf( __( 'The sitemap could not be loaded: %s', 'eo-seo' ), (string) ( $sitemap['error'] ?? '' ) ) );
+		}
+
+		return self::item(
+			'sitemap_valid',
+			'error',
+			$label,
+			200 === $code
+				/* translators: %s: address. */
+				? sprintf( __( '%s is not valid XML: a plugin or the theme probably prints something before it.', 'eo-seo' ), $url )
+				/* translators: 1: address, 2: HTTP status code. */
+				: sprintf( __( '%1$s answers with the HTTP code %2$d instead of 200.', 'eo-seo' ), $url, $code )
 		);
 	}
 

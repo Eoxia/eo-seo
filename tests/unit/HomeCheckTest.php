@@ -16,6 +16,8 @@ final class HomeCheckTest extends TestCase {
 
 	/**
 	 * HTML of the home page served to the check.
+	 *
+	 * @var string
 	 */
 	private string $html = '';
 
@@ -25,6 +27,20 @@ final class HomeCheckTest extends TestCase {
 	 * @var array{0: int, 1: string}
 	 */
 	private array $http_answer = array( 301, 'https://example.org/' );
+
+	/**
+	 * Answer of the address with www: code and location.
+	 *
+	 * @var array{0: int, 1: string}
+	 */
+	private array $www_answer = array( 301, 'https://example.org/' );
+
+	/**
+	 * Sitemap served to the check.
+	 *
+	 * @var string
+	 */
+	private string $sitemap = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>';
 
 	/**
 	 * Runs before each test.
@@ -46,12 +62,14 @@ final class HomeCheckTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	public function answer( $pre, array $args, string $url ): array {
-		if ( str_starts_with( $url, 'http://' ) ) {
+		$sitemap = str_contains( $url, 'sitemap' );
+		if ( ! $sitemap && ( str_starts_with( $url, 'http://' ) || str_starts_with( $url, 'https://www.' ) ) ) {
+			$answer = str_starts_with( $url, 'http://' ) ? $this->http_answer : $this->www_answer;
 			return array(
-				'headers'  => array( 'location' => $this->http_answer[1] ),
+				'headers'  => array( 'location' => $answer[1] ),
 				'body'     => '',
 				'response' => array(
-					'code'    => $this->http_answer[0],
+					'code'    => $answer[0],
 					'message' => '',
 				),
 				'cookies'  => array(),
@@ -60,7 +78,7 @@ final class HomeCheckTest extends TestCase {
 
 		return array(
 			'headers'  => array(),
-			'body'     => $this->html,
+			'body'     => $sitemap ? $this->sitemap : $this->html,
 			'response' => array(
 				'code'    => 200,
 				'message' => 'OK',
@@ -86,7 +104,7 @@ final class HomeCheckTest extends TestCase {
 		$statuses = self::statuses( Home_Check::run() );
 
 		$this->assertSame( array( 'good' ), array_values( array_unique( $statuses ) ) );
-		$this->assertCount( 7, $statuses );
+		$this->assertCount( 9, $statuses );
 	}
 
 	/**
@@ -104,6 +122,36 @@ final class HomeCheckTest extends TestCase {
 		$this->assertSame( 'warning', $statuses['home_h1'] );
 		$this->assertSame( 'warning', $statuses['home_basics'] );
 		$this->assertSame( 'error', $statuses['https_redirect'] );
+	}
+
+	/**
+	 * The other form of the address, and a sitemap search engines cannot read.
+	 */
+	public function test_www_and_sitemap(): void {
+		$this->www_answer = array( 200, '' );
+		$this->sitemap    = '<br />Warning: something' . $this->sitemap;
+		$statuses         = self::statuses( Home_Check::run() );
+		$this->assertSame( 'error', $statuses['www_redirect'] );
+		$this->assertSame( 'error', $statuses['sitemap_valid'] );
+
+		$this->www_answer = array( 302, 'https://example.org/' );
+		$this->assertSame( 'warning', self::statuses( Home_Check::run() )['www_redirect'] );
+
+		// Stored by a version that did not measure them.
+		$stored = get_option( Home_Check::OPTION );
+		unset( $stored['facts']['www'], $stored['facts']['sitemap'] );
+		update_option( Home_Check::OPTION, $stored );
+		$this->assertArrayNotHasKey( 'www_redirect', self::statuses( Home_Check::last() ) );
+	}
+
+	/**
+	 * An index of sitemaps: its files are read too.
+	 */
+	public function test_sitemap_index(): void {
+		$this->sitemap = '<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://example.org/wp-sitemap-posts-page-1.xml</loc></sitemap><sitemap><loc>https://elsewhere.example/a.xml</loc></sitemap></sitemapindex>';
+		Home_Check::run();
+
+		$this->assertSame( 1, get_option( Home_Check::OPTION )['facts']['sitemap']['parts'] );
 	}
 
 	/**
@@ -134,7 +182,7 @@ final class HomeCheckTest extends TestCase {
 
 		$result = Home_Check::run();
 
-		$this->assertSame( array( 'home_status', 'https_redirect' ), array_column( $result['items'], 'id' ) );
+		$this->assertSame( array( 'home_status', 'https_redirect', 'www_redirect', 'sitemap_valid' ), array_column( $result['items'], 'id' ) );
 		$this->assertStringContainsString( 'Timeout.', $result['items'][0]['message'] );
 	}
 

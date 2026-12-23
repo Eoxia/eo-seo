@@ -176,6 +176,69 @@ final class ChecksTest extends TestCase {
 	}
 
 	/**
+	 * Advice about the writing: shown, not counted. Files loaded with http:// do count.
+	 */
+	public function test_writing_advice(): void {
+		$text  = str_repeat( '<p>Some words about another subject of the site.</p>', 45 );
+		$links = str_repeat( '<a href="/a/">a</a> ', 101 );
+		$page  = $this->publish( array( 'post_content' => $text . $links ) );
+		$run   = static fn( string $content ) => Checks::run(
+			new Analysis(
+				$page,
+				array(
+					'content' => $content,
+					'fields'  => array( 'focus_keyword' => 'Crème brûlée' ),
+				)
+			)
+		);
+
+		$result = $run( $page->post_content );
+		foreach ( array( 'keyword_density', 'h2_count', 'has_image', 'too_many_links' ) as $id ) {
+			$check = self::check( $result, $id );
+			$this->assertFalse( $check['passed'], $id );
+			$this->assertFalse( $check['scored'], $id );
+		}
+		$this->assertNotContains( 'mixed_content', array_column( $result['checks'], 'id' ) );
+
+		// Accents and case do not matter; whole words only.
+		$result = $run( '<h2>A</h2><h2>B</h2><img src="a.jpg" alt="a">' . $text . str_repeat( '<p>creme BRULEE</p>', 4 ) . '<p>creme bruleeeee</p>' );
+		foreach ( array( 'keyword_density', 'h2_count', 'has_image' ) as $id ) {
+			$this->assertTrue( self::check( $result, $id )['passed'], $id );
+		}
+		$this->assertStringContainsString( '4 times', self::check( $result, 'keyword_density' )['message'] );
+		$this->assertFalse( self::check( $run( str_repeat( '<p>creme brulee maison</p>', 60 ) ), 'keyword_density' )['passed'] );
+
+		update_option( 'home', 'https://example.org' );
+		$check = self::check( $run( $text . '<img src="http://elsewhere.example/a.jpg" alt="a"><a href="http://elsewhere.example/">b</a>' ), 'mixed_content' );
+		$this->assertFalse( $check['passed'] );
+		$this->assertTrue( $check['scored'] );
+		$this->assertStringContainsString( 'elsewhere.example/a.jpg', $check['message'] );
+	}
+
+	/**
+	 * Points of the site review about the contents: hidden ones, last post.
+	 */
+	public function test_site_review_of_the_contents(): void {
+		$items = static fn() => array_column( \EoSeo\Site_Audit::run(), null, 'id' );
+		$this->assertArrayNotHasKey( 'last_post', $items() );
+		$this->assertArrayHasKey( 'php_version', $items() );
+
+		$page = $this->publish();
+		Fields::save( 'post', $page->ID, array( 'noindex' => true ) );
+		Status::refresh( $page );
+		$this->publish(
+			array(
+				'post_type' => 'post',
+				'post_date' => gmdate( 'Y-m-d H:i:s', time() - 40 * DAY_IN_SECONDS ),
+			)
+		);
+
+		$this->assertStringContainsString( 'Pages (1)', $items()['noindex_contents']['message'] );
+		$this->assertStringContainsString( 'post_type=page', $items()['noindex_contents']['view_url'] );
+		$this->assertSame( 'warning', $items()['last_post']['status'] );
+	}
+
+	/**
 	 * Every check is classified in a family.
 	 */
 	public function test_every_check_has_a_family(): void {

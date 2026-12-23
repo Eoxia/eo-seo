@@ -29,6 +29,17 @@ final class Checks {
 	public const GOOD_PERCENT = 80;
 
 	/**
+	 * Usual share of the keyphrase in the words of a text, in percent (advice: Google sets no figure).
+	 */
+	private const DENSITY_MIN = 0.5;
+	private const DENSITY_MAX = 4;
+
+	/**
+	 * Links of a content above which some should go (advice).
+	 */
+	private const MAX_LINKS = 100;
+
+	/**
 	 * Labels of the indicator levels.
 	 *
 	 * @return array<string, string>
@@ -185,6 +196,83 @@ final class Checks {
 						: array( false, sprintf( __( '%d words. Google sets no minimum: a longer text helps when the subject needs it.', 'eo-seo' ), $a->word_count ) );
 				},
 			),
+			'keyword_density'        => array(
+				'label'    => __( 'Keyphrase in the text', 'eo-seo' ),
+				'group'    => 'keyword',
+				'severity' => 'improve',
+				'keyword'  => true,
+				'callback' => static function ( Analysis $a ) {
+					if ( $a->is_archive || $a->word_count < 100 ) {
+						return array( null, '' );
+					}
+					$count   = $a->count_keyword();
+					$density = 100 * $count * max( 1, Analysis::count_words( $a->keyword ) ) / $a->word_count;
+					if ( $density < self::DENSITY_MIN ) {
+						/* translators: 1: number of times the keyphrase appears, 2: number of words. */
+						return array( false, sprintf( _n( 'The keyphrase appears %1$d time in %2$d words: that is few. Check that the page really deals with this subject, with natural sentences.', 'The keyphrase appears %1$d times in %2$d words: that is few. Check that the page really deals with this subject, with natural sentences.', $count, 'eo-seo' ), $count, $a->word_count ) );
+					}
+					return $density > self::DENSITY_MAX
+						/* translators: 1: number of times the keyphrase appears, 2: number of words. */
+						? array( false, sprintf( _n( 'The keyphrase appears %1$d time in %2$d words: that is a lot. Google penalizes the texts stuffed with keywords.', 'The keyphrase appears %1$d times in %2$d words: that is a lot. Google penalizes the texts stuffed with keywords.', $count, 'eo-seo' ), $count, $a->word_count ) )
+						/* translators: 1: number of times the keyphrase appears, 2: number of words. */
+						: array( true, sprintf( _n( 'The keyphrase appears %1$d time in %2$d words.', 'The keyphrase appears %1$d times in %2$d words.', $count, 'eo-seo' ), $count, $a->word_count ) );
+				},
+			),
+			'h2_count'               => array(
+				'label'    => __( 'H2 headings', 'eo-seo' ),
+				'group'    => 'content',
+				'severity' => 'improve',
+				'callback' => static function ( Analysis $a ) {
+					if ( $a->is_archive || $a->word_count < 300 ) {
+						return array( null, '' );
+					}
+					$count = count( array_filter( $a->headings, static fn( $h ) => 2 === $h['level'] ) );
+					return $count >= 2
+						/* translators: %d: number of H2 headings. */
+						? array( true, sprintf( _n( '%d H2 heading.', '%d H2 headings.', $count, 'eo-seo' ), $count ) )
+						/* translators: %d: number of H2 headings. */
+						: array( false, sprintf( _n( 'Only %d H2 heading: divide the text into parts, each with its H2, to make it easier to read.', 'Only %d H2 headings: divide the text into parts, each with its H2, to make it easier to read.', $count, 'eo-seo' ), $count ) );
+				},
+			),
+			'has_image'              => array(
+				'label'    => __( 'Image in the content', 'eo-seo' ),
+				'group'    => 'content',
+				'severity' => 'improve',
+				'callback' => static function ( Analysis $a ) {
+					if ( $a->is_archive ) {
+						return array( null, '' );
+					}
+					return $a->images
+						/* translators: %d: number of images. */
+						? array( true, sprintf( _n( '%d image in the content.', '%d images in the content.', count( $a->images ), 'eo-seo' ), count( $a->images ) ) )
+						: array( false, __( 'No image in the content: a useful picture helps the reader, and may appear in Google Images.', 'eo-seo' ) );
+				},
+			),
+			'featured_image'         => array(
+				'label'    => __( 'Featured image', 'eo-seo' ),
+				'group'    => 'content',
+				'severity' => 'improve',
+				'callback' => static function ( Analysis $a ) {
+					if ( $a->is_front_page || $a->is_archive || ! post_type_supports( $a->post->post_type, 'thumbnail' ) || ! current_theme_supports( 'post-thumbnails', $a->post->post_type ) ) {
+						return array( null, '' );
+					}
+					return has_post_thumbnail( $a->post )
+						? array( true, __( 'The content has a featured image.', 'eo-seo' ) )
+						: array( false, __( 'No featured image: it illustrates the content in the lists of the site, and when it is shared.', 'eo-seo' ) );
+				},
+			),
+			'mixed_content'          => array(
+				'label'    => __( 'Unsecured files', 'eo-seo' ),
+				'group'    => 'content',
+				'severity' => 'improve',
+				'callback' => static function ( Analysis $a ) {
+					$insecure = $a->insecure_files();
+					return $insecure
+						/* translators: %s: list of addresses. */
+						? array( false, sprintf( __( 'These files are loaded with http:// in a secured page, browsers may block them: %s', 'eo-seo' ), implode( ', ', array_slice( $insecure, 0, 5 ) ) ) )
+						: array( null, '' );
+				},
+			),
 			'canonical'              => array(
 				'label'    => __( 'Canonical URL', 'eo-seo' ),
 				'group'    => 'content',
@@ -260,6 +348,18 @@ final class Checks {
 						/* translators: %d: number of links. */
 						? array( true, sprintf( _n( '%d link to another page of the site.', '%d links to other pages of the site.', $count, 'eo-seo' ), $count ) )
 						: array( false, __( 'Add links to other pages of the site.', 'eo-seo' ) );
+				},
+			),
+			'too_many_links'         => array(
+				'label'    => __( 'Number of links', 'eo-seo' ),
+				'group'    => 'links',
+				'severity' => 'improve',
+				'callback' => static function ( Analysis $a ) {
+					$count = count( $a->links );
+					return $count > self::MAX_LINKS && ! $a->is_archive
+						/* translators: %d: number of links. */
+						? array( false, sprintf( __( '%d links in the content: that is a lot. Keep the useful ones, so that the important pages stand out.', 'eo-seo' ), $count ) )
+						: array( null, '' );
 				},
 			),
 			'broken_links'           => array(
@@ -341,7 +441,7 @@ final class Checks {
 			// Written in the documentation of Google (Search Central).
 			array( 'title_unique', 'description_present', 'description_unique', 'canonical', 'content_not_empty', 'images_alt', 'internal_links', 'orphan', 'broken_links' ),
 			// Advice only: shown, never counted in the points nor in the level.
-			array( 'title_custom', 'content_length', 'keyword_in_slug' )
+			array( 'title_custom', 'content_length', 'keyword_in_slug', 'keyword_density', 'h2_count', 'has_image', 'featured_image', 'too_many_links' )
 		);
 
 		/**

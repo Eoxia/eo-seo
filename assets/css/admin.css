@@ -227,6 +227,13 @@
 }
 
 .eo-seo-columns-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 32px; }
+.eo-seo-speed__devices { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.eo-seo-speed__score { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.eo-seo-speed__score strong { font-size: 24px; line-height: 1.2; }
+.eo-seo-speed__device h4 { margin: 12px 0 6px; }
+.eo-seo-speed__metrics { margin: 0; }
+.eo-seo-speed__metrics li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 0; }
+.eo-seo-speed__metrics strong { margin-left: auto; }
 .eo-seo-subtitle { margin: 0 0 8px; color: var(--eo-seo-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 
 /* ---------- Dashboard ---------- */

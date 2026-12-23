@@ -95,7 +95,7 @@ msgid "The scan of the site is running in the background."
 msgstr ""
 
 #: admin/class-actions.php:288
-#: admin/class-google-actions.php:269
+#: admin/class-google-actions.php:289
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -109,7 +109,7 @@ msgid "EO SEO"
 msgstr ""
 
 #: admin/class-admin.php:93
-#: admin/views/dashboard.php:25
+#: admin/views/dashboard.php:26
 msgid "SEO dashboard"
 msgstr ""
 
@@ -124,7 +124,7 @@ msgid "SEO settings"
 msgstr ""
 
 #: admin/class-admin.php:94
-#: admin/class-dashboard-page.php:32
+#: admin/class-dashboard-page.php:33
 #: admin/class-ui.php:33
 #: blocks/breadcrumbs/index.js:21
 msgid "Settings"
@@ -153,7 +153,7 @@ msgstr ""
 #: admin/views/proposals.php:47
 #: includes/class-abilities.php:122
 #: includes/class-proposals.php:623
-#: includes/class-site-audit.php:212
+#: includes/class-site-audit.php:270
 msgid "404 errors"
 msgstr ""
 
@@ -175,38 +175,38 @@ msgstr ""
 msgid "%s is active: EO SEO adds nothing on the front (tags, sitemap, robots.txt, structured data) and hides its editor panel. Redirections and the 404 log keep working."
 msgstr ""
 
-#: admin/class-dashboard-page.php:33
+#: admin/class-dashboard-page.php:34
 #: admin/class-settings-page.php:40
 msgid "Indexing"
 msgstr ""
 
-#: admin/class-dashboard-page.php:34
-#: includes/class-site-audit.php:196
+#: admin/class-dashboard-page.php:35
+#: includes/class-site-audit.php:252
 msgid "Contents"
 msgstr ""
 
-#: admin/class-dashboard-page.php:106
+#: admin/class-dashboard-page.php:126
 #: assets/js/editor.js:411
 #: assets/js/editor.js:411
 msgid "Visits"
 msgstr ""
 
-#: admin/class-dashboard-page.php:107
+#: admin/class-dashboard-page.php:127
 #: assets/js/editor.js:412
 msgid "Engaged visits"
 msgstr ""
 
-#: admin/class-dashboard-page.php:108
+#: admin/class-dashboard-page.php:128
 #: assets/js/editor.js:413
 msgid "Average duration"
 msgstr ""
 
-#: admin/class-dashboard-page.php:109
+#: admin/class-dashboard-page.php:129
 #: assets/js/editor.js:414
 msgid "Key events"
 msgstr ""
 
-#: admin/class-dashboard-page.php:133
+#: admin/class-dashboard-page.php:153
 #: admin/class-google-column.php:77
 #: admin/class-google-column.php:81
 #: admin/class-google-column.php:143
@@ -217,7 +217,7 @@ msgstr ""
 msgid "Clicks"
 msgstr ""
 
-#: admin/class-dashboard-page.php:134
+#: admin/class-dashboard-page.php:154
 #: admin/class-google-column.php:144
 #: admin/views/settings-google.php:137
 #: assets/js/editor.js:503
@@ -226,14 +226,14 @@ msgstr ""
 msgid "Impressions"
 msgstr ""
 
-#: admin/class-dashboard-page.php:135
+#: admin/class-dashboard-page.php:155
 #: admin/class-google-column.php:145
 #: admin/views/settings-google.php:141
 #: assets/js/editor.js:504
 msgid "Click-through rate"
 msgstr ""
 
-#: admin/class-dashboard-page.php:136
+#: admin/class-dashboard-page.php:156
 #: admin/class-google-column.php:146
 #: admin/views/settings-google.php:145
 #: assets/js/editor.js:505
@@ -241,7 +241,7 @@ msgstr ""
 msgid "Average position"
 msgstr ""
 
-#: admin/class-dashboard-page.php:136
+#: admin/class-dashboard-page.php:156
 #: assets/js/editor.js:343
 msgid "Position 1 is the top of Google: a lower number is better."
 msgstr ""
@@ -252,61 +252,65 @@ msgstr ""
 msgid "%s is active: it handles the SEO of this content, so the EO SEO panel is hidden. Keep only one SEO plugin."
 msgstr ""
 
-#: admin/class-google-actions.php:51
+#: admin/class-google-actions.php:53
 msgid "Search Console figures updated."
 msgstr ""
 
-#: admin/class-google-actions.php:67
+#: admin/class-google-actions.php:69
 #: includes/google/class-stats.php:274
 msgid "The site is not connected to Search Console."
 msgstr ""
 
-#: admin/class-google-actions.php:72
+#: admin/class-google-actions.php:74
 msgid "Sitemap sent to Google, which reads it again when it chooses to (from a few minutes to a few days)."
 msgstr ""
 
-#: admin/class-google-actions.php:99
+#: admin/class-google-actions.php:101
 msgid "Connect again"
 msgstr ""
 
-#: admin/class-google-actions.php:117
+#: admin/class-google-actions.php:119
 msgid "The Analytics figures are no longer used, and their copy is deleted."
 msgstr ""
 
-#: admin/class-google-actions.php:123
+#: admin/class-google-actions.php:125
 msgid "Analytics figures updated."
 msgstr ""
 
-#: admin/class-google-actions.php:147
+#: admin/class-google-actions.php:142
+msgid "The speed is no longer measured, and the measures are deleted."
+msgstr ""
+
+#: admin/class-google-actions.php:167
 msgid "Google Cloud client removed. The site is no longer connected to Google."
 msgstr ""
 
-#: admin/class-google-actions.php:158
+#: admin/class-google-actions.php:178
 msgid "Google Cloud client saved. You can now connect the site to Google."
 msgstr ""
 
-#: admin/class-google-actions.php:172
+#: admin/class-google-actions.php:192
 msgid "Save the Google Cloud client first."
 msgstr ""
 
-#: admin/class-google-actions.php:194
+#: admin/class-google-actions.php:214
 msgid "The connection to Google was cancelled."
 msgstr ""
 
-#: admin/class-google-actions.php:230
+#: admin/class-google-actions.php:250
 msgid "The site is verified and added to Search Console. Its sitemap was sent to Google. The first figures appear after a few days."
 msgstr ""
 
-#: admin/class-google-actions.php:244
+#: admin/class-google-actions.php:264
 msgid "The site is disconnected from Google and its access was removed from the Google account."
 msgstr ""
 
-#: admin/class-google-actions.php:257
+#: admin/class-google-actions.php:277
 msgid "Connected to Google. This site is not in the Search Console of this account yet: add it below."
 msgstr ""
 
 #. translators: %s: Search Console property (address or sc-domain:…).
-#: admin/class-google-actions.php:260
+#: admin/class-google-actions.php:280
 #, php-format
 msgid "Connected to Google. Search Console property: %s."
 msgstr ""
@@ -528,8 +532,8 @@ msgid "404 log, Google figures, uninstallation"
 msgstr ""
 
 #: admin/class-settings-page.php:156
-#: includes/class-home-check.php:159
-#: includes/class-site-audit.php:143
+#: includes/class-home-check.php:257
+#: includes/class-site-audit.php:161
 msgid "Home page"
 msgstr ""
 
@@ -551,56 +555,56 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
-#: admin/views/dashboard.php:19
-#: includes/class-checks.php:40
+#: admin/views/dashboard.php:20
+#: includes/class-checks.php:51
 msgid "Good"
 msgstr ""
 
-#: admin/views/dashboard.php:20
+#: admin/views/dashboard.php:21
 msgid "To improve"
 msgstr ""
 
-#: admin/views/dashboard.php:21
+#: admin/views/dashboard.php:22
 msgid "To fix"
 msgstr ""
 
-#: admin/views/dashboard.php:25
+#: admin/views/dashboard.php:26
 msgid "The SEO review of the whole site. Each point links to where you fix it."
 msgstr ""
 
-#: admin/views/dashboard.php:29
+#: admin/views/dashboard.php:30
 msgid "Site review"
 msgstr ""
 
 #. translators: %d: number of points of the site review that are not good.
-#: admin/views/dashboard.php:38
+#: admin/views/dashboard.php:39
 #, php-format
 msgid "points OK · %d to fix below"
 msgid_plural "points OK · %d to fix below"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/dashboard.php:39
+#: admin/views/dashboard.php:40
 msgid "points OK"
 msgstr ""
 
-#: admin/views/dashboard.php:48
+#: admin/views/dashboard.php:49
 msgid "published contents"
 msgstr ""
 
-#: admin/views/dashboard.php:60
+#: admin/views/dashboard.php:63
 msgid "Site scan"
 msgstr ""
 
 #. translators: 1: contents analyzed, 2: contents to analyze.
-#: admin/views/dashboard.php:65
+#: admin/views/dashboard.php:68
 #: assets/js/admin.js:138
 #, php-format
 msgid "Scan in progress: %1$d of %2$d contents."
 msgstr ""
 
 #. translators: %d: number of contents.
-#: admin/views/dashboard.php:70
+#: admin/views/dashboard.php:73
 #, php-format
 msgid "%d published content has not been analyzed yet."
 msgid_plural "%d published contents have not been analyzed yet."
@@ -608,31 +612,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: time since the last scan, e.g. "2 hours".
-#: admin/views/dashboard.php:75
+#: admin/views/dashboard.php:78
 #, php-format
 msgid "Last complete scan %s ago. Duplicates and orphan pages are checked again every night and a few minutes after a change."
 msgstr ""
 
-#: admin/views/dashboard.php:78
+#: admin/views/dashboard.php:81
 msgid "Checks again every content against the others (duplicates, orphan pages, broken links)."
 msgstr ""
 
 #. translators: %s: time until the next scan, e.g. "4 minutes".
-#: admin/views/dashboard.php:83
+#: admin/views/dashboard.php:86
 #, php-format
 msgid "Next scan in %s, after the latest changes."
 msgstr ""
 
-#: admin/views/dashboard.php:89
+#: admin/views/dashboard.php:92
 msgid "Scan the whole site"
 msgstr ""
 
-#: admin/views/dashboard.php:117
+#: admin/views/dashboard.php:120
 #: admin/views/partials/google-opportunities.php:98
 msgid "View"
 msgstr ""
 
-#: admin/views/dashboard.php:118
+#: admin/views/dashboard.php:121
 #: admin/views/partials/google-opportunities.php:99
 #: admin/views/settings-google.php:265
 #: admin/views/settings-google.php:274
@@ -645,7 +649,7 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: admin/views/dashboard.php:122
+#: admin/views/dashboard.php:125
 msgid "Fix"
 msgstr ""
 
@@ -934,6 +938,69 @@ msgstr ""
 
 #: admin/views/partials/header.php:22
 msgid "EO SEO screens"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:16
+#: includes/class-site-audit.php:193
+msgid "Speed of the home page"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:17
+msgid "Measured by Google PageSpeed Insights, through Site Kit."
+msgstr ""
+
+#: admin/views/partials/page-speed.php:21
+msgid "The Site Kit extension by Google is not active: EO SEO uses it to measure the speed. Everything else works without it."
+msgstr ""
+
+#: admin/views/partials/page-speed.php:23
+msgid "Site Kit is active, but PageSpeed Insights is not connected in it yet (Site Kit › Settings)."
+msgstr ""
+
+#: admin/views/partials/page-speed.php:25
+msgid "Your account has no access to PageSpeed Insights: sign in with Google in Site Kit to measure the speed."
+msgstr ""
+
+#. translators: %s: date.
+#: admin/views/partials/page-speed.php:39
+#, php-format
+msgid "measured on %s"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:45
+msgid "Real visitors over 28 days (whole site)"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:45
+msgid "Real visitors over 28 days"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:46
+msgid "Simulated visit"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:52
+msgid "Google does not have enough visits to give these figures."
+msgstr ""
+
+#: admin/views/partials/page-speed.php:76
+msgid "Measure again"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:76
+msgid "Measure now"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:82
+msgid "Stop measuring"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:82
+msgid "Measure the speed"
+msgstr ""
+
+#: admin/views/partials/page-speed.php:86
+msgid "The address of the home page is sent to Google, which loads it on a mobile and on a computer. Measured again once a week, when you open this dashboard."
 msgstr ""
 
 #. translators: 1: number of checks passed, 2: number of checks.
@@ -1827,6 +1894,22 @@ msgid_plural "%d ticked"
 msgstr[0] ""
 msgstr[1] ""
 
+#: assets/js/admin.js:278
+msgid "Google is loading the home page on a mobile, then on a computer: up to two minutes. You can keep working on this page."
+msgstr ""
+
+#: assets/js/admin.js:286
+msgid "Reload the page to see the measures."
+msgstr ""
+
+#: assets/js/admin.js:292
+msgid "Speed measured."
+msgstr ""
+
+#: assets/js/admin.js:296
+msgid "The speed could not be measured."
+msgstr ""
+
 #: assets/js/editor.js:170
 msgid "Replace the image"
 msgstr ""
@@ -1842,14 +1925,14 @@ msgstr ""
 
 #. translators: %d: seconds.
 #: assets/js/editor.js:391
-#: includes/google/class-analytics.php:245
+#: includes/google/class-analytics.php:255
 #, php-format
 msgid "%d s"
 msgstr ""
 
 #. translators: 1: minutes, 2: seconds.
 #: assets/js/editor.js:393
-#: includes/google/class-analytics.php:247
+#: includes/google/class-analytics.php:257
 #, php-format
 msgid "%1$d min %2$02d s"
 msgstr ""
@@ -1879,7 +1962,7 @@ msgid "Google shows only published pages: the figures appear once the page is on
 msgstr ""
 
 #: assets/js/editor.js:512
-#: includes/class-checks.php:120
+#: includes/class-checks.php:131
 #: includes/class-fields.php:83
 msgid "Focus keyphrase"
 msgstr ""
@@ -2084,21 +2167,21 @@ msgstr ""
 msgid "Prepares the clearing of 404 errors that need no redirection, done once a human applies it."
 msgstr ""
 
-#: includes/class-abilities.php:710
+#: includes/class-abilities.php:716
 msgid "You are not allowed to edit this content."
 msgstr ""
 
-#: includes/class-abilities.php:742
+#: includes/class-abilities.php:748
 msgid "You are not allowed to edit this item."
 msgstr ""
 
-#: includes/class-abilities.php:841
-#: includes/class-rest.php:139
-#: includes/class-rest.php:174
+#: includes/class-abilities.php:847
+#: includes/class-rest.php:169
+#: includes/class-rest.php:204
 msgid "Content not found."
 msgstr ""
 
-#: includes/class-abilities.php:844
+#: includes/class-abilities.php:850
 msgid "You are not allowed to read this content."
 msgstr ""
 
@@ -2120,7 +2203,7 @@ msgid "SEO title"
 msgstr ""
 
 #: includes/class-admin-bar.php:170
-#: includes/class-checks.php:84
+#: includes/class-checks.php:95
 #: includes/class-fields.php:74
 #: includes/class-term-checks.php:78
 msgid "Meta description"
@@ -2178,355 +2261,451 @@ msgstr ""
 msgid "Page not found"
 msgstr ""
 
-#: includes/class-checks.php:38
+#: includes/class-checks.php:49
 msgid "Problem"
 msgstr ""
 
-#: includes/class-checks.php:39
+#: includes/class-checks.php:50
 msgid "Needs improvement"
 msgstr ""
 
-#: includes/class-checks.php:41
+#: includes/class-checks.php:52
 msgid "Not indexed"
 msgstr ""
 
-#: includes/class-checks.php:58
+#: includes/class-checks.php:69
 msgid "Custom SEO title"
 msgstr ""
 
-#: includes/class-checks.php:62
+#: includes/class-checks.php:73
 msgid "The SEO title is written for this page."
 msgstr ""
 
-#: includes/class-checks.php:63
+#: includes/class-checks.php:74
 msgid "The SEO title comes from the template, which repeats the page title: Google accepts it. A title written for this page can make people click more."
 msgstr ""
 
-#: includes/class-checks.php:66
+#: includes/class-checks.php:77
 #: includes/class-term-checks.php:91
 msgid "SEO title length"
 msgstr ""
 
-#: includes/class-checks.php:72
+#: includes/class-checks.php:83
 #: includes/class-term-checks.php:97
 msgid "Unique SEO title"
 msgstr ""
 
 #. translators: %s: title of another content.
-#: includes/class-checks.php:79
+#: includes/class-checks.php:90
 #, php-format
 msgid "Same SEO title as \"%s\"."
 msgstr ""
 
-#: includes/class-checks.php:80
+#: includes/class-checks.php:91
 msgid "No other content has this SEO title."
 msgstr ""
 
-#: includes/class-checks.php:89
+#: includes/class-checks.php:100
 msgid "The meta description is written for this page."
 msgstr ""
 
-#: includes/class-checks.php:93
+#: includes/class-checks.php:104
 msgid "Automatic description, taken from the beginning of the text (Google accepts it). A description written for this page often makes people click more."
 msgstr ""
 
-#: includes/class-checks.php:94
+#: includes/class-checks.php:105
 #: includes/class-term-checks.php:87
 msgid "No meta description: search engines will pick a piece of text themselves."
 msgstr ""
 
-#: includes/class-checks.php:98
+#: includes/class-checks.php:109
 msgid "Meta description length"
 msgstr ""
 
-#: includes/class-checks.php:105
+#: includes/class-checks.php:116
 msgid "Unique meta description"
 msgstr ""
 
 #. translators: %s: title of another content.
-#: includes/class-checks.php:115
+#: includes/class-checks.php:126
 #, php-format
 msgid "Same meta description as \"%s\"."
 msgstr ""
 
-#: includes/class-checks.php:116
+#: includes/class-checks.php:127
 msgid "No other content has this meta description."
 msgstr ""
 
-#: includes/class-checks.php:124
+#: includes/class-checks.php:135
 msgid "A focus keyphrase is set."
 msgstr ""
 
-#: includes/class-checks.php:125
+#: includes/class-checks.php:136
 msgid "Set a focus keyphrase to check how well the page targets it."
 msgstr ""
 
-#: includes/class-checks.php:128
+#: includes/class-checks.php:139
 msgid "Keyphrase not targeted elsewhere"
 msgstr ""
 
 #. translators: %s: title of another content.
-#: includes/class-checks.php:136
+#: includes/class-checks.php:147
 #, php-format
 msgid "\"%s\" targets the same keyphrase: check that the two pages answer different needs, or merge them."
 msgstr ""
 
-#: includes/class-checks.php:137
+#: includes/class-checks.php:148
 msgid "No other content targets this keyphrase."
 msgstr ""
 
-#: includes/class-checks.php:140
+#: includes/class-checks.php:151
 msgid "Keyphrase in the SEO title"
 msgstr ""
 
-#: includes/class-checks.php:141
+#: includes/class-checks.php:152
 msgid "Keyphrase in the page title"
 msgstr ""
 
-#: includes/class-checks.php:142
+#: includes/class-checks.php:153
 msgid "Keyphrase in the meta description"
 msgstr ""
 
-#: includes/class-checks.php:144
+#: includes/class-checks.php:155
 msgid "Keyphrase in the introduction"
 msgstr ""
 
-#: includes/class-checks.php:146
+#: includes/class-checks.php:157
 msgid "Keyphrase in the address"
 msgstr ""
 
-#: includes/class-checks.php:155
+#: includes/class-checks.php:166
 msgid "The address contains the keyphrase."
 msgstr ""
 
-#: includes/class-checks.php:156
+#: includes/class-checks.php:167
 msgid "The keyphrase is not in the address. Google gives it little weight: change the address only for a new page."
 msgstr ""
 
-#: includes/class-checks.php:160
+#: includes/class-checks.php:171
 msgid "Content"
 msgstr ""
 
-#: includes/class-checks.php:168
+#: includes/class-checks.php:179
 msgid "The page has content."
 msgstr ""
 
 #. translators: %d: number of words.
-#: includes/class-checks.php:170
+#: includes/class-checks.php:181
 #, php-format
 msgid "Almost empty page (%d word)."
 msgid_plural "Almost empty page (%d words)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-checks.php:174
+#: includes/class-checks.php:185
 msgid "Text length"
 msgstr ""
 
-#: includes/class-checks.php:179
+#: includes/class-checks.php:190
 msgid "This page shows a list or a tool of the site (news, shop, cart, account…): the length of its text and its links are not checked."
 msgstr ""
 
 #. translators: %d: number of words.
-#: includes/class-checks.php:183
+#: includes/class-checks.php:194
 #, php-format
 msgid "%d words."
 msgstr ""
 
 #. translators: %d: number of words.
-#: includes/class-checks.php:185
+#: includes/class-checks.php:196
 #, php-format
 msgid "%d words. Google sets no minimum: a longer text helps when the subject needs it."
 msgstr ""
 
-#: includes/class-checks.php:189
+#: includes/class-checks.php:200
+msgid "Keyphrase in the text"
+msgstr ""
+
+#. translators: 1: number of times the keyphrase appears, 2: number of words.
+#: includes/class-checks.php:212
+#, php-format
+msgid "The keyphrase appears %1$d time in %2$d words: that is few. Check that the page really deals with this subject, with natural sentences."
+msgid_plural "The keyphrase appears %1$d times in %2$d words: that is few. Check that the page really deals with this subject, with natural sentences."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of times the keyphrase appears, 2: number of words.
+#: includes/class-checks.php:216
+#, php-format
+msgid "The keyphrase appears %1$d time in %2$d words: that is a lot. Google penalizes the texts stuffed with keywords."
+msgid_plural "The keyphrase appears %1$d times in %2$d words: that is a lot. Google penalizes the texts stuffed with keywords."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of times the keyphrase appears, 2: number of words.
+#: includes/class-checks.php:218
+#, php-format
+msgid "The keyphrase appears %1$d time in %2$d words."
+msgid_plural "The keyphrase appears %1$d times in %2$d words."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-checks.php:222
+msgid "H2 headings"
+msgstr ""
+
+#. translators: %d: number of H2 headings.
+#: includes/class-checks.php:232
+#, php-format
+msgid "%d H2 heading."
+msgid_plural "%d H2 headings."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of H2 headings.
+#: includes/class-checks.php:234
+#, php-format
+msgid "Only %d H2 heading: divide the text into parts, each with its H2, to make it easier to read."
+msgid_plural "Only %d H2 headings: divide the text into parts, each with its H2, to make it easier to read."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-checks.php:238
+msgid "Image in the content"
+msgstr ""
+
+#. translators: %d: number of images.
+#: includes/class-checks.php:247
+#, php-format
+msgid "%d image in the content."
+msgid_plural "%d images in the content."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-checks.php:248
+msgid "No image in the content: a useful picture helps the reader, and may appear in Google Images."
+msgstr ""
+
+#: includes/class-checks.php:252
+msgid "Featured image"
+msgstr ""
+
+#: includes/class-checks.php:260
+msgid "The content has a featured image."
+msgstr ""
+
+#: includes/class-checks.php:261
+msgid "No featured image: it illustrates the content in the lists of the site, and when it is shared."
+msgstr ""
+
+#: includes/class-checks.php:265
+msgid "Unsecured files"
+msgstr ""
+
+#. translators: %s: list of addresses.
+#: includes/class-checks.php:272
+#, php-format
+msgid "These files are loaded with http:// in a secured page, browsers may block them: %s"
+msgstr ""
+
+#: includes/class-checks.php:277
 #: includes/class-fields.php:102
 msgid "Canonical URL"
 msgstr ""
 
-#: includes/class-checks.php:198
+#: includes/class-checks.php:286
 msgid "The canonical URL is the address of the page."
 msgstr ""
 
-#: includes/class-checks.php:199
+#: includes/class-checks.php:287
 msgid "The canonical URL points to another page: this page will not appear in search results."
 msgstr ""
 
-#: includes/class-checks.php:203
+#: includes/class-checks.php:291
 msgid "H1 heading"
 msgstr ""
 
-#: includes/class-checks.php:213
+#: includes/class-checks.php:301
 msgid "page title"
 msgstr ""
 
 #. translators: %s: H1 headings of the templates (e.g. "page title, site title").
-#: includes/class-checks.php:219
+#: includes/class-checks.php:307
 #, php-format
 msgid "The templates of the site provide the H1 (%s): the content uses lower headings."
 msgstr ""
 
 #. translators: %s: H1 headings of the templates (e.g. "page title, site title").
-#: includes/class-checks.php:221
+#: includes/class-checks.php:309
 #, php-format
 msgid "Your site already uses the H1 in its templates (%s). Your page must not contain one: use H2 headings. A good practice for the structure and the accessibility of the page, not a Google requirement."
 msgstr ""
 
-#: includes/class-checks.php:226
+#: includes/class-checks.php:314
 msgid "The content has its H1 heading (the templates of the site have none)."
 msgstr ""
 
-#: includes/class-checks.php:230
+#: includes/class-checks.php:318
 msgid "The templates of the site have no H1: add one H1 heading at the top of the content. A good practice for the structure and the accessibility of the page, not a Google requirement."
 msgstr ""
 
 #. translators: %d: number of H1 headings.
-#: includes/class-checks.php:232
+#: includes/class-checks.php:320
 #, php-format
 msgid "%d H1 headings in the content: keep only one. A good practice for the structure and the accessibility of the page, not a Google requirement."
 msgstr ""
 
-#: includes/class-checks.php:236
-#: includes/class-site-audit.php:225
+#: includes/class-checks.php:324
+#: includes/class-site-audit.php:283
 msgid "Alternative texts"
 msgstr ""
 
-#: includes/class-checks.php:245
-#: includes/class-site-audit.php:229
+#: includes/class-checks.php:333
+#: includes/class-site-audit.php:287
 msgid "Every image has an alternative text."
 msgstr ""
 
 #. translators: %d: number of images.
-#: includes/class-checks.php:247
+#: includes/class-checks.php:335
 #, php-format
 msgid "%d image has no alternative text."
 msgid_plural "%d images have no alternative text."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-checks.php:251
+#: includes/class-checks.php:339
 msgid "Internal links"
 msgstr ""
 
 #. translators: %d: number of links.
-#: includes/class-checks.php:261
+#: includes/class-checks.php:349
 #, php-format
 msgid "%d link to another page of the site."
 msgid_plural "%d links to other pages of the site."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-checks.php:262
+#: includes/class-checks.php:350
 msgid "Add links to other pages of the site."
 msgstr ""
 
-#: includes/class-checks.php:266
+#: includes/class-checks.php:354
+msgid "Number of links"
+msgstr ""
+
+#. translators: %d: number of links.
+#: includes/class-checks.php:361
+#, php-format
+msgid "%d links in the content: that is a lot. Keep the useful ones, so that the important pages stand out."
+msgstr ""
+
+#: includes/class-checks.php:366
 msgid "Broken or redirected links"
 msgstr ""
 
-#: includes/class-checks.php:272
+#: includes/class-checks.php:372
 msgid "No internal link to a missing or redirected page."
 msgstr ""
 
 #. translators: %s: list of addresses.
-#: includes/class-checks.php:274
+#: includes/class-checks.php:374
 #, php-format
 msgid "Fix these links: %s"
 msgstr ""
 
-#: includes/class-checks.php:278
+#: includes/class-checks.php:378
 msgid "Incoming links"
 msgstr ""
 
-#: includes/class-checks.php:286
+#: includes/class-checks.php:386
 msgid "Other pages or a menu link to this page."
 msgstr ""
 
-#: includes/class-checks.php:287
+#: includes/class-checks.php:387
 msgid "Orphan page: no other page or menu links to it."
 msgstr ""
 
-#: includes/class-checks.php:291
+#: includes/class-checks.php:391
 msgid "Sentence length"
 msgstr ""
 
-#: includes/class-checks.php:302
+#: includes/class-checks.php:402
 msgid "Sentences are short enough."
 msgstr ""
 
 #. translators: %d: percentage.
-#: includes/class-checks.php:304
+#: includes/class-checks.php:404
 #, php-format
 msgid "%d%% of the sentences have more than 25 words: shorten some of them."
 msgstr ""
 
-#: includes/class-checks.php:308
+#: includes/class-checks.php:408
 msgid "Paragraph length"
 msgstr ""
 
-#: includes/class-checks.php:317
+#: includes/class-checks.php:417
 msgid "Paragraphs are short enough."
 msgstr ""
 
 #. translators: %d: number of paragraphs.
-#: includes/class-checks.php:319
+#: includes/class-checks.php:419
 #, php-format
 msgid "%d paragraph has more than 150 words."
 msgid_plural "%d paragraphs have more than 150 words."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-checks.php:323
+#: includes/class-checks.php:423
 msgid "Subheadings"
 msgstr ""
 
-#: includes/class-checks.php:333
+#: includes/class-checks.php:433
 msgid "The text is divided by subheadings."
 msgstr ""
 
-#: includes/class-checks.php:334
+#: includes/class-checks.php:434
 msgid "A part of the text has more than 300 words without a subheading."
 msgstr ""
 
-#: includes/class-checks.php:363
+#: includes/class-checks.php:463
 msgid "Google recommendations"
 msgstr ""
 
-#: includes/class-checks.php:364
+#: includes/class-checks.php:464
 msgid "Good practices"
 msgstr ""
 
-#: includes/class-checks.php:365
+#: includes/class-checks.php:465
 msgid "Readability"
 msgstr ""
 
-#: includes/class-checks.php:366
+#: includes/class-checks.php:466
 msgid "Advice"
 msgstr ""
 
 #. translators: 1: length, 2: recommended minimum.
-#: includes/class-checks.php:499
+#: includes/class-checks.php:599
 #, php-format
 msgid "%1$d characters: short. A more descriptive text (around %2$d characters or more) tells more about the page."
 msgstr ""
 
 #. translators: 1: length, 2: usual visible length.
-#: includes/class-checks.php:503
+#: includes/class-checks.php:603
 #, php-format
 msgid "%1$d characters: the end may be cut in Google (about %2$d characters are shown). Put the important words first."
 msgstr ""
 
 #. translators: %d: length.
-#: includes/class-checks.php:507
+#: includes/class-checks.php:607
 #, php-format
 msgid "%d characters."
 msgstr ""
 
-#: includes/class-checks.php:529
+#: includes/class-checks.php:629
 msgid "The keyphrase is there."
 msgstr ""
 
-#: includes/class-checks.php:530
+#: includes/class-checks.php:630
 msgid "The keyphrase is missing."
 msgstr ""
 
@@ -2585,142 +2764,200 @@ msgid "Recommended length: %1$d to %2$d characters."
 msgstr ""
 
 #. translators: %s: error message.
-#: includes/class-home-check.php:162
+#: includes/class-home-check.php:260
 #, php-format
 msgid "The home page could not be loaded: %s"
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-home-check.php:164
+#: includes/class-home-check.php:262
 #, php-format
 msgid "The home page answers with the HTTP code %d instead of 200."
 msgstr ""
 
 #. translators: %s: title of the home page.
-#: includes/class-home-check.php:187
-#: includes/class-home-check.php:191
+#: includes/class-home-check.php:292
+#: includes/class-home-check.php:296
 msgid "Title of the home page"
 msgstr ""
 
-#: includes/class-home-check.php:187
+#: includes/class-home-check.php:292
 #, php-format
 msgid "One title: \"%s\"."
 msgstr ""
 
 #. translators: %d: number of title tags.
-#: includes/class-home-check.php:194
+#: includes/class-home-check.php:299
 #, php-format
 msgid "%d title tags: the theme or another plugin prints one too."
 msgstr ""
 
-#: includes/class-home-check.php:195
+#: includes/class-home-check.php:300
 msgid "No title: the theme must support the \"title-tag\" feature."
 msgstr ""
 
-#: includes/class-home-check.php:202
+#: includes/class-home-check.php:307
 msgid "Meta description of the home page"
 msgstr ""
 
-#: includes/class-home-check.php:204
+#: includes/class-home-check.php:309
 msgid "One meta description."
 msgstr ""
 
 #. translators: %d: number of meta descriptions.
-#: includes/class-home-check.php:207
+#: includes/class-home-check.php:312
 #, php-format
 msgid "%d meta descriptions: another plugin or the theme prints one too."
 msgstr ""
 
-#: includes/class-home-check.php:208
+#: includes/class-home-check.php:313
 msgid "No meta description: set the description template of the home page (Settings › Search appearance)."
 msgstr ""
 
-#: includes/class-home-check.php:215
+#: includes/class-home-check.php:320
 msgid "Canonical URL of the home page"
 msgstr ""
 
 #. translators: %d: number of canonical links.
-#: includes/class-home-check.php:218
+#: includes/class-home-check.php:323
 #, php-format
 msgid "%d canonical links: search engines may ignore them all."
 msgstr ""
 
-#: includes/class-home-check.php:219
+#: includes/class-home-check.php:324
 msgid "No duplicate canonical link."
 msgstr ""
 
-#: includes/class-home-check.php:226
+#: includes/class-home-check.php:331
 msgid "Indexing of the home page"
 msgstr ""
 
-#: includes/class-home-check.php:227
+#: includes/class-home-check.php:332
 msgid "The home page asks search engines not to index it (noindex)."
 msgstr ""
 
-#: includes/class-home-check.php:227
+#: includes/class-home-check.php:332
 msgid "The home page may be indexed."
 msgstr ""
 
-#: includes/class-home-check.php:234
+#: includes/class-home-check.php:339
 msgid "H1 heading of the home page"
 msgstr ""
 
-#: includes/class-home-check.php:236
+#: includes/class-home-check.php:341
 msgid "One H1 heading."
 msgstr ""
 
 #. translators: %d: number of H1 headings.
-#: includes/class-home-check.php:239
+#: includes/class-home-check.php:344
 #, php-format
 msgid "%d H1 headings: keep only one (often the site title of the header is one too)."
 msgstr ""
 
-#: includes/class-home-check.php:240
+#: includes/class-home-check.php:345
 msgid "No H1 heading on the home page."
 msgstr ""
 
-#: includes/class-home-check.php:248
+#: includes/class-home-check.php:353
 msgid "Language and mobile display"
 msgstr ""
 
-#: includes/class-home-check.php:250
+#: includes/class-home-check.php:355
 msgid "The page declares its language and its mobile display (viewport)."
 msgstr ""
 
-#: includes/class-home-check.php:255
+#: includes/class-home-check.php:360
 msgid "No lang attribute on the <html> tag."
 msgstr ""
 
-#: includes/class-home-check.php:256
+#: includes/class-home-check.php:361
 msgid "No viewport meta tag: the page is not adapted to mobiles."
 msgstr ""
 
-#: includes/class-home-check.php:272
+#: includes/class-home-check.php:377
 msgid "Redirection from http to https"
 msgstr ""
 
-#: includes/class-home-check.php:275
+#: includes/class-home-check.php:380
 msgid "The site does not use HTTPS: nothing to redirect yet."
 msgstr ""
 
 #. translators: %s: error message.
-#: includes/class-home-check.php:279
+#: includes/class-home-check.php:384
 #, php-format
 msgid "The http:// address could not be checked: %s"
 msgstr ""
 
-#: includes/class-home-check.php:284
+#: includes/class-home-check.php:389
 msgid "The http:// address redirects permanently to https://."
 msgstr ""
 
-#: includes/class-home-check.php:292
+#: includes/class-home-check.php:397
 msgid "The http:// address redirects to https:// temporarily (302): the redirection must be permanent (301), on the server."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-home-check.php:294
+#: includes/class-home-check.php:399
 #, php-format
 msgid "The http:// address does not redirect to https:// (code %d): set up a 301 redirection on the server (hosting panel or .htaccess)."
+msgstr ""
+
+#: includes/class-home-check.php:410
+msgid "Address with and without www"
+msgstr ""
+
+#. translators: %s: domain name.
+#: includes/class-home-check.php:419
+#, php-format
+msgid "%s redirects permanently to the address of the site."
+msgstr ""
+
+#. translators: 1: domain name, 2: HTTP status code.
+#: includes/class-home-check.php:421
+#, php-format
+msgid "%1$s redirects temporarily (%2$d) to the address of the site: the redirection must be permanent (301), on the server."
+msgstr ""
+
+#. translators: %s: domain name.
+#: includes/class-home-check.php:425
+#, php-format
+msgid "%s shows the site too, without redirection: search engines may see two copies. Set up a 301 redirection on the server."
+msgstr ""
+
+#. translators: %s: domain name.
+#: includes/class-home-check.php:430
+#, php-format
+msgid "%s does not show the site: no copy for the search engines."
+msgstr ""
+
+#: includes/class-home-check.php:440
+msgid "Reading of the sitemap"
+msgstr ""
+
+#. translators: %d: number of files.
+#: includes/class-home-check.php:447
+#, php-format
+msgid "The sitemap is readable: %d file listed."
+msgid_plural "The sitemap is readable: %d files listed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: error message.
+#: includes/class-home-check.php:451
+#, php-format
+msgid "The sitemap could not be loaded: %s"
+msgstr ""
+
+#. translators: %s: address.
+#: includes/class-home-check.php:460
+#, php-format
+msgid "%s is not valid XML: a plugin or the theme probably prints something before it."
+msgstr ""
+
+#. translators: 1: address, 2: HTTP status code.
+#: includes/class-home-check.php:462
+#, php-format
+msgid "%1$s answers with the HTTP code %2$d instead of 200."
 msgstr ""
 
 #: includes/class-proposals.php:52
@@ -2855,7 +3092,7 @@ msgid "The redirection could not be saved."
 msgstr ""
 
 #. translators: 1: line number, 2: error message.
-#: includes/class-redirections.php:353
+#: includes/class-redirections.php:396
 #, php-format
 msgid "Line %1$d: %2$s"
 msgstr ""
@@ -2904,192 +3141,222 @@ msgstr ""
 msgid "Search engine used in China."
 msgstr ""
 
-#: includes/class-site-audit.php:31
+#: includes/class-site-audit.php:47
 msgid "Visible to search engines"
 msgstr ""
 
-#: includes/class-site-audit.php:32
+#: includes/class-site-audit.php:48
 msgid "Search engines may index the site."
 msgstr ""
 
-#: includes/class-site-audit.php:32
+#: includes/class-site-audit.php:48
 msgid "The site asks search engines not to index it (Settings › Reading)."
 msgstr ""
 
-#: includes/class-site-audit.php:41
+#: includes/class-site-audit.php:57
 msgid "Readable addresses"
 msgstr ""
 
-#: includes/class-site-audit.php:42
+#: includes/class-site-audit.php:58
 msgid "Addresses use the post name."
 msgstr ""
 
-#: includes/class-site-audit.php:42
+#: includes/class-site-audit.php:58
 msgid "Addresses look like ?p=123: choose a permalink structure."
 msgstr ""
 
-#: includes/class-site-audit.php:51
+#: includes/class-site-audit.php:67
 msgid "Site title and tagline"
 msgstr ""
 
-#: includes/class-site-audit.php:52
+#: includes/class-site-audit.php:68
 msgid "The site has a tagline."
 msgstr ""
 
-#: includes/class-site-audit.php:52
+#: includes/class-site-audit.php:68
 msgid "The tagline is empty: it is used in the home page title."
 msgstr ""
 
-#: includes/class-site-audit.php:61
+#: includes/class-site-audit.php:77
 msgid "HTTPS"
 msgstr ""
 
-#: includes/class-site-audit.php:62
+#: includes/class-site-audit.php:78
 msgid "The site address uses HTTPS."
 msgstr ""
 
-#: includes/class-site-audit.php:62
+#: includes/class-site-audit.php:78
 msgid "The site address does not use HTTPS."
 msgstr ""
 
-#: includes/class-site-audit.php:70
+#: includes/class-site-audit.php:86
 msgid "Site icon"
 msgstr ""
 
-#: includes/class-site-audit.php:71
+#: includes/class-site-audit.php:87
 msgid "The site has an icon (shown by Google next to the results)."
 msgstr ""
 
-#: includes/class-site-audit.php:71
+#: includes/class-site-audit.php:87
 msgid "No site icon: Google shows a generic icon next to the results."
 msgstr ""
 
-#: includes/class-site-audit.php:81
+#: includes/class-site-audit.php:97
 msgid "Site identity"
 msgstr ""
 
-#: includes/class-site-audit.php:82
+#: includes/class-site-audit.php:98
 msgid "Name and logo of the organization are set."
 msgstr ""
 
-#: includes/class-site-audit.php:82
+#: includes/class-site-audit.php:98
 msgid "Set the name and the logo of the organization or person behind the site."
 msgstr ""
 
 #. translators: %s: folder of the site, e.g. /wordpress.
-#: includes/class-site-audit.php:96
+#: includes/class-site-audit.php:114
 #, php-format
 msgid "WordPress is installed in a sub-folder (%s): it does not generate robots.txt, which search engines only read at the root of the domain. EO SEO's rules do not apply."
 msgstr ""
 
-#: includes/class-site-audit.php:107
+#: includes/class-site-audit.php:125
 msgid "A physical robots.txt file exists at the root of the site: it replaces the one of WordPress and EO SEO's rules. Regenerate robots.txt in the settings: a copy of the file is kept."
 msgstr ""
 
-#: includes/class-site-audit.php:107
+#: includes/class-site-audit.php:125
 msgid "robots.txt is generated by WordPress, with the address of the sitemap."
 msgstr ""
 
-#: includes/class-site-audit.php:116
+#: includes/class-site-audit.php:134
 msgid "The sitemap of WordPress is active."
 msgstr ""
 
-#: includes/class-site-audit.php:119
+#: includes/class-site-audit.php:137
 msgid "Turned off by WordPress because the site asks search engines not to index it: allow indexing in Settings › Reading."
 msgstr ""
 
-#: includes/class-site-audit.php:122
+#: includes/class-site-audit.php:140
 msgid "Turned off by code: a theme or another plugin uses the wp_sitemaps_enabled filter."
 msgstr ""
 
-#: includes/class-site-audit.php:125
+#: includes/class-site-audit.php:143
 msgid "Sitemap"
 msgstr ""
 
-#: includes/class-site-audit.php:134
+#: includes/class-site-audit.php:152
 msgid "Attachment pages"
 msgstr ""
 
-#: includes/class-site-audit.php:135
+#: includes/class-site-audit.php:153
 msgid "Each media file has its own thin page: these pages should redirect to the file."
 msgstr ""
 
-#: includes/class-site-audit.php:135
+#: includes/class-site-audit.php:153
 msgid "Attachment pages redirect to the file."
 msgstr ""
 
-#: includes/class-site-audit.php:143
+#: includes/class-site-audit.php:161
 msgid "Not checked yet: EO SEO loads the home page as a search engine and reads its title, description, canonical, H1 and the redirection from http to https."
 msgstr ""
 
-#: includes/class-site-audit.php:143
+#: includes/class-site-audit.php:161
 msgid "Check now"
 msgstr ""
 
-#: includes/class-site-audit.php:153
+#: includes/class-site-audit.php:171
 msgid "Home page check"
 msgstr ""
 
 #. translators: %s: time since the check, e.g. "3 hours".
-#: includes/class-site-audit.php:155
+#: includes/class-site-audit.php:173
 #, php-format
 msgid "Checked %s ago, again every night."
 msgstr ""
 
-#: includes/class-site-audit.php:159
+#: includes/class-site-audit.php:177
 msgid "Check again"
 msgstr ""
 
-#: includes/class-site-audit.php:169
+#. translators: %s: date.
+#: includes/class-site-audit.php:196
+#, php-format
+msgid "Measured on %s by Google PageSpeed Insights."
+msgstr ""
+
+#: includes/class-site-audit.php:207
 msgid "H1 headings of the templates"
 msgstr ""
 
 #. translators: %s: list of headings (e.g. "site title").
-#: includes/class-site-audit.php:172
+#: includes/class-site-audit.php:210
 #, php-format
 msgid "The templates print other H1 headings on every page (%s): only the page title should be an H1. Set them to another level in the site editor."
 msgstr ""
 
-#: includes/class-site-audit.php:173
+#: includes/class-site-audit.php:211
 msgid "The templates print no other H1 than the page title."
 msgstr ""
 
-#: includes/class-site-audit.php:183
+#: includes/class-site-audit.php:223
+msgid "Redirections in a chain"
+msgstr ""
+
+#. translators: 1: number of redirections, 2: address.
+#: includes/class-site-audit.php:226
+#, php-format
+msgid "%1$d redirection goes round in circles, the page never shows: %2$s"
+msgid_plural "%1$d redirections go round in circles, the pages never show, e.g. %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of redirections, 2: address.
+#: includes/class-site-audit.php:229
+#, php-format
+msgid "%1$d redirection leads to an address that is redirected too: %2$s. Send it straight to the final address."
+msgid_plural "%1$d redirections lead to addresses that are redirected too, e.g. %2$s. Send them straight to the final address."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-audit.php:230
+msgid "Every redirection leads straight to its final address."
+msgstr ""
+
+#: includes/class-site-audit.php:239
 msgid "Other SEO plugins"
 msgstr ""
 
 #. translators: %s: plugin names.
-#: includes/class-site-audit.php:186
+#: includes/class-site-audit.php:242
 #, php-format
 msgid "Also active: %s. EO SEO adds nothing on the front to avoid duplicates; keep only one SEO plugin."
 msgstr ""
 
-#: includes/class-site-audit.php:187
+#: includes/class-site-audit.php:243
 msgid "EO SEO is the only SEO plugin."
 msgstr ""
 
 #. translators: 1: number of contents with problems, 2: to improve, 3: good.
 #. translators: 1: number of terms with problems, 2: to improve, 3: good.
-#: includes/class-site-audit.php:199
-#: includes/class-site-audit.php:237
+#: includes/class-site-audit.php:255
+#: includes/class-site-audit.php:295
 #, php-format
 msgid "%1$d with problems, %2$d to improve, %3$d good."
 msgstr ""
 
 #. translators: %d: number of addresses.
-#: includes/class-site-audit.php:215
+#: includes/class-site-audit.php:273
 #, php-format
 msgid "%d missing address to redirect or handle."
 msgid_plural "%d missing addresses to redirect or handle."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-site-audit.php:216
+#: includes/class-site-audit.php:274
 msgid "No missing address to handle."
 msgstr ""
 
 #. translators: %d: number of images.
-#: includes/class-site-audit.php:228
+#: includes/class-site-audit.php:286
 #, php-format
 msgid "%d image of the media library has no alternative text."
 msgid_plural "%d images of the media library have no alternative text."
@@ -3097,29 +3364,29 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of terms.
-#: includes/class-site-audit.php:244
+#: includes/class-site-audit.php:302
 #, php-format
 msgid "%d not analyzed yet: scan the site."
 msgid_plural "%d not analyzed yet: scan the site."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-site-audit.php:251
+#: includes/class-site-audit.php:309
 msgid "Categories and tags"
 msgstr ""
 
 #. translators: %s: Search Console property.
-#: includes/class-site-audit.php:288
+#: includes/class-site-audit.php:346
 #, php-format
 msgid "Connected to the property %s."
 msgstr ""
 
-#: includes/class-site-audit.php:296
+#: includes/class-site-audit.php:354
 msgid "Google does not have the sitemap of the site: send it."
 msgstr ""
 
 #. translators: %d: number of errors.
-#: includes/class-site-audit.php:299
+#: includes/class-site-audit.php:357
 #, php-format
 msgid "Google found %d error in the sitemap: see its details in Search Console."
 msgid_plural "Google found %d errors in the sitemap: see their details in Search Console."
@@ -3127,21 +3394,69 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: date.
-#: includes/class-site-audit.php:302
+#: includes/class-site-audit.php:360
 #, php-format
 msgid "Sent to Google on %s."
 msgstr ""
 
-#: includes/class-site-audit.php:309
+#: includes/class-site-audit.php:367
 msgid "Sitemap at Google"
 msgstr ""
 
-#: includes/class-site-audit.php:314
+#: includes/class-site-audit.php:372
 msgid "Send again"
 msgstr ""
 
-#: includes/class-site-audit.php:314
+#: includes/class-site-audit.php:372
 msgid "Send"
+msgstr ""
+
+#: includes/class-site-audit.php:392
+msgid "PHP version"
+msgstr ""
+
+#. translators: 1: PHP version, 2: date.
+#: includes/class-site-audit.php:395
+#, php-format
+msgid "PHP %1$s no longer receives security fixes since %2$s, and the recent versions are faster: change it in the panel of your hosting."
+msgstr ""
+
+#. translators: %s: PHP version.
+#: includes/class-site-audit.php:397
+#, php-format
+msgid "PHP %s receives the security fixes."
+msgstr ""
+
+#: includes/class-site-audit.php:411
+msgid "Contents hidden from search engines"
+msgstr ""
+
+#: includes/class-site-audit.php:413
+msgid "No published content is hidden (noindex)."
+msgstr ""
+
+#. translators: 1: number of contents, 2: number per type (e.g. "Pages (3), Posts (1)").
+#: includes/class-site-audit.php:435
+#, php-format
+msgid "%1$d published content is hidden (noindex). Check that it is on purpose. %2$s"
+msgid_plural "%1$d published contents are hidden (noindex). Check that it is on purpose. %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-audit.php:468
+msgid "Last publication"
+msgstr ""
+
+#. translators: 1: number of days, 2: date.
+#: includes/class-site-audit.php:471
+#, php-format
+msgid "No post for %1$d days (the last one is of %2$s): publish regularly, or update the existing posts."
+msgstr ""
+
+#. translators: %s: date.
+#: includes/class-site-audit.php:473
+#, php-format
+msgid "Last post published on %s."
 msgstr ""
 
 #: includes/class-template-headings.php:136
@@ -3319,21 +3634,22 @@ msgstr ""
 msgid "Sent once by EO SEO, on %s. This alert can be turned off in EO SEO › Settings › Webmaster tools."
 msgstr ""
 
-#: includes/google/class-analytics.php:178
+#: includes/google/class-analytics.php:188
 msgid "Analytics is not available: check in Site Kit that it is connected and that your account has access to it."
 msgstr ""
 
-#: includes/google/class-analytics.php:181
+#: includes/google/class-analytics.php:191
 msgid "The Analytics figures are already being updated."
 msgstr ""
 
 #. translators: %s: error message of Site Kit.
-#: includes/google/class-analytics.php:334
+#: includes/google/class-analytics.php:344
 #, php-format
 msgid "Site Kit could not read Analytics: %s"
 msgstr ""
 
-#: includes/google/class-analytics.php:342
+#: includes/google/class-analytics.php:352
+#: includes/google/class-page-speed.php:152
 msgid "The answer of Site Kit could not be read."
 msgstr ""
 
@@ -3516,6 +3832,52 @@ msgstr ""
 
 #: includes/google/class-opportunities.php:480
 msgid "Google showed this page on no search: check that it is indexed, and that it answers a search people make."
+msgstr ""
+
+#: includes/google/class-page-speed.php:124
+msgid "The speed cannot be measured: check in Site Kit that PageSpeed Insights is connected and that your account has access to it."
+msgstr ""
+
+#. translators: %s: error message of Site Kit.
+#: includes/google/class-page-speed.php:151
+#, php-format
+msgid "Site Kit could not measure the speed: %s"
+msgstr ""
+
+#: includes/google/class-page-speed.php:228
+msgid "Mobile"
+msgstr ""
+
+#: includes/google/class-page-speed.php:229
+msgid "Computer"
+msgstr ""
+
+#: includes/google/class-page-speed.php:232
+msgid "Main content shown (LCP)"
+msgstr ""
+
+#: includes/google/class-page-speed.php:233
+msgid "Response to a click (INP)"
+msgstr ""
+
+#: includes/google/class-page-speed.php:234
+msgid "Visual stability (CLS)"
+msgstr ""
+
+#: includes/google/class-page-speed.php:235
+msgid "Blocking time (TBT)"
+msgstr ""
+
+#. translators: %s: number of seconds, with one decimal.
+#: includes/google/class-page-speed.php:297
+#, php-format
+msgid "%s s"
+msgstr ""
+
+#. translators: %s: number of milliseconds.
+#: includes/google/class-page-speed.php:299
+#, php-format
+msgid "%s ms"
 msgstr ""
 
 #: includes/google/class-search-console.php:164

@@ -264,6 +264,46 @@
 		refresh();
 	}
 
+	// Dashboard, speed of the home page: one device per request (up to a minute each), then only
+	// this card is replaced. Started by the button, or on its own when the measures are old.
+	const setUpSpeed = ( card ) => {
+		const button = card.querySelector( '[data-eo-seo-speed-measure]' );
+		if ( ! button ) {
+			return;
+		}
+		const status = card.querySelector( '[data-eo-seo-speed-status]' );
+		const measure = ( device ) => wp.apiFetch( { path: '/eo-seo/v1/page-speed', method: 'POST', data: { device } } );
+		const run = () => {
+			button.disabled = true;
+			status.textContent = __( 'Google is loading the home page on a mobile, then on a computer: up to two minutes. You can keep working on this page.', 'eo-seo' );
+			measure( 'mobile' )
+				.then( () => measure( 'desktop' ) )
+				.then( () => fetch( window.location.href, { credentials: 'same-origin' } ) )
+				.then( ( page ) => ( page.ok ? page.text() : '' ) )
+				.then( ( html ) => {
+					const fresh = html && new DOMParser().parseFromString( html, 'text/html' ).querySelector( '[data-eo-seo-speed]' );
+					if ( ! fresh ) {
+						throw new Error( __( 'Reload the page to see the measures.', 'eo-seo' ) );
+					}
+					const node = document.adoptNode( fresh );
+					card.replaceWith( node );
+					node.removeAttribute( 'data-refresh' );
+					setUpSpeed( node );
+					wp.a11y.speak( __( 'Speed measured.', 'eo-seo' ) );
+				} )
+				.catch( ( error ) => {
+					button.disabled = false;
+					status.textContent = ( error && error.message ) || __( 'The speed could not be measured.', 'eo-seo' );
+				} );
+		};
+		button.hidden = false;
+		button.addEventListener( 'click', run );
+		if ( card.hasAttribute( 'data-refresh' ) ) {
+			run();
+		}
+	};
+	document.querySelectorAll( '[data-eo-seo-speed]' ).forEach( setUpSpeed );
+
 	// Dashboard, Google opportunities: one list per type, the filters show one.
 	document.querySelectorAll( '[data-eo-seo-opps]' ).forEach( ( card ) => {
 		// One page per list, the others behind "Show the N other pages". Without JavaScript: the whole list.

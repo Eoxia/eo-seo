@@ -23,7 +23,7 @@ EO SEO covers every important part of SEO without turning into a maze of setting
 
 = Per-page SEO indicator =
 
-A red, orange or green badge in the editor and in the content lists ("9/12 points OK"), with the points to fix: title and description (length, duplicates), focus keyphrase (title, address, introduction, competing pages), content length, headings, alternative texts, internal links, orphan pages, broken internal links, and a light readability review valid in every language (long sentences and paragraphs, text without subheadings).
+A red, orange or green badge in the editor and in the content lists ("9/12 points OK"), with the points to fix: title and description (length, duplicates), focus keyphrase (title, address, introduction, competing pages), content length, headings, alternative texts, internal links, orphan pages, broken internal links, and a light readability review valid in every language (long sentences and paragraphs, text without subheadings). Advice covers the share of the keyphrase in the text, the H2 headings, the images and the number of links.
 
 The checks are sorted into Google recommendations, good practices, readability and advice: advice is shown but never lowers the score. The badge is green from 80% of the points, red as soon as there is a serious error (empty page, duplicate title…), and a focus keyphrase is needed to reach green. No text is asked of the pages that show a list or a tool of the site (news, shop, cart, account). Categories, tags and other terms get their own indicator (thin archive, no introduction, no meta description, duplicate title). Checks that depend on other contents (duplicates, orphan pages) are refreshed by a scan of the site, every night and a few minutes after a change.
 
@@ -51,7 +51,9 @@ One JSON-LD graph: website, organization, local business or person (logo, addres
 
 = Dashboard =
 
-A review of the whole site with a link to fix each point: settings (visibility, permalinks, HTTPS, site icon, identity), indexing (robots.txt, sitemap, redirection from http to https, HTML of the home page, H1 headings of the templates), contents and terms by indicator level, 404 errors to handle and images without alternative text.
+A review of the whole site with a link to fix each point: settings (visibility, permalinks, HTTPS, site icon, identity), indexing (robots.txt, sitemap, redirection from http to https and between the addresses with and without www, HTML of the home page, chains of redirections, H1 headings of the templates), contents and terms by indicator level, 404 errors to handle, hidden contents, date of the last post and images without alternative text.
+
+With Site Kit by Google and the agreement of an administrator, the dashboard also shows the speed of the home page (PageSpeed Insights): score, figures of the real visitors and of a simulated visit, on mobile and on computer.
 
 = Alternative texts =
 
@@ -84,6 +86,8 @@ EO SEO stores no IP address. Without the Google connection, it makes no request 
 **Google (OAuth, Search Console API, Site Verification API).** Used only after an administrator saves a Google Cloud client and clicks "Connect with Google" in Settings › Webmaster tools. EO SEO then sends to Google: the client ID and secret, the authorization and refresh tokens, the address of the site and of its sitemap, and the search analytics queries (dates, pages). The tokens and the client secret are stored encrypted in the database of the site. "Disconnect" revokes the access at Google. 
 
 **Google Analytics (Data API), through Site Kit.** Used only after an administrator clicks "Use the Analytics figures". EO SEO asks the Site Kit plugin installed on the site, which sends the request to Google (dates, metrics, landing pages) with its own connection, at most once a day. "Stop using them" ends it and deletes the copy.
+
+**PageSpeed Insights, through Site Kit.** Used only after an administrator clicks "Measure the speed" on the dashboard. EO SEO asks Site Kit, which sends the address of the home page to Google with its own connection, on demand and at most once a week on its own. "Stop measuring" ends it and deletes the measures.
 
 Google [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy), [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy).
 

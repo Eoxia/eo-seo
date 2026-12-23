@@ -15,6 +15,22 @@ defined( 'ABSPATH' ) || exit;
 final class Site_Audit {
 
 	/**
+	 * Last day of the security fixes of each version of PHP (php.net/supported-versions).
+	 */
+	private const PHP_END = array(
+		'8.1' => '2025-12-31',
+		'8.2' => '2026-12-31',
+		'8.3' => '2027-12-31',
+		'8.4' => '2028-12-31',
+		'8.5' => '2029-12-31',
+	);
+
+	/**
+	 * Days without a new post before the review says it.
+	 */
+	private const FRESH_DAYS = 30;
+
+	/**
 	 * Runs the review.
 	 *
 	 * @return array<int, array{id: string, group: string, status: string, label: string, message: string, fix_url: string, view_url: string}>
@@ -82,6 +98,8 @@ final class Site_Audit {
 			'' !== $identity['name'] && $has_logo ? __( 'Name and logo of the organization are set.', 'eo-seo' ) : __( 'Set the name and the logo of the organization or person behind the site.', 'eo-seo' ),
 			Admin\Admin::page_url( 'eo-seo-settings', array( 'tab' => 'identity' ) )
 		);
+
+		$items[] = self::php_item();
 
 		$robots_file = Robots_File::exists();
 		if ( ! self::serves_robots_txt() ) {
@@ -160,6 +178,26 @@ final class Site_Audit {
 			);
 		}
 
+		$speed = Google\Page_Speed::report();
+		if ( $speed ) {
+			// Google mostly visits the mobile version: its score makes the status.
+			$main    = $speed['mobile'] ?? $speed['desktop'];
+			$items[] = self::item(
+				'page_speed',
+				'indexing',
+				array(
+					'good'    => 'good',
+					'improve' => 'warning',
+					'problem' => 'error',
+				)[ $main['level'] ],
+				__( 'Speed of the home page', 'eo-seo' ),
+				implode( ', ', array_map( static fn( array $device ): string => $device['label'] . ' ' . $device['score'] . '/100', $speed ) ) . '. '
+					/* translators: %s: date. */
+					. sprintf( __( 'Measured on %s by Google PageSpeed Insights.', 'eo-seo' ), wp_date( get_option( 'date_format' ), $main['time'] ) ),
+				Admin\Admin::page_url( 'eo-seo' ) . '#eo-seo-speed'
+			);
+		}
+
 		$extra_h1 = self::template_extra_h1();
 		if ( null !== $extra_h1 ) {
 			$items[] = self::item(
@@ -174,6 +212,24 @@ final class Site_Audit {
 				admin_url( 'site-editor.php' )
 			);
 		}
+
+		$paths   = Redirections::broken_paths();
+		$loops   = count( $paths['loops'] );
+		$chains  = count( $paths['chains'] );
+		$items[] = self::item(
+			'redirection_paths',
+			'indexing',
+			$loops ? 'error' : ( $chains ? 'warning' : 'good' ),
+			__( 'Redirections in a chain', 'eo-seo' ),
+			$loops
+				/* translators: 1: number of redirections, 2: address. */
+				? sprintf( _n( '%1$d redirection goes round in circles, the page never shows: %2$s', '%1$d redirections go round in circles, the pages never show, e.g. %2$s', $loops, 'eo-seo' ), $loops, $paths['loops'][0] )
+				: ( $chains
+					/* translators: 1: number of redirections, 2: address. */
+					? sprintf( _n( '%1$d redirection leads to an address that is redirected too: %2$s. Send it straight to the final address.', '%1$d redirections lead to addresses that are redirected too, e.g. %2$s. Send them straight to the final address.', $chains, 'eo-seo' ), $chains, $paths['chains'][0] )
+					: __( 'Every redirection leads straight to its final address.', 'eo-seo' ) ),
+			Admin\Admin::page_url( 'eo-seo-redirections', $loops || $chains ? array( 's' => rawurlencode( $loops ? $paths['loops'][0] : $paths['chains'][0] ) ) : array() )
+		);
 
 		$conflicts = Compat::active_plugins();
 		$items[]   = self::item(
@@ -203,6 +259,8 @@ final class Site_Audit {
 			),
 			admin_url( 'edit.php?post_type=page&eo_seo_level=problem' )
 		);
+
+		$items = array_merge( $items, self::noindex_items( (int) $levels[ Checks::LEVEL_NOINDEX ] ), self::freshness_items() );
 
 		$not_found = Not_Found_Log::count_new();
 		$items[]   = self::item(
@@ -315,6 +373,107 @@ final class Site_Audit {
 		);
 
 		return $items;
+	}
+
+	/**
+	 * Version of PHP: still receives security fixes?
+	 *
+	 * @return array<string, string>
+	 */
+	private static function php_item(): array {
+		$branch = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+		$end    = self::PHP_END[ $branch ] ?? '';
+		$old    = '' !== $end && strtotime( $end ) < time();
+
+		return self::item(
+			'php_version',
+			'settings',
+			$old ? 'warning' : 'good',
+			__( 'PHP version', 'eo-seo' ),
+			$old
+				/* translators: 1: PHP version, 2: date. */
+				? sprintf( __( 'PHP %1$s no longer receives security fixes since %2$s, and the recent versions are faster: change it in the panel of your hosting.', 'eo-seo' ), $branch, wp_date( get_option( 'date_format' ), strtotime( $end ) ) )
+				/* translators: %s: PHP version. */
+				: sprintf( __( 'PHP %s receives the security fixes.', 'eo-seo' ), $branch ),
+			$old ? admin_url( 'site-health.php' ) : ''
+		);
+	}
+
+	/**
+	 * Contents hidden from search engines, with the list to check: a page is easily left hidden after its launch.
+	 *
+	 * @param int $total Number of contents.
+	 * @return array<int, array<string, string>>
+	 */
+	private static function noindex_items( int $total ): array {
+		global $wpdb;
+
+		$label = __( 'Contents hidden from search engines', 'eo-seo' );
+		if ( ! $total ) {
+			return array( self::item( 'noindex_contents', 'contents', 'good', $label, __( 'No published content is hidden (noindex).', 'eo-seo' ), '' ) );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Dashboard only.
+		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.post_type, COUNT(*) AS total FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s AND m.meta_value = %s WHERE p.post_status = 'publish' GROUP BY p.post_type ORDER BY total DESC", Fields::STATUS_META, Checks::LEVEL_NOINDEX ) );
+		$types = Settings::post_types();
+		$parts = array();
+		$first = '';
+		foreach ( $rows as $row ) {
+			if ( isset( $types[ $row->post_type ] ) ) {
+				$first   = '' === $first ? $row->post_type : $first;
+				$parts[] = $types[ $row->post_type ]->labels->name . ' (' . number_format_i18n( (int) $row->total ) . ')';
+			}
+		}
+
+		return array(
+			self::item(
+				'noindex_contents',
+				'contents',
+				'good',
+				$label,
+				/* translators: 1: number of contents, 2: number per type (e.g. "Pages (3), Posts (1)"). */
+				sprintf( _n( '%1$d published content is hidden (noindex). Check that it is on purpose. %2$s', '%1$d published contents are hidden (noindex). Check that it is on purpose. %2$s', $total, 'eo-seo' ), $total, implode( ', ', $parts ) ),
+				'',
+				'' !== $first ? add_query_arg(
+					array(
+						'post_type'    => $first,
+						'eo_seo_level' => Checks::LEVEL_NOINDEX,
+					),
+					admin_url( 'edit.php' )
+				) : ''
+			),
+		);
+	}
+
+	/**
+	 * Date of the last post, on the sites that publish posts.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private static function freshness_items(): array {
+		$last = (string) get_lastpostdate( 'gmt', 'post' );
+		if ( '' === $last ) {
+			return array();
+		}
+
+		$time = (int) strtotime( $last . ' UTC' );
+		$days = max( 0, (int) floor( ( time() - $time ) / DAY_IN_SECONDS ) );
+		$old  = $days > self::FRESH_DAYS;
+
+		return array(
+			self::item(
+				'last_post',
+				'contents',
+				$old ? 'warning' : 'good',
+				__( 'Last publication', 'eo-seo' ),
+				$old
+					/* translators: 1: number of days, 2: date. */
+					? sprintf( __( 'No post for %1$d days (the last one is of %2$s): publish regularly, or update the existing posts.', 'eo-seo' ), $days, wp_date( get_option( 'date_format' ), $time ) )
+					/* translators: %s: date. */
+					: sprintf( __( 'Last post published on %s.', 'eo-seo' ), wp_date( get_option( 'date_format' ), $time ) ),
+				$old ? admin_url( 'post-new.php' ) : ''
+			),
+		);
 	}
 
 	/**

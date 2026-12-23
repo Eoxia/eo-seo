@@ -10,6 +10,7 @@ namespace EoSeo\Admin;
 use EoSeo\Google\Alert;
 use EoSeo\Google\Analytics;
 use EoSeo\Google\Connection;
+use EoSeo\Google\Page_Speed;
 use EoSeo\Google\Search_Console;
 use EoSeo\Google\Stats;
 
@@ -35,6 +36,7 @@ final class Google_Actions {
 		add_action( 'admin_post_eo_seo_google_sitemap', array( self::class, 'sitemap' ) );
 		add_action( 'admin_notices', array( self::class, 'lost_notice' ) );
 		add_action( 'admin_post_eo_seo_analytics', array( self::class, 'analytics' ) );
+		add_action( 'admin_post_eo_seo_page_speed', array( self::class, 'page_speed' ) );
 	}
 
 	/**
@@ -125,6 +127,24 @@ final class Google_Actions {
 		}
 
 		wp_safe_redirect( Admin::page_url( 'eo-seo-settings', array( 'tab' => 'webmaster' ) ) . '#eo-seo-analytics' );
+		exit;
+	}
+
+	/**
+	 * Measures the speed of the home page, or stops (the open dashboard runs the measures).
+	 */
+	public static function page_speed(): void {
+		self::check();
+		check_admin_referer( 'eo_seo_page_speed' );
+
+		if ( isset( $_POST['do'] ) && 'disable' === $_POST['do'] ) {
+			Page_Speed::disable();
+			Actions::notice( 'success', __( 'The speed is no longer measured, and the measures are deleted.', 'eo-seo' ) );
+		} else {
+			Page_Speed::enable();
+		}
+
+		wp_safe_redirect( Admin::page_url( 'eo-seo' ) . '#eo-seo-speed' );
 		exit;
 	}
 

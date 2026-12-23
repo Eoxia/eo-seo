@@ -267,4 +267,41 @@ final class RedirectionsTest extends TestCase {
 		$this->assertSame( 2, $result['saved'] );
 		$this->assertNotNull( Redirections::find( '/one' ) );
 	}
+
+	/**
+	 * Chains and circles already in the table (older versions, restored database).
+	 */
+	public function test_broken_paths(): void {
+		global $wpdb;
+
+		$targets = array(
+			'/a' => '/b/',
+			'/b' => '/c/',
+			'/x' => '/y/',
+			'/y' => '/x/',
+			'/z' => 'https://elsewhere.example/',
+		);
+		foreach ( array_keys( $targets ) as $source ) {
+			Redirections::save(
+				array(
+					'source' => $source,
+					'target' => '/final/',
+					'type'   => 301,
+				)
+			);
+		}
+		// Written straight in the table: save() would shorten the chains.
+		foreach ( $targets as $source => $target ) {
+			$wpdb->update( Redirections::table(), array( 'target' => $target ), array( 'source' => $source ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+
+		$this->assertSame(
+			array(
+				'chains' => array( '/a' ),
+				'loops'  => array( '/x', '/y' ),
+			),
+			Redirections::broken_paths()
+		);
+		$this->assertSame( 'error', array_column( \EoSeo\Site_Audit::run(), null, 'id' )['redirection_paths']['status'] );
+	}
 }

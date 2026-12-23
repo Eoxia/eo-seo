@@ -58,7 +58,7 @@ final class Abilities {
 		self::add(
 			'audit-site',
 			__( 'SEO review of the site', 'eo-seo' ),
-			'Site-wide SEO review by EO SEO, the SEO plugin of the site: settings, indexing, home page, contents and terms per indicator level, 404 errors to handle, images without alternative text, and whether Search Console figures are available (eo-seo/list-opportunities). Each item has a status (good, warning, error) and the admin page where a human fixes it. When EO SEO is active, prefer it to the older SEO audits of EO Tools (eo-tools/audit-site-seo, list-seo-issues): they do not know EO SEO and read their own 404 log.',
+			'Site-wide SEO review by EO SEO, the SEO plugin of the site: settings, indexing, home page, contents and terms per indicator level, 404 errors to handle, images without alternative text, speed of the home page (when measured), and whether Search Console figures are available (eo-seo/list-opportunities). Each item has a status (good, warning, error) and the admin page where a human fixes it. When EO SEO is active, prefer it to the older SEO audits of EO Tools (eo-tools/audit-site-seo, list-seo-issues): they do not know EO SEO and read their own 404 log.',
 			array(
 				'type'       => 'object',
 				'properties' => (object) array(),
@@ -403,6 +403,12 @@ final class Abilities {
 				'note'          => 'EO SEO logs the 404 errors since it was activated, without the vulnerability probes. Another plugin (EO Tools 404 module…) may keep an older log of its own: its figures differ.',
 			),
 			'google'            => Google\Report::availability() + array( 'details' => 'eo-seo/list-opportunities' ),
+			'page_speed'        => array(
+				'available' => (bool) Google\Page_Speed::report(),
+				'site_kit'  => Google\Page_Speed::status(),
+				'home_page' => Google\Page_Speed::report(),
+				'note'      => 'Home page only, measured by PageSpeed Insights through Site Kit, once an administrator turned it on in the EO SEO dashboard. "field": real visitors over 28 days, the figures Google uses; "lab": one simulated visit.',
+			),
 			'scan'              => Site_Scan::state(),
 		);
 	}

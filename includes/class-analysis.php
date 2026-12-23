@@ -213,6 +213,31 @@ final class Analysis {
 	}
 
 	/**
+	 * Number of times the focus keyphrase appears in the content, as whole words.
+	 */
+	public function count_keyword(): int {
+		$keyword = self::normalize( $this->keyword );
+
+		return '' === $keyword ? 0 : (int) preg_match_all( '/(?<![\p{L}\p{N}])' . preg_quote( $keyword, '/' ) . '(?![\p{L}\p{N}])/u', self::normalize( $this->text ) );
+	}
+
+	/**
+	 * Files of the content loaded with http:// while the site uses HTTPS. The files of the site
+	 * itself are left out when WordPress replaces their address on its own.
+	 *
+	 * @return string[] Addresses.
+	 */
+	public function insecure_files(): array {
+		if ( ! str_starts_with( home_url(), 'https://' ) || ! str_contains( $this->html, 'http://' ) ) {
+			return array();
+		}
+
+		preg_match_all( '/<(?:img|script|iframe|source|video|audio|embed)\b[^>]*?\ssrc\s*=\s*["\'](http:\/\/[^"\']+)/i', wp_replace_insecure_home_url( $this->html ), $matches );
+
+		return array_values( array_unique( $matches[1] ) );
+	}
+
+	/**
 	 * Number of words of a text (any language using spaces).
 	 *
 	 * @param string $text Plain text.

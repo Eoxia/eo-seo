@@ -108,17 +108,27 @@ final class Analytics {
 	 * @return string absent (no Site Kit), disconnected (Analytics not set up in it), denied (no access for this user) or ready.
 	 */
 	public static function status(): string {
+		return self::module_status( self::MODULE );
+	}
+
+	/**
+	 * What Site Kit allows the current user on one of its modules.
+	 *
+	 * @param string $module Module of Site Kit.
+	 * @return string absent, disconnected, denied or ready.
+	 */
+	public static function module_status( string $module ): string {
 		if ( ! defined( 'GOOGLESITEKIT_VERSION' ) ) {
 			return 'absent';
 		}
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Filter of Site Kit.
-		if ( ! apply_filters( 'googlesitekit_is_module_connected', false, self::MODULE ) ) {
+		if ( ! apply_filters( 'googlesitekit_is_module_connected', false, $module ) ) {
 			return 'disconnected';
 		}
 
 		// Own Google account connected to Site Kit, or Analytics shared with the role of the user.
 		// phpcs:disable WordPress.WP.Capabilities.Unknown -- Capabilities of Site Kit.
-		$can = current_user_can( 'googlesitekit_view_authenticated_dashboard' ) || current_user_can( 'googlesitekit_read_shared_module_data', self::MODULE );
+		$can = current_user_can( 'googlesitekit_view_authenticated_dashboard' ) || current_user_can( 'googlesitekit_read_shared_module_data', $module );
 		// phpcs:enable
 
 		return $can ? 'ready' : 'denied';

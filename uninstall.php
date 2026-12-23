@@ -37,7 +37,7 @@ function eo_seo_uninstall_site(): void {
 
 	wp_clear_scheduled_hook( 'eo_seo_gsc_sync' );
 
-	foreach ( array( 'eo_seo_google', 'eo_seo_analytics', 'eo_seo_gsc_sync', 'eo_seo_settings', 'eo_seo_db_version', 'eo_seo_redirections_count', 'eo_seo_scan', 'eo_seo_home_check', 'eo_seo_settings_log', 'eo_seo_robots_backup', 'eo_seo_installed' ) as $option ) {
+	foreach ( array( 'eo_seo_google', 'eo_seo_analytics', 'eo_seo_page_speed', 'eo_seo_gsc_sync', 'eo_seo_settings', 'eo_seo_db_version', 'eo_seo_redirections_count', 'eo_seo_scan', 'eo_seo_home_check', 'eo_seo_settings_log', 'eo_seo_robots_backup', 'eo_seo_installed' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_transient( 'eo_seo_404_count' );
