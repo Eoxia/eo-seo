@@ -25,6 +25,7 @@ final class Settings {
 		'identity'   => array( 'identity' ),
 		'social'     => array( 'default_og_image', 'x_username', 'profiles', 'same_as' ),
 		'webmaster'  => array( 'verification', 'google_alert' ),
+		'report'     => array( 'report' ),
 		'tools'      => array( 'not_found_retention', 'gsc_retention', 'delete_data' ),
 	);
 
@@ -327,6 +328,13 @@ final class Settings {
 			),
 			'verification'        => array_fill_keys( array_keys( self::verification_tools() ), '' ),
 			'google_alert'        => true,
+			'report'              => array(
+				'frequency'  => 'off',
+				'search'     => true,
+				'analytics'  => true,
+				'actions'    => true,
+				'recipients' => '',
+			),
 			'not_found_retention' => 90,
 			'gsc_retention'       => 180,
 			'delete_data'         => false,
@@ -507,8 +515,8 @@ final class Settings {
 		$next    = $current;
 
 		foreach ( $changes as $key => $value ) {
-			if ( ! array_key_exists( $key, $current ) || in_array( $key, array( 'delete_data' ), true ) ) {
-				continue; // Unknown keys, and the deletion of the data at uninstallation (human only).
+			if ( ! array_key_exists( $key, $current ) || in_array( $key, array( 'delete_data', 'report' ), true ) ) {
+				continue; // Unknown keys, the deletion of the data at uninstallation and who gets the reports by email (human only).
 			}
 			// Partial nested values: the missing sub-keys keep their current value.
 			if ( is_array( $value ) && is_array( $current[ $key ] ) && ! array_is_list( $current[ $key ] ) ) {
@@ -764,6 +772,17 @@ final class Settings {
 					$clean[ $name ] = ! empty( $value[ $name ] );
 				}
 				return $clean;
+
+			case 'report':
+				$value  = (array) $value;
+				$emails = array_filter( array_map( 'sanitize_email', (array) preg_split( '/[\s,;]+/', (string) ( $value['recipients'] ?? '' ) ) ) );
+				return array(
+					'frequency'  => in_array( $value['frequency'] ?? '', Periodic_Report::FREQUENCIES, true ) ? $value['frequency'] : 'off',
+					'search'     => ! empty( $value['search'] ),
+					'analytics'  => ! empty( $value['analytics'] ),
+					'actions'    => ! empty( $value['actions'] ),
+					'recipients' => implode( ', ', array_unique( $emails ) ),
+				);
 
 			case 'noindex_search':
 			case 'noindex_date':

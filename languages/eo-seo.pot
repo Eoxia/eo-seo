@@ -96,11 +96,12 @@ msgstr ""
 
 #: admin/class-actions.php:288
 #: admin/class-google-actions.php:289
+#: admin/class-report-page.php:62
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: admin/class-admin.php:92
-#: admin/class-admin.php:92
+#: admin/class-admin.php:93
+#: admin/class-admin.php:93
 #: admin/class-metabox.php:54
 #: admin/class-metabox.php:60
 #: admin/views/partials/header.php:19
@@ -108,46 +109,46 @@ msgstr ""
 msgid "EO SEO"
 msgstr ""
 
-#: admin/class-admin.php:93
+#: admin/class-admin.php:94
 #: admin/views/dashboard.php:26
 msgid "SEO dashboard"
 msgstr ""
 
-#: admin/class-admin.php:93
+#: admin/class-admin.php:94
 #: admin/class-ui.php:29
 msgid "Dashboard"
 msgstr ""
 
-#: admin/class-admin.php:94
+#: admin/class-admin.php:95
 #: admin/views/settings.php:24
 msgid "SEO settings"
 msgstr ""
 
-#: admin/class-admin.php:94
+#: admin/class-admin.php:95
 #: admin/class-dashboard-page.php:33
 #: admin/class-ui.php:33
 #: blocks/breadcrumbs/index.js:21
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin.php:96
-#: admin/class-admin.php:96
+#: admin/class-admin.php:97
+#: admin/class-admin.php:97
 #: admin/class-media-alt.php:140
 #: admin/class-media-alt.php:140
 #: admin/class-ui.php:37
 msgid "Image ALT"
 msgstr ""
 
-#: admin/class-admin.php:97
-#: admin/class-admin.php:97
+#: admin/class-admin.php:98
+#: admin/class-admin.php:98
 #: admin/class-ui.php:42
 #: admin/views/redirections.php:21
 #: includes/class-proposals.php:632
 msgid "Redirections"
 msgstr ""
 
-#: admin/class-admin.php:98
-#: admin/class-admin.php:98
+#: admin/class-admin.php:99
+#: admin/class-admin.php:99
 #: admin/class-ui.php:46
 #: admin/views/not-found.php:21
 #: admin/views/proposals.php:47
@@ -157,20 +158,31 @@ msgstr ""
 msgid "404 errors"
 msgstr ""
 
-#: admin/class-admin.php:103
-#: admin/class-ui.php:54
+#: admin/class-admin.php:101
+#: admin/views/reports.php:25
+msgid "SEO reports"
+msgstr ""
+
+#: admin/class-admin.php:101
+#: admin/class-ui.php:50
+#: admin/views/reports.php:54
+msgid "Reports"
+msgstr ""
+
+#: admin/class-admin.php:106
+#: admin/class-ui.php:58
 msgid "Proposals"
 msgstr ""
 
-#: admin/class-admin.php:105
-#: admin/class-admin.php:112
+#: admin/class-admin.php:108
+#: admin/class-admin.php:115
 #: admin/views/proposals.php:18
 #: includes/class-proposals.php:51
 msgid "SEO proposals"
 msgstr ""
 
 #. translators: %s: plugin names.
-#: admin/class-admin.php:177
+#: admin/class-admin.php:180
 #, php-format
 msgid "%s is active: EO SEO adds nothing on the front (tags, sitemap, robots.txt, structured data) and hides its editor panel. Redirections and the 404 log keep working."
 msgstr ""
@@ -188,21 +200,25 @@ msgstr ""
 #: admin/class-dashboard-page.php:126
 #: assets/js/editor.js:411
 #: assets/js/editor.js:411
+#: includes/class-periodic-report.php:455
 msgid "Visits"
 msgstr ""
 
 #: admin/class-dashboard-page.php:127
 #: assets/js/editor.js:412
+#: includes/class-periodic-report.php:456
 msgid "Engaged visits"
 msgstr ""
 
 #: admin/class-dashboard-page.php:128
 #: assets/js/editor.js:413
+#: includes/class-periodic-report.php:457
 msgid "Average duration"
 msgstr ""
 
 #: admin/class-dashboard-page.php:129
 #: assets/js/editor.js:414
+#: includes/class-periodic-report.php:458
 msgid "Key events"
 msgstr ""
 
@@ -214,6 +230,8 @@ msgstr ""
 #: assets/js/editor.js:502
 #: assets/js/editor.js:502
 #: assets/js/editor.js:561
+#: includes/class-periodic-report.php:398
+#: includes/class-periodic-report.php:406
 msgid "Clicks"
 msgstr ""
 
@@ -223,6 +241,8 @@ msgstr ""
 #: assets/js/editor.js:503
 #: assets/js/editor.js:503
 #: assets/js/editor.js:562
+#: includes/class-periodic-report.php:399
+#: includes/class-periodic-report.php:406
 msgid "Impressions"
 msgstr ""
 
@@ -230,6 +250,7 @@ msgstr ""
 #: admin/class-google-column.php:145
 #: admin/views/settings-google.php:141
 #: assets/js/editor.js:504
+#: includes/class-periodic-report.php:400
 msgid "Click-through rate"
 msgstr ""
 
@@ -238,6 +259,7 @@ msgstr ""
 #: admin/views/settings-google.php:145
 #: assets/js/editor.js:505
 #: assets/js/editor.js:505
+#: includes/class-periodic-report.php:401
 msgid "Average position"
 msgstr ""
 
@@ -486,6 +508,40 @@ msgstr ""
 msgid "Import"
 msgstr ""
 
+#: admin/class-report-page.php:33
+msgid "No automatic report"
+msgstr ""
+
+#: admin/class-report-page.php:34
+msgid "Every week"
+msgstr ""
+
+#: admin/class-report-page.php:35
+msgid "Every month"
+msgstr ""
+
+#: admin/class-report-page.php:36
+msgid "Every quarter"
+msgstr ""
+
+#: admin/class-report-page.php:71
+msgid "Report written. It was not sent by email."
+msgstr ""
+
+#: admin/class-report-page.php:75
+msgid "Report deleted."
+msgstr ""
+
+#. translators: %s: email addresses.
+#: admin/class-report-page.php:80
+#, php-format
+msgid "Report sent to %s."
+msgstr ""
+
+#: admin/class-report-page.php:82
+msgid "The email could not be sent: check that the site can send emails."
+msgstr ""
+
 #: admin/class-settings-page.php:36
 msgid "Search appearance"
 msgstr ""
@@ -524,34 +580,43 @@ msgid "Google, Bing, Ahrefs, Pinterest…"
 msgstr ""
 
 #: admin/class-settings-page.php:56
-msgid "Tools"
+#: admin/views/settings-report.php:18
+msgid "Periodic report"
 msgstr ""
 
 #: admin/class-settings-page.php:57
+msgid "Summary by email, frequency, recipients"
+msgstr ""
+
+#: admin/class-settings-page.php:60
+msgid "Tools"
+msgstr ""
+
+#: admin/class-settings-page.php:61
 msgid "404 log, Google figures, uninstallation"
 msgstr ""
 
-#: admin/class-settings-page.php:156
+#: admin/class-settings-page.php:160
 #: includes/class-home-check.php:257
 #: includes/class-site-audit.php:161
 msgid "Home page"
 msgstr ""
 
 #. translators: %s: post type name.
-#: admin/class-settings-page.php:162
+#: admin/class-settings-page.php:166
 #, php-format
 msgid "Archive of %s"
 msgstr ""
 
-#: admin/class-settings-page.php:169
+#: admin/class-settings-page.php:173
 msgid "Author archives"
 msgstr ""
 
-#: admin/class-settings-page.php:170
+#: admin/class-settings-page.php:174
 msgid "Date archives"
 msgstr ""
 
-#: admin/class-settings-page.php:171
+#: admin/class-settings-page.php:175
 msgid "Search results"
 msgstr ""
 
@@ -786,6 +851,7 @@ msgid "Last view"
 msgstr ""
 
 #: admin/views/not-found.php:57
+#: includes/class-periodic-report.php:488
 msgid "Action"
 msgstr ""
 
@@ -837,6 +903,7 @@ msgid "A deletion cannot be undone."
 msgstr ""
 
 #: admin/views/partials/google-analytics.php:18
+#: includes/class-periodic-report.php:443
 msgid "Once on the site (Google Analytics)"
 msgstr ""
 
@@ -1176,7 +1243,58 @@ msgid "The old addresses will answer \"page not found\" again."
 msgstr ""
 
 #: admin/views/redirections.php:123
+#: admin/views/reports.php:96
 msgid "Confirm the deletion"
+msgstr ""
+
+#: admin/views/report-email.php:62
+msgid "See the report in the administration of the site"
+msgstr ""
+
+#: admin/views/report-email.php:63
+msgid "Sent by EO SEO. The frequency, the content and the recipients are set in EO SEO › Settings › Periodic report."
+msgstr ""
+
+#: admin/views/reports.php:25
+msgid "The figures of Google and the actions made on the site, period after period."
+msgstr ""
+
+#. translators: %s: email addresses.
+#: admin/views/reports.php:35
+#, php-format
+msgid "Written and sent to %s a few days after the end of each period, once Google has given its last figures."
+msgstr ""
+
+#: admin/views/reports.php:36
+msgid "No report is written on its own: choose a frequency in the settings."
+msgstr ""
+
+#: admin/views/reports.php:39
+msgid "Settings of the report"
+msgstr ""
+
+#: admin/views/reports.php:46
+msgid "Write a report now"
+msgstr ""
+
+#: admin/views/reports.php:51
+msgid "No report yet."
+msgstr ""
+
+#. translators: %s: date and time.
+#: admin/views/reports.php:71
+#, php-format
+msgid "Sent by email on %s."
+msgstr ""
+
+#. translators: %s: email addresses.
+#: admin/views/reports.php:85
+#, php-format
+msgid "Send to %s"
+msgstr ""
+
+#: admin/views/reports.php:90
+msgid "Delete this report"
 msgstr ""
 
 #: admin/views/settings-analytics.php:18
@@ -1658,6 +1776,59 @@ msgstr ""
 msgid "When comments are split into pages (Settings › Discussion), pages 2, 3… repeat the content. Turned off (recommended), they are set to noindex."
 msgstr ""
 
+#: admin/views/settings-report.php:20
+msgid "A summary written a few days after the end of each period, sent by email and kept on the site (the last 24)."
+msgstr ""
+
+#: admin/views/settings-report.php:21
+msgid "See the reports"
+msgstr ""
+
+#: admin/views/settings-report.php:25
+msgid "Frequency"
+msgstr ""
+
+#: admin/views/settings-report.php:33
+msgid "Recipients"
+msgstr ""
+
+#: admin/views/settings-report.php:35
+msgid "Email addresses, separated by commas. Empty: the administration address of the site."
+msgstr ""
+
+#: admin/views/settings-report.php:41
+msgid "Content of the report"
+msgstr ""
+
+#: admin/views/settings-report.php:42
+msgid "The state of the contents and of the 404 errors is always there."
+msgstr ""
+
+#: admin/views/settings-report.php:45
+msgid "Search Console figures"
+msgstr ""
+
+#: admin/views/settings-report.php:45
+msgid "Clicks, impressions and position against the period before, best pages and searches."
+msgstr ""
+
+#: admin/views/settings-report.php:46
+msgid "Analytics figures"
+msgstr ""
+
+#: admin/views/settings-report.php:46
+msgid "Visits from the search engines, from the last copy: it is updated when a person who has access to Analytics opens EO SEO."
+msgstr ""
+
+#: admin/views/settings-report.php:47
+#: includes/class-periodic-report.php:470
+msgid "Actions on the site"
+msgstr ""
+
+#: admin/views/settings-report.php:47
+msgid "SEO fields changed, proposals of the AI applied, redirections created, 404 errors handled, with their author."
+msgstr ""
+
 #: admin/views/settings-robots.php:14
 msgid "Physical robots.txt file"
 msgstr ""
@@ -1988,10 +2159,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/js/editor.js:560
+#: includes/class-periodic-report.php:428
 msgid "Search"
 msgstr ""
 
 #: assets/js/editor.js:563
+#: includes/class-periodic-report.php:406
 msgid "Position"
 msgstr ""
 
@@ -2184,6 +2357,57 @@ msgstr ""
 #: includes/class-abilities.php:850
 msgid "You are not allowed to read this content."
 msgstr ""
+
+#: includes/class-activity-log.php:272
+msgid "Automatic"
+msgstr ""
+
+#. translators: %s: person who applied the proposal of the AI.
+#: includes/class-activity-log.php:275
+#, php-format
+msgid "%s, from the AI"
+msgstr ""
+
+#: includes/class-activity-log.php:281
+msgid "SEO fields changed"
+msgstr ""
+
+#: includes/class-activity-log.php:285
+msgid "Redirection created"
+msgstr ""
+
+#: includes/class-activity-log.php:286
+#: includes/class-proposals.php:569
+msgid "gone"
+msgstr ""
+
+#: includes/class-activity-log.php:289
+msgid "Redirections imported"
+msgstr ""
+
+#. translators: %d: number of redirections.
+#: includes/class-activity-log.php:291
+#, php-format
+msgid "%d redirection"
+msgid_plural "%d redirections"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-activity-log.php:294
+msgid "404 errors ignored"
+msgstr ""
+
+#: includes/class-activity-log.php:294
+msgid "404 errors handled"
+msgstr ""
+
+#. translators: %d: number of addresses.
+#: includes/class-activity-log.php:296
+#, php-format
+msgid "%d address"
+msgid_plural "%d addresses"
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: points, as "17/23".
 #: includes/class-admin-bar.php:119
@@ -2960,6 +3184,112 @@ msgstr ""
 msgid "%1$s answers with the HTTP code %2$d instead of 200."
 msgstr ""
 
+#. translators: 1: site name, 2: period, e.g. "SEO report from March 1 to March 31".
+#: includes/class-periodic-report.php:298
+#, php-format
+msgid "[%1$s] %2$s"
+msgstr ""
+
+#. translators: 1: first day, 2: last day.
+#: includes/class-periodic-report.php:327
+#, php-format
+msgid "SEO report from %1$s to %2$s"
+msgstr ""
+
+#: includes/class-periodic-report.php:361
+msgid "404 errors to handle"
+msgstr ""
+
+#: includes/class-periodic-report.php:363
+msgid "State of the site"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/class-periodic-report.php:365
+#, php-format
+msgid "Published contents by SEO level, on %s."
+msgstr ""
+
+#: includes/class-periodic-report.php:379
+msgid "In Google (Search Console)"
+msgstr ""
+
+#: includes/class-periodic-report.php:381
+msgid "No figure: the site is not connected to Search Console, or the first copy is not done yet."
+msgstr ""
+
+#: includes/class-periodic-report.php:388
+msgid "Compared with the period just before."
+msgstr ""
+
+#: includes/class-periodic-report.php:389
+msgid "No comparison yet: the site does not have the figures of the whole period before."
+msgstr ""
+
+#. translators: %s: date.
+#: includes/class-periodic-report.php:391
+#, php-format
+msgid "Figures known up to %s."
+msgstr ""
+
+#: includes/class-periodic-report.php:415
+msgid "Pages with the most clicks"
+msgstr ""
+
+#: includes/class-periodic-report.php:418
+msgid "Page"
+msgstr ""
+
+#: includes/class-periodic-report.php:424
+msgid "Searches with the most clicks"
+msgstr ""
+
+#. translators: 1: first day, 2: last day.
+#: includes/class-periodic-report.php:426
+#, php-format
+msgid "From %1$s to %2$s."
+msgstr ""
+
+#: includes/class-periodic-report.php:445
+msgid "No figure: turn on the Analytics figures of Site Kit in the settings of EO SEO, Webmaster tools tab."
+msgstr ""
+
+#. translators: 1: first day, 2: last day.
+#: includes/class-periodic-report.php:453
+#, php-format
+msgid "Visits from the search engines, last copy: from %1$s to %2$s, compared with the 28 days before."
+msgstr ""
+
+#: includes/class-periodic-report.php:472
+msgid "No SEO action noted over the period."
+msgstr ""
+
+#. translators: %d: number of actions.
+#: includes/class-periodic-report.php:482
+#, php-format
+msgid "%d action over the period."
+msgid_plural "%d actions over the period."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of actions.
+#: includes/class-periodic-report.php:485
+#, php-format
+msgid "The last %d are listed."
+msgstr ""
+
+#: includes/class-periodic-report.php:488
+msgid "Date"
+msgstr ""
+
+#: includes/class-periodic-report.php:488
+msgid "Detail"
+msgstr ""
+
+#: includes/class-periodic-report.php:488
+msgid "By"
+msgstr ""
+
 #: includes/class-proposals.php:52
 msgid "SEO proposal"
 msgstr ""
@@ -3031,10 +3361,6 @@ msgstr ""
 msgid "Mark these addresses as handled, without redirection:"
 msgstr ""
 
-#: includes/class-proposals.php:569
-msgid "gone"
-msgstr ""
-
 #. translators: %s: reason given by the AI.
 #: includes/class-proposals.php:576
 #, php-format
@@ -3092,7 +3418,7 @@ msgid "The redirection could not be saved."
 msgstr ""
 
 #. translators: 1: line number, 2: error message.
-#: includes/class-redirections.php:396
+#: includes/class-redirections.php:404
 #, php-format
 msgid "Line %1$d: %2$s"
 msgstr ""
@@ -3109,35 +3435,35 @@ msgstr ""
 msgid "The server does not let WordPress delete the robots.txt file (file permissions): nothing was changed. Delete it with the file manager of your hosting or by FTP."
 msgstr ""
 
-#: includes/class-settings.php:74
+#: includes/class-settings.php:75
 msgid "EO SEO settings."
 msgstr ""
 
-#: includes/class-settings.php:184
+#: includes/class-settings.php:185
 msgid "Performance of the site in Google, indexing, errors."
 msgstr ""
 
-#: includes/class-settings.php:191
+#: includes/class-settings.php:192
 msgid "Bing, and the search engines that use it (DuckDuckGo, Ecosia…)."
 msgstr ""
 
-#: includes/class-settings.php:198
+#: includes/class-settings.php:199
 msgid "Backlinks and SEO audit of the site, free for verified sites."
 msgstr ""
 
-#: includes/class-settings.php:205
+#: includes/class-settings.php:206
 msgid "Statistics and rich pins of the site on Pinterest."
 msgstr ""
 
-#: includes/class-settings.php:212
+#: includes/class-settings.php:213
 msgid "Advertising, and editing of the link previews on Facebook and Instagram."
 msgstr ""
 
-#: includes/class-settings.php:219
+#: includes/class-settings.php:220
 msgid "Search engine used in Russia and nearby countries."
 msgstr ""
 
-#: includes/class-settings.php:226
+#: includes/class-settings.php:227
 msgid "Search engine used in China."
 msgstr ""
 

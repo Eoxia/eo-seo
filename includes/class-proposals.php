@@ -444,7 +444,7 @@ final class Proposals {
 		}
 
 		if ( 'fields' === $item['kind'] ) {
-			Fields::save( $item['object_type'], (int) $item['object_id'], array_map( static fn( $c ) => $c['after'], $item['changes'] ) );
+			Activity_Log::from_ai( static fn() => Fields::save( $item['object_type'], (int) $item['object_id'], array_map( static fn( $c ) => $c['after'], $item['changes'] ) ) );
 			if ( 'post' === $item['object_type'] ) {
 				$post = get_post( (int) $item['object_id'] );
 				if ( $post ) {
@@ -452,11 +452,11 @@ final class Proposals {
 				}
 			}
 		} elseif ( 'not_found' === $item['kind'] ) {
-			Not_Found_Log::update_urls( $item['urls'], $item['status_after'] );
+			Activity_Log::from_ai( static fn() => Not_Found_Log::update_urls( $item['urls'], $item['status_after'] ) );
 		} else {
 			// Checked again: other redirections may have been created since.
 			$redirection = Redirections::validate( Url::source_url( $item['redirection']['source'] ), Url::target_url( (string) $item['redirection']['target'] ), (int) $item['redirection']['type'] );
-			$result      = is_wp_error( $redirection ) ? $redirection : Redirections::save( $redirection, 'ai' );
+			$result      = is_wp_error( $redirection ) ? $redirection : Activity_Log::from_ai( static fn() => Redirections::save( $redirection, 'ai' ) );
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}

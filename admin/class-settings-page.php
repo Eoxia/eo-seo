@@ -52,6 +52,10 @@ final class Settings_Page {
 				'label'       => __( 'Webmaster tools', 'eo-seo' ),
 				'description' => __( 'Google, Bing, Ahrefs, Pinterest…', 'eo-seo' ),
 			),
+			'report'     => array(
+				'label'       => __( 'Periodic report', 'eo-seo' ),
+				'description' => __( 'Summary by email, frequency, recipients', 'eo-seo' ),
+			),
 			'tools'      => array(
 				'label'       => __( 'Tools', 'eo-seo' ),
 				'description' => __( '404 log, Google figures, uninstallation', 'eo-seo' ),

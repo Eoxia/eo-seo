@@ -227,6 +227,8 @@
 }
 
 .eo-seo-columns-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 32px; }
+.eo-seo-report__table { overflow-x: auto; }
+.eo-seo-report__table td { overflow-wrap: anywhere; }
 .eo-seo-speed__devices { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
 .eo-seo-speed__score { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
 .eo-seo-speed__score strong { font-size: 24px; line-height: 1.2; }

@@ -46,6 +46,10 @@ final class Ui {
 				'label' => __( '404 errors', 'eo-seo' ),
 				'count' => Not_Found_Log::count_new(),
 			),
+			'eo-seo-report'       => array(
+				'label' => __( 'Reports', 'eo-seo' ),
+				'count' => 0,
+			),
 		);
 
 		$pending = Proposals::count_pending();

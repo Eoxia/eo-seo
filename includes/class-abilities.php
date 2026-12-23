@@ -193,7 +193,7 @@ final class Abilities {
 		self::add(
 			'update-settings',
 			__( 'Change EO SEO settings', 'eo-seo' ),
-			'Changes settings of EO SEO. Give only the keys to change; nested objects may be partial (e.g. {"templates": {"post_type:page": {"title": "%title% %sep% %sitename%"}}}). Read eo-seo/get-settings first. The old values are kept in a log shown in EO SEO › Settings › Tools. "delete_data" cannot be changed here.',
+			'Changes settings of EO SEO. Give only the keys to change; nested objects may be partial (e.g. {"templates": {"post_type:page": {"title": "%title% %sep% %sitename%"}}}). Read eo-seo/get-settings first. The old values are kept in a log shown in EO SEO › Settings › Tools. "delete_data" and "report" (periodic report by email) cannot be changed here.',
 			array(
 				'type'       => 'object',
 				'required'   => array( 'settings' ),
@@ -717,7 +717,7 @@ final class Abilities {
 		}
 
 		$fields = array_intersect_key( (array) ( $input['fields'] ?? array() ), Fields::all() );
-		Fields::save( 'post', $post->ID, $fields );
+		Activity_Log::from_ai( static fn() => Fields::save( 'post', $post->ID, $fields ) );
 		$result = Status::refresh( $post );
 
 		return array(

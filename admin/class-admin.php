@@ -36,6 +36,7 @@ final class Admin {
 
 		Actions::init();
 		Google_Actions::init();
+		Report_Page::init();
 		// Search Console figures: useful even next to another SEO plugin.
 		Google_Column::init();
 		Term_Fields::init();
@@ -96,6 +97,8 @@ final class Admin {
 		add_submenu_page( 'eo-seo', __( 'Image ALT', 'eo-seo' ), __( 'Image ALT', 'eo-seo' ), 'upload_files', Media_Alt::MENU_SLUG );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( 'Redirections', 'eo-seo' ), __( 'Redirections', 'eo-seo' ), 'manage_options', 'eo-seo-redirections', array( Redirections_Page::class, 'render' ) );
 		self::$screens[] = add_submenu_page( 'eo-seo', __( '404 errors', 'eo-seo' ), __( '404 errors', 'eo-seo' ) . $bubble, 'manage_options', 'eo-seo-404', array( Not_Found_Page::class, 'render' ) );
+
+		self::$screens[] = add_submenu_page( 'eo-seo', __( 'SEO reports', 'eo-seo' ), __( 'Reports', 'eo-seo' ), 'manage_options', 'eo-seo-report', array( Report_Page::class, 'render' ) );
 
 		// Shown only when there is something to validate.
 		$pending = Proposals::count_pending();

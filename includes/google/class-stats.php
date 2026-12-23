@@ -413,14 +413,98 @@ final class Stats {
 	 * @return array{clicks: int, impressions: int, ctr: float, position: float, days: int}
 	 */
 	public static function totals( int $post_id, string $start, string $end ): array {
+		return self::sums( $post_id, $start, $end );
+	}
+
+	/**
+	 * Totals of the whole site between two days.
+	 *
+	 * @param string $start First day.
+	 * @param string $end   Last day.
+	 * @return array{clicks: int, impressions: int, ctr: float, position: float, days: int}
+	 */
+	public static function site_totals( string $start, string $end ): array {
+		return self::sums( null, $start, $end );
+	}
+
+	/**
+	 * First day of the figures kept.
+	 *
+	 * @return string Empty when there is none.
+	 */
+	public static function first_day(): string {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
+		return (string) $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(day) FROM %i', self::pages_table() ) );
+	}
+
+	/**
+	 * Pages with the most clicks between two days.
+	 *
+	 * @param string $start First day.
+	 * @param string $end   Last day.
+	 * @param int    $limit Rows.
+	 * @return array<int, array{url: string, clicks: int, impressions: int, ctr: float, position: float}>
+	 */
+	public static function top_pages( string $start, string $end, int $limit ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT MAX(url) AS url, SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) / GREATEST(SUM(impressions), 1) AS position FROM %i WHERE day BETWEEN %s AND %s GROUP BY url_hash ORDER BY clicks DESC, impressions DESC LIMIT %d',
+				self::pages_table(),
+				$start,
+				$end,
+				$limit
+			),
+			ARRAY_A
+		);
+
+		return array_map( static fn( array $row ): array => array( 'url' => (string) $row['url'] ) + self::format_row( $row ), (array) $rows );
+	}
+
+	/**
+	 * Searches of the site with the most clicks, over the days of the copy of the searches.
+	 *
+	 * @param int $limit Rows.
+	 * @return array<int, array{query: string, clicks: int, impressions: int, ctr: float, position: float}>
+	 */
+	public static function top_queries( int $limit ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT MAX(query) AS query, SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) / GREATEST(SUM(impressions), 1) AS position FROM %i GROUP BY query_hash ORDER BY clicks DESC, impressions DESC LIMIT %d',
+				self::queries_table(),
+				$limit
+			),
+			ARRAY_A
+		);
+
+		return array_map( array( self::class, 'format_row' ), (array) $rows );
+	}
+
+	/**
+	 * Totals of a content or of the site between two days.
+	 *
+	 * @param int|null $post_id Content, null for the site (0: addresses that are not a content).
+	 * @param string   $start   First day.
+	 * @param string   $end     Last day.
+	 * @return array{clicks: int, impressions: int, ctr: float, position: float, days: int}
+	 */
+	private static function sums( ?int $post_id, string $start, string $end ): array {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) AS weighted, COUNT(DISTINCT day) AS days FROM %i WHERE post_id = %d AND day BETWEEN %s AND %s',
+				'SELECT SUM(clicks) AS clicks, SUM(impressions) AS impressions, SUM(position * impressions) AS weighted, COUNT(DISTINCT day) AS days FROM %i WHERE ( %d = 1 OR post_id = %d ) AND day BETWEEN %s AND %s',
 				self::pages_table(),
-				$post_id,
+				null === $post_id ? 1 : 0,
+				(int) $post_id,
 				$start,
 				$end
 			),

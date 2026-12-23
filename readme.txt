@@ -55,6 +55,10 @@ A review of the whole site with a link to fix each point: settings (visibility, 
 
 With Site Kit by Google and the agreement of an administrator, the dashboard also shows the speed of the home page (PageSpeed Insights): score, figures of the real visitors and of a simulated visit, on mobile and on computer.
 
+= Periodic report =
+
+Every week, month or quarter, as you choose, a report brings together the Search Console figures against the period before, the Analytics figures, the actions made on the site (SEO fields changed, proposals applied, redirections, 404 errors handled) and the state of the contents. It is kept in EO SEO › Reports and sent by email to the people of your choice. Off by default; a report can also be written on demand.
+
 = Alternative texts =
 
 The images without alternative text are listed in the media library, where the text is typed in place. When the text of an image is empty in a content but filled in the media library, visitors and search engines get the one of the media library; the content itself is not changed. A decorative image can be marked as such: its text stays empty and it is no longer reported.

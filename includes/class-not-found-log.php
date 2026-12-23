@@ -161,6 +161,14 @@ final class Not_Found_Log {
 		}
 		delete_transient( self::COUNT_TRANSIENT );
 
+		/**
+		 * Fires after addresses of the 404 log changed status.
+		 *
+		 * @param int    $changed Number of addresses.
+		 * @param string $status  new, done, ignored or delete.
+		 */
+		do_action( 'eo_seo_not_found_updated', $changed, $status );
+
 		return $changed;
 	}
 
@@ -184,6 +192,9 @@ final class Not_Found_Log {
 			: $wpdb->query( $wpdb->prepare( 'UPDATE %i SET status = %s WHERE status = %s', self::table(), $status, $from ) );
 		// phpcs:enable
 		delete_transient( self::COUNT_TRANSIENT );
+
+		/** This action is documented in includes/class-not-found-log.php */
+		do_action( 'eo_seo_not_found_updated', (int) $changed, $status );
 
 		return (int) $changed;
 	}
@@ -230,6 +241,9 @@ final class Not_Found_Log {
 			$changed += (int) $wpdb->query( $wpdb->prepare( "UPDATE %i SET status = %s WHERE url_hash IN ( $in )", array_merge( array( self::table(), $status ), $chunk ) ) );
 		}
 		delete_transient( self::COUNT_TRANSIENT );
+
+		/** This action is documented in includes/class-not-found-log.php */
+		do_action( 'eo_seo_not_found_updated', $changed, $status );
 
 		return $changed;
 	}

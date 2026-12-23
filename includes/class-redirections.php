@@ -267,6 +267,14 @@ final class Redirections {
 		Not_Found_Log::mark_done( $redirection['source'] );
 		self::refresh_count();
 
+		/**
+		 * Fires after a redirection was saved.
+		 *
+		 * @param array<string, mixed> $redirection Source, target and type.
+		 * @param string               $origin      manual, 404, slug, ai or import.
+		 */
+		do_action( 'eo_seo_redirection_saved', $redirection, $origin );
+
 		return true;
 	}
 

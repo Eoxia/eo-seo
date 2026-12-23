@@ -28,6 +28,7 @@ final class Plugin {
 		Redirections::init();
 		Not_Found_Log::init();
 		Proposals::init();
+		Activity_Log::init();
 		Abilities::init();
 		Rest::init();
 		Breadcrumbs::init();
@@ -65,5 +66,7 @@ final class Plugin {
 		}
 		// Access already lost, but the email could not be sent.
 		Google\Alert::send();
+		// After the copy of the figures, which it reads.
+		Periodic_Report::run();
 	}
 }
