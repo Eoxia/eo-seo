@@ -3,7 +3,7 @@
  * the address section of a local business. No dependency besides wp.media and wp.i18n.
  */
 ( function () {
-	const { __, sprintf } = wp.i18n;
+	const { __, _n, sprintf } = wp.i18n;
 
 	// Media picker.
 	document.querySelectorAll( '[data-eo-seo-media]' ).forEach( ( field ) => {
@@ -236,6 +236,33 @@
 			} );
 		} );
 	} );
+
+	// Bulk actions of a table: "select all", number of ticked rows. Without JavaScript: the boxes one by one.
+	const bulk = document.querySelector( '[data-eo-seo-bulk]' );
+	if ( bulk ) {
+		const all = document.querySelector( '[data-eo-seo-bulk-all]' );
+		const items = [ ...document.querySelectorAll( '[data-eo-seo-bulk-item]' ) ];
+		const count = bulk.querySelector( '[data-eo-seo-bulk-count]' );
+		const submit = bulk.querySelector( '[data-eo-seo-bulk-submit]' );
+		const refresh = () => {
+			const ticked = items.filter( ( item ) => item.checked ).length;
+			all.checked = ticked > 0 && ticked === items.length;
+			all.indeterminate = ticked > 0 && ticked < items.length;
+			submit.disabled = ! ticked;
+			count.textContent = ticked
+				/* translators: %d: number of ticked rows. */
+				? sprintf( _n( '%d ticked', '%d ticked', ticked, 'eo-seo' ), ticked )
+				: '';
+		};
+		all.addEventListener( 'change', () => {
+			items.forEach( ( item ) => {
+				item.checked = all.checked;
+			} );
+			refresh();
+		} );
+		items.forEach( ( item ) => item.addEventListener( 'change', refresh ) );
+		refresh();
+	}
 
 	// Dashboard, Google opportunities: one list per type, the filters show one.
 	document.querySelectorAll( '[data-eo-seo-opps]' ).forEach( ( card ) => {

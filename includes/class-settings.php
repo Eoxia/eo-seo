@@ -21,7 +21,7 @@ final class Settings {
 	 */
 	public const TABS = array(
 		'appearance' => array( 'separator', 'templates' ),
-		'indexing'   => array( 'index', 'noindex_search', 'noindex_date', 'author_archives', 'robots_rules', 'cleanup' ),
+		'indexing'   => array( 'index', 'noindex_search', 'noindex_date', 'author_archives', 'hide_noindex', 'robots_rules', 'cleanup' ),
 		'identity'   => array( 'identity' ),
 		'social'     => array( 'default_og_image', 'x_username', 'profiles', 'same_as' ),
 		'webmaster'  => array( 'verification', 'google_alert' ),
@@ -302,6 +302,7 @@ final class Settings {
 			'noindex_search'      => true,
 			'noindex_date'        => true,
 			'author_archives'     => true,
+			'hide_noindex'        => false,
 			'robots_rules'        => '',
 			'cleanup'             => array(
 				'extra_feeds'   => false,
@@ -376,6 +377,10 @@ final class Settings {
 				'author_archives'     => array(
 					'type'        => 'boolean',
 					'description' => 'false: author archives redirect to the home page.',
+				),
+				'hide_noindex'        => array(
+					'type'        => 'boolean',
+					'description' => 'true: contents set to noindex are left out of the main lists of the site (blog, categories, archives, internal search).',
 				),
 				'robots_rules'        => array(
 					'type'        => 'string',
@@ -764,6 +769,7 @@ final class Settings {
 			case 'noindex_date':
 			case 'author_archives':
 			case 'google_alert':
+			case 'hide_noindex':
 			case 'delete_data':
 				return ! empty( $value );
 

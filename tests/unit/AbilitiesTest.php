@@ -32,6 +32,7 @@ final class AbilitiesTest extends TestCase {
 			'eo-seo/update-draft-seo'     => 'write',
 			'eo-seo/propose-seo'          => 'sensitive',
 			'eo-seo/propose-redirections' => 'sensitive',
+			'eo-seo/propose-404'          => 'sensitive',
 			'eo-seo/update-settings'      => 'sensitive',
 		);
 	}

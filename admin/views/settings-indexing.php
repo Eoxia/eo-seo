@@ -48,6 +48,7 @@ use EoSeo\Admin\Ui;
 	Ui::toggle( $option . '[noindex_search]', (bool) $settings['noindex_search'], __( 'Show the internal search results', 'eo-seo' ), __( 'Turned off (recommended), they are set to noindex: these pages are endless and thin.', 'eo-seo' ), true );
 	Ui::toggle( $option . '[noindex_date]', (bool) $settings['noindex_date'], __( 'Show the date archives', 'eo-seo' ), __( 'Turned off (recommended), they are set to noindex: they repeat the contents of the categories.', 'eo-seo' ), true );
 	Ui::toggle( $option . '[author_archives]', (bool) $settings['author_archives'], __( 'Keep the author archives', 'eo-seo' ), __( 'Turned off, they redirect to the home page. Useful on a site with a single author.', 'eo-seo' ) );
+	Ui::toggle( $option . '[hide_noindex]', (bool) $settings['hide_noindex'], __( 'Show the contents set to noindex in the lists of the site', 'eo-seo' ), __( 'Turned off, they leave the blog, the categories, the archives and the internal search. Their own address, the menus and the other lists do not change.', 'eo-seo' ), true );
 	Ui::toggle( $option . '[attachment_pages]', (bool) get_option( 'wp_attachment_pages_enabled' ), __( 'Keep the attachment pages', 'eo-seo' ), __( 'Turned off (recommended), they redirect to the file.', 'eo-seo' ) );
 	?>
 </section>

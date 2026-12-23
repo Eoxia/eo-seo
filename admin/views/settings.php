@@ -15,6 +15,7 @@
  * @var array<string, string>  $contexts   Template contexts.
  * @var array<string, mixed>|null $google  Google connection (webmaster section only).
  * @var array<string, mixed>|null $analytics Analytics through Site Kit (webmaster section, when Site Kit is there).
+ * @var array<string, mixed>|null $robots    State of robots.txt (indexing section).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -50,6 +51,11 @@ defined( 'ABSPATH' ) || exit;
 					<button type="submit" class="eo-seo-button eo-seo-button--primary"><?php esc_html_e( 'Save the changes', 'eo-seo' ); ?></button>
 				</div>
 			</form>
+			<?php
+			if ( null !== $robots ) {
+				include EO_SEO_DIR . 'admin/views/settings-robots.php';
+			}
+			?>
 		</div>
 	</div>
 </div>

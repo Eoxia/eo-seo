@@ -7,12 +7,15 @@
 
 namespace EoSeo\Admin;
 
+use EoSeo\Compat;
 use EoSeo\Google\Alert;
 use EoSeo\Google\Analytics;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Search_Console;
 use EoSeo\Google\Stats;
+use EoSeo\Robots_File;
 use EoSeo\Settings;
+use EoSeo\Site_Audit;
 use EoSeo\Variables;
 
 defined( 'ABSPATH' ) || exit;
@@ -73,8 +76,25 @@ final class Settings_Page {
 		$contexts   = self::template_contexts( $post_types, $taxonomies );
 		$google     = 'webmaster' === $tab ? self::google() : null;
 		$analytics  = 'webmaster' === $tab ? self::analytics() : null;
+		// Another SEO plugin may serve robots.txt; from a sub-folder, WordPress does not.
+		$robots = 'indexing' === $tab && Site_Audit::serves_robots_txt() && ! Compat::has_conflict() ? self::robots() : null;
 
 		include EO_SEO_DIR . 'admin/views/settings.php';
+	}
+
+	/**
+	 * State of robots.txt, for the "Indexing" section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function robots(): array {
+		return array(
+			'file'       => Robots_File::exists(),
+			'served'     => Robots_File::served(),
+			'customized' => Robots_File::is_customized(),
+			'allowed'    => Robots_File::can_reset(),
+			'backups'    => Robots_File::backups(),
+		);
 	}
 
 	/**

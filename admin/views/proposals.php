@@ -43,6 +43,8 @@ $eo_seo_post = admin_url( 'admin-post.php' );
 								<strong>
 									<?php if ( 'fields' === $eo_seo_item['kind'] ) : ?>
 										<?php echo esc_html( $eo_seo_item['title'] ); ?>
+									<?php elseif ( 'not_found' === $eo_seo_item['kind'] ) : ?>
+										<?php esc_html_e( '404 errors', 'eo-seo' ); ?>
 									<?php else : ?>
 										<?php esc_html_e( 'Redirection', 'eo-seo' ); ?>
 									<?php endif; ?>

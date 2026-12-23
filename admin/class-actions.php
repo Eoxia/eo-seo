@@ -11,6 +11,7 @@ use EoSeo\Home_Check;
 use EoSeo\Not_Found_Log;
 use EoSeo\Proposals;
 use EoSeo\Redirections;
+use EoSeo\Robots_File;
 use EoSeo\Site_Scan;
 
 defined( 'ABSPATH' ) || exit;
@@ -30,6 +31,7 @@ final class Actions {
 		add_action( 'admin_post_eo_seo_redirections_export', array( self::class, 'redirections_export' ) );
 		add_action( 'admin_post_eo_seo_404', array( self::class, 'not_found' ) );
 		add_action( 'admin_post_eo_seo_proposal', array( self::class, 'proposal' ) );
+		add_action( 'admin_post_eo_seo_robots_reset', array( self::class, 'robots_reset' ) );
 		add_action( 'admin_post_eo_seo_scan_start', array( self::class, 'scan_start' ) );
 		add_action( 'admin_post_eo_seo_home_check', array( self::class, 'home_check' ) );
 	}
@@ -116,7 +118,8 @@ final class Actions {
 	}
 
 	/**
-	 * Marks 404 rows as handled, back to handle, or deletes them.
+	 * Marks 404 rows as handled, ignored, back to handle, deletes them, or redirects them to their
+	 * suggested destination: the ticked rows, or the whole list ("all").
 	 */
 	public static function not_found(): void {
 		self::check_capability( 'manage_options' );
@@ -124,8 +127,34 @@ final class Actions {
 
 		$ids    = isset( $_POST['ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ) : array();
 		$status = isset( $_POST['status'] ) ? sanitize_key( $_POST['status'] ) : '';
-		Not_Found_Log::update( $ids, $status );
-		self::notice( 'success', __( '404 log updated.', 'eo-seo' ) );
+
+		if ( 'redirect' === $status ) {
+			$result  = Not_Found_Log::redirect_suggested( $ids );
+			$message = sprintf(
+				/* translators: %d: number of redirections. */
+				esc_html( _n( '%d redirection created.', '%d redirections created.', $result['done'], 'eo-seo' ) ),
+				$result['done']
+			);
+			if ( $result['skipped'] ) {
+				/* translators: %d: number of addresses. */
+				$message .= ' ' . sprintf( esc_html( _n( '%d address without suggestion left to handle.', '%d addresses without suggestion left to handle.', $result['skipped'], 'eo-seo' ) ), $result['skipped'] );
+			}
+			if ( $result['errors'] ) {
+				$message .= '<br>' . implode( '<br>', array_map( 'esc_html', array_slice( $result['errors'], 0, 20 ) ) );
+			}
+			self::notice( $result['errors'] || ! $result['done'] ? 'warning' : 'success', $message );
+			self::back();
+		}
+
+		$changed = empty( $_POST['all'] )
+			? Not_Found_Log::update( $ids, $status )
+			: Not_Found_Log::update_all( isset( $_POST['from'] ) ? sanitize_key( $_POST['from'] ) : '', $status );
+		if ( $changed ) {
+			/* translators: %s: number of addresses. */
+			self::notice( 'success', esc_html( sprintf( _n( '404 log updated: %s address.', '404 log updated: %s addresses.', $changed, 'eo-seo' ), number_format_i18n( $changed ) ) ) );
+		} else {
+			self::notice( 'warning', esc_html__( 'Tick at least one address and choose an action.', 'eo-seo' ) );
+		}
 		self::back();
 	}
 
@@ -162,6 +191,24 @@ final class Actions {
 
 		self::notice( $errors ? 'warning' : 'success', $message );
 		self::back();
+	}
+
+	/**
+	 * Back to the default robots.txt.
+	 */
+	public static function robots_reset(): void {
+		self::check_capability( 'manage_options' );
+		check_admin_referer( 'eo_seo_robots_reset' );
+
+		$result = Robots_File::reset();
+		if ( is_wp_error( $result ) ) {
+			self::notice( 'error', esc_html( $result->get_error_message() ) );
+		} else {
+			self::notice( 'success', esc_html__( 'WordPress serves its default robots.txt again. A copy of the previous one is kept in this screen.', 'eo-seo' ) );
+		}
+
+		wp_safe_redirect( Admin::page_url( 'eo-seo-settings', array( 'tab' => 'indexing' ) ) . '#eo-seo-robots-file' );
+		exit;
 	}
 
 	/**

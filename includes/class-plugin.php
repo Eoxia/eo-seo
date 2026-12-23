@@ -39,6 +39,7 @@ final class Plugin {
 		if ( ! Compat::has_conflict() ) {
 			Frontend::init();
 			Sitemaps::init();
+			Noindex_Lists::init();
 			Schema::init();
 			Admin_Bar::init();
 		}

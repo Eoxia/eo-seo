@@ -170,11 +170,68 @@ final class Proposals {
 	}
 
 	/**
-	 * What a proposal is about: a content, a term or the source of a redirection.
+	 * Proposes to mark addresses of the 404 log as handled or ignored: one proposal for the whole
+	 * list. An address waiting in an older proposal of this kind leaves it.
+	 *
+	 * @param string[] $urls   Normalized addresses, in the log.
+	 * @param string   $status done or ignored.
+	 * @param string   $reason Why the AI proposes it.
+	 * @return array{id: int, replaced: int[]}|\WP_Error Replaced: older proposals with no address left.
+	 */
+	public static function propose_not_found( array $urls, string $status, string $reason = '' ): array|\WP_Error {
+		$urls = array_values( array_unique( $urls ) );
+		if ( ! $urls || ! in_array( $status, array( Not_Found_Log::STATUS_DONE, Not_Found_Log::STATUS_IGNORED ), true ) ) {
+			return new \WP_Error( 'eo_seo_no_change', __( 'No address to handle.', 'eo-seo' ) );
+		}
+
+		$waiting = self::pending( 'not_found' );
+		$id      = self::insert(
+			/* translators: %d: number of addresses. */
+			sprintf( _n( '%d 404 error', '%d 404 errors', count( $urls ), 'eo-seo' ), count( $urls ) ),
+			array(
+				'kind'         => 'not_found',
+				'status_after' => $status,
+				'urls'         => $urls,
+				'reason'       => sanitize_textarea_field( $reason ),
+			)
+		);
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+
+		$replaced = self::replaced( $id );
+		foreach ( $waiting as $old ) {
+			if ( in_array( $old['id'], $replaced, true ) ) {
+				continue; // Same list: already deleted.
+			}
+			$left = array_values( array_diff( $old['urls'], $urls ) );
+			if ( ! $left ) {
+				wp_delete_post( $old['id'], true );
+				$replaced[] = $old['id'];
+			} elseif ( count( $left ) < count( $old['urls'] ) ) {
+				$payload         = get_post_meta( $old['id'], self::PAYLOAD_META, true );
+				$payload['urls'] = $left;
+				update_post_meta( $old['id'], self::PAYLOAD_META, wp_slash( $payload ) );
+				update_post_meta( $old['id'], self::TARGET_META, self::target( $payload ) );
+			}
+		}
+
+		return array(
+			'id'       => $id,
+			'replaced' => $replaced,
+		);
+	}
+
+	/**
+	 * What a proposal is about: a content, a term, the source of a redirection or a list of 404 errors.
 	 *
 	 * @param array<string, mixed> $payload Data.
 	 */
 	private static function target( array $payload ): string {
+		if ( 'not_found' === $payload['kind'] ) {
+			return 'not_found:' . md5( implode( "\n", $payload['urls'] ) );
+		}
+
 		return 'fields' === $payload['kind']
 			? $payload['object_type'] . ':' . (int) $payload['object_id']
 			: 'redirection:' . md5( (string) $payload['redirection']['source'] );
@@ -285,7 +342,7 @@ final class Proposals {
 	/**
 	 * Pending proposals.
 	 *
-	 * @param string $kind fields, redirection or empty for all.
+	 * @param string $kind fields, redirection, not_found or empty for all.
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function pending( string $kind = '' ): array {
@@ -394,6 +451,8 @@ final class Proposals {
 					Status::refresh( $post );
 				}
 			}
+		} elseif ( 'not_found' === $item['kind'] ) {
+			Not_Found_Log::update_urls( $item['urls'], $item['status_after'] );
 		} else {
 			// Checked again: other redirections may have been created since.
 			$redirection = Redirections::validate( Url::source_url( $item['redirection']['source'] ), Url::target_url( (string) $item['redirection']['target'] ), (int) $item['redirection']['type'] );
@@ -439,7 +498,7 @@ final class Proposals {
 	 * @param array<string, mixed> $item Proposal.
 	 */
 	public static function can_apply( array $item ): bool {
-		if ( 'redirection' === $item['kind'] ) {
+		if ( in_array( $item['kind'], array( 'redirection', 'not_found' ), true ) ) {
 			return current_user_can( 'manage_options' );
 		}
 
@@ -492,6 +551,15 @@ final class Proposals {
 						'<ins>' . esc_html( self::display_value( $change['after'] ) ) . '</ins>'
 					)
 				);
+			}
+		} elseif ( 'not_found' === $item['kind'] ) {
+			$html = '<p>' . esc_html(
+				Not_Found_Log::STATUS_IGNORED === $item['status_after']
+					? __( 'Ignore these addresses, even when they are requested again:', 'eo-seo' )
+					: __( 'Mark these addresses as handled, without redirection:', 'eo-seo' )
+			) . '</p><ul>';
+			foreach ( $item['urls'] as $url ) {
+				$html .= '<li><code>' . esc_html( rawurldecode( $url ) ) . '</code></li>';
 			}
 		} else {
 			$redirection = $item['redirection'];
@@ -548,6 +616,15 @@ final class Proposals {
 			'provider'    => 'EO SEO',
 			'capability'  => 'edit_others_posts',
 			'items'       => $items( 'fields' ),
+			'apply'       => static fn( $id ) => self::apply( (int) $id ),
+			'reject'      => static fn( $id ) => self::reject( (int) $id ),
+		);
+		$types['eo-seo-404']          = array(
+			'label'       => __( '404 errors', 'eo-seo' ),
+			'description' => __( 'Addresses that need no redirection, marked as handled or ignored once validated.', 'eo-seo' ),
+			'provider'    => 'EO SEO',
+			'capability'  => 'manage_options',
+			'items'       => $items( 'not_found' ),
 			'apply'       => static fn( $id ) => self::apply( (int) $id ),
 			'reject'      => static fn( $id ) => self::reject( (int) $id ),
 		);

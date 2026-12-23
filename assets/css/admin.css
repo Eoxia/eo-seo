@@ -788,6 +788,19 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 .eo-seo-box__family:first-of-type { margin-top: 0; }
 .eo-seo-box__check--advice::before { background: #a7aaad; }
 
+/* ---------- Confirmation asked in the page (never a browser pop-up), copies ---------- */
+
+.eo-seo-table__check { width: 28px; }
+.eo-seo-card__note { margin: 0; padding: 12px 20px; }
+.eo-seo-card__foot .eo-seo-confirm { margin: 0; }
+.eo-seo-confirm { margin-top: 12px; }
+.eo-seo-confirm > summary { display: inline-flex; list-style: none; }
+.eo-seo-confirm > summary::-webkit-details-marker { display: none; }
+.eo-seo-confirm__panel { margin-top: 10px; padding: 12px 16px; border: 1px solid var(--eo-seo-border); border-radius: 8px; background: var(--eo-seo-subtle); }
+.eo-seo-confirm__panel p { margin: 0 0 12px; }
+.eo-seo-backup { margin: 8px 0; }
+.eo-seo-backup > summary { cursor: pointer; }
+
 /* ---------- Media library (list view): alternative texts ---------- */
 
 .fixed .column-eo_seo_alt { width: 30%; }

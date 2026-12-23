@@ -9,32 +9,56 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Domain: eo-seo\n"
 
-#: admin/class-actions.php:55
+#: admin/class-actions.php:57
 msgid "Redirection saved."
 msgstr "Redirection enregistrée."
 
-#: admin/class-actions.php:70
+#: admin/class-actions.php:72
 msgid "Redirections deleted."
 msgstr "Redirections supprimées."
 
-#: admin/class-actions.php:86
+#: admin/class-actions.php:88
 msgid "Choose a CSV file."
 msgstr "Choisissez un fichier CSV."
 
 #. translators: %d: number of redirections.
-#: admin/class-actions.php:93
+#: admin/class-actions.php:95
 #, php-format
 msgid "%d redirection imported."
 msgid_plural "%d redirections imported."
 msgstr[0] "%d redirection importée."
 msgstr[1] "%d redirections importées."
 
-#: admin/class-actions.php:128
-msgid "404 log updated."
-msgstr "Journal 404 mis à jour."
+#. translators: %d: number of redirections.
+#: admin/class-actions.php:135
+#, php-format
+msgid "%d redirection created."
+msgid_plural "%d redirections created."
+msgstr[0] "%d redirection créée."
+msgstr[1] "%d redirections créées."
+
+#. translators: %d: number of addresses.
+#: admin/class-actions.php:140
+#, php-format
+msgid "%d address without suggestion left to handle."
+msgid_plural "%d addresses without suggestion left to handle."
+msgstr[0] "%d adresse sans suggestion reste à traiter."
+msgstr[1] "%d adresses sans suggestion restent à traiter."
+
+#. translators: %s: number of addresses.
+#: admin/class-actions.php:154
+#, php-format
+msgid "404 log updated: %s address."
+msgid_plural "404 log updated: %s addresses."
+msgstr[0] "Journal 404 mis à jour : %s adresse."
+msgstr[1] "Journal 404 mis à jour : %s adresses."
+
+#: admin/class-actions.php:156
+msgid "Tick at least one address and choose an action."
+msgstr "Cochez au moins une adresse et choisissez une action."
 
 #. translators: %d: number of proposals.
-#: admin/class-actions.php:156
+#: admin/class-actions.php:185
 #, php-format
 msgid "%d proposal rejected."
 msgid_plural "%d proposals rejected."
@@ -42,30 +66,34 @@ msgstr[0] "%d proposition rejetée."
 msgstr[1] "%d propositions rejetées."
 
 #. translators: %d: number of proposals.
-#: admin/class-actions.php:158
+#: admin/class-actions.php:187
 #, php-format
 msgid "%d proposal applied."
 msgid_plural "%d proposals applied."
 msgstr[0] "%d proposition appliquée."
 msgstr[1] "%d propositions appliquées."
 
+#: admin/class-actions.php:207
+msgid "WordPress serves its default robots.txt again. A copy of the previous one is kept in this screen."
+msgstr "WordPress fournit de nouveau son robots.txt par défaut. Une copie du précédent est gardée sur cet écran."
+
 #. translators: %d: number of points to fix.
-#: admin/class-actions.php:181
+#: admin/class-actions.php:228
 #, php-format
 msgid "Home page checked: %d point to fix."
 msgid_plural "Home page checked: %d points to fix."
 msgstr[0] "Page d’accueil vérifiée : %d point à corriger."
 msgstr[1] "Page d’accueil vérifiée : %d points à corriger."
 
-#: admin/class-actions.php:182
+#: admin/class-actions.php:229
 msgid "Home page checked: everything is fine."
 msgstr "Page d’accueil vérifiée : tout est bon."
 
-#: admin/class-actions.php:196
+#: admin/class-actions.php:243
 msgid "The scan of the site is running in the background."
 msgstr "L’analyse du site tourne en arrière-plan."
 
-#: admin/class-actions.php:241
+#: admin/class-actions.php:288
 #: admin/class-google-actions.php:269
 msgid "You are not allowed to do this."
 msgstr "Vous n’avez pas le droit de faire cela."
@@ -90,7 +118,7 @@ msgid "Dashboard"
 msgstr "Tableau de bord"
 
 #: admin/class-admin.php:94
-#: admin/views/settings.php:23
+#: admin/views/settings.php:24
 msgid "SEO settings"
 msgstr "Réglages SEO"
 
@@ -113,15 +141,17 @@ msgstr "ALT images"
 #: admin/class-admin.php:97
 #: admin/class-ui.php:42
 #: admin/views/redirections.php:21
-#: includes/class-proposals.php:555
+#: includes/class-proposals.php:632
 msgid "Redirections"
 msgstr "Redirections"
 
 #: admin/class-admin.php:98
 #: admin/class-admin.php:98
 #: admin/class-ui.php:46
-#: admin/views/not-found.php:19
+#: admin/views/not-found.php:21
+#: admin/views/proposals.php:47
 #: includes/class-abilities.php:122
+#: includes/class-proposals.php:623
 #: includes/class-site-audit.php:212
 msgid "404 errors"
 msgstr "Erreurs 404"
@@ -145,7 +175,7 @@ msgid "%s is active: EO SEO adds nothing on the front (tags, sitemap, robots.txt
 msgstr "%s est actif : EO SEO n’ajoute rien sur le site (balises, plan de site, robots.txt, données structurées) et masque son panneau dans l’éditeur. Les redirections et le journal 404 continuent de fonctionner."
 
 #: admin/class-dashboard-page.php:33
-#: admin/class-settings-page.php:37
+#: admin/class-settings-page.php:40
 msgid "Indexing"
 msgstr "Indexation"
 
@@ -405,6 +435,30 @@ msgstr "Choisir une image"
 msgid "Remove"
 msgstr "Retirer"
 
+#: admin/class-not-found-page.php:55
+msgid "Redirect to the suggested address"
+msgstr "Rediriger vers l’adresse suggérée"
+
+#: admin/class-not-found-page.php:56
+#: admin/views/not-found.php:105
+msgid "Mark as handled"
+msgstr "Marquer comme traitée"
+
+#: admin/class-not-found-page.php:57
+#: admin/views/not-found.php:106
+msgid "Always ignore"
+msgstr "Toujours ignorer"
+
+#: admin/class-not-found-page.php:58
+#: admin/views/not-found.php:108
+msgid "Back to handle"
+msgstr "Remettre à traiter"
+
+#: admin/class-not-found-page.php:59
+#: admin/views/not-found.php:110
+msgid "Delete"
+msgstr "Supprimer"
+
 #: admin/class-redirections-page.php:39
 msgid "Manual"
 msgstr "Manuelle"
@@ -427,72 +481,72 @@ msgstr "Proposition de l’IA"
 msgid "Import"
 msgstr "Importer"
 
-#: admin/class-settings-page.php:33
+#: admin/class-settings-page.php:36
 msgid "Search appearance"
 msgstr "Apparence dans les moteurs"
 
-#: admin/class-settings-page.php:34
+#: admin/class-settings-page.php:37
 #: admin/views/settings-appearance.php:39
 msgid "Title and description templates"
 msgstr "Modèles de titre et de description"
 
-#: admin/class-settings-page.php:38
+#: admin/class-settings-page.php:41
 msgid "What search engines see, sitemap, robots.txt"
 msgstr "Ce que voient les moteurs, plan de site, robots.txt"
 
-#: admin/class-settings-page.php:41
+#: admin/class-settings-page.php:44
 msgid "Identity"
 msgstr "Identité"
 
-#: admin/class-settings-page.php:42
+#: admin/class-settings-page.php:45
 msgid "Organization, logo, address"
 msgstr "Organisation, logo, adresse"
 
-#: admin/class-settings-page.php:45
+#: admin/class-settings-page.php:48
 msgid "Social networks"
 msgstr "Réseaux sociaux"
 
-#: admin/class-settings-page.php:46
+#: admin/class-settings-page.php:49
 msgid "Accounts of the site, sharing image"
 msgstr "Comptes du site, image de partage"
 
-#: admin/class-settings-page.php:49
+#: admin/class-settings-page.php:52
 msgid "Webmaster tools"
 msgstr "Outils pour les webmasters"
 
-#: admin/class-settings-page.php:50
+#: admin/class-settings-page.php:53
 msgid "Google, Bing, Ahrefs, Pinterest…"
 msgstr "Google, Bing, Ahrefs, Pinterest…"
 
-#: admin/class-settings-page.php:53
+#: admin/class-settings-page.php:56
 msgid "Tools"
 msgstr "Outils"
 
-#: admin/class-settings-page.php:54
+#: admin/class-settings-page.php:57
 msgid "404 log, Google figures, uninstallation"
 msgstr "Journal 404, chiffres Google, désinstallation"
 
-#: admin/class-settings-page.php:136
+#: admin/class-settings-page.php:156
 #: includes/class-home-check.php:159
 #: includes/class-site-audit.php:143
 msgid "Home page"
 msgstr "Page d’accueil"
 
 #. translators: %s: post type name.
-#: admin/class-settings-page.php:142
+#: admin/class-settings-page.php:162
 #, php-format
 msgid "Archive of %s"
 msgstr "Archive des %s"
 
-#: admin/class-settings-page.php:149
+#: admin/class-settings-page.php:169
 msgid "Author archives"
 msgstr "Archives des auteurs"
 
-#: admin/class-settings-page.php:150
+#: admin/class-settings-page.php:170
 msgid "Date archives"
 msgstr "Archives par date"
 
-#: admin/class-settings-page.php:151
+#: admin/class-settings-page.php:171
 msgid "Search results"
 msgstr "Résultats de recherche"
 
@@ -585,7 +639,7 @@ msgstr "Voir"
 #: admin/views/settings-google.php:284
 #: admin/views/settings-google.php:293
 #: admin/views/settings-indexing.php:23
-#: admin/views/settings-indexing.php:61
+#: admin/views/settings-indexing.php:62
 #: admin/views/settings-webmaster.php:44
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
@@ -674,70 +728,108 @@ msgid_plural "and %d other contents"
 msgstr[0] "et %d autre contenu"
 msgstr[1] "et %d autres contenus"
 
-#: admin/views/not-found.php:19
+#: admin/views/not-found.php:21
 msgid "Addresses requested by visitors or search engines that do not exist. Vulnerability probes and scripts are not logged, nor any IP address."
 msgstr "Adresses demandées par des visiteurs ou des moteurs de recherche, qui n’existent pas. Les sondes de failles et les scripts ne sont pas notés, ni aucune adresse IP."
 
-#: admin/views/not-found.php:23
+#: admin/views/not-found.php:25
 msgid "Filter"
 msgstr "Filtrer"
 
-#: admin/views/not-found.php:24
+#: admin/views/not-found.php:26
 msgid "To handle"
 msgstr "À traiter"
 
-#: admin/views/not-found.php:25
+#: admin/views/not-found.php:27
 msgid "Handled"
 msgstr "Traitées"
 
-#: admin/views/not-found.php:32
+#: admin/views/not-found.php:28
+msgid "Ignored"
+msgstr "Ignorées"
+
+#: admin/views/not-found.php:35
+msgid "Action on the ticked addresses"
+msgstr "Action sur les adresses cochées"
+
+#: admin/views/not-found.php:37
+msgid "Ticked addresses…"
+msgstr "Adresses cochées…"
+
+#: admin/views/not-found.php:42
+msgid "Apply"
+msgstr "Appliquer"
+
+#: admin/views/not-found.php:47
+msgid "These addresses never come back to handle, even when they are requested again (scans, old files…)."
+msgstr "Ces adresses ne reviennent jamais « à traiter », même si elles sont redemandées (scans, anciens fichiers…)."
+
+#: admin/views/not-found.php:53
+msgid "Select all the addresses of the page"
+msgstr "Sélectionner toutes les adresses de la page"
+
+#: admin/views/not-found.php:54
 msgid "Address"
 msgstr "Adresse"
 
-#: admin/views/not-found.php:33
+#: admin/views/not-found.php:55
 msgid "Views"
 msgstr "Vues"
 
-#: admin/views/not-found.php:34
+#: admin/views/not-found.php:56
 msgid "Last view"
 msgstr "Dernière vue"
 
-#: admin/views/not-found.php:35
+#: admin/views/not-found.php:57
 msgid "Action"
 msgstr "Action"
 
-#: admin/views/not-found.php:40
+#: admin/views/not-found.php:62
 msgid "Nothing here."
 msgstr "Rien ici."
 
+#. translators: %s: address.
+#: admin/views/not-found.php:70
+#, php-format
+msgid "Select %s"
+msgstr "Sélectionner %s"
+
 #. translators: %s: referring page.
-#: admin/views/not-found.php:50
+#: admin/views/not-found.php:80
 #, php-format
 msgid "From %s"
 msgstr "Depuis %s"
 
-#: admin/views/not-found.php:65
-#: admin/views/not-found.php:66
+#: admin/views/not-found.php:95
+#: admin/views/not-found.php:96
 #: admin/views/redirections.php:35
 #: admin/views/redirections.php:91
 msgid "New address"
 msgstr "Nouvelle adresse"
 
-#: admin/views/not-found.php:67
+#: admin/views/not-found.php:97
 msgid "Redirect"
 msgstr "Rediriger"
 
-#: admin/views/not-found.php:75
-msgid "Mark as handled"
-msgstr "Marquer comme traitée"
+#. translators: %s: number of addresses.
+#: admin/views/not-found.php:124
+#, php-format
+msgid "Act on the %s address of this list…"
+msgid_plural "Act on the %s addresses of this list…"
+msgstr[0] "Agir sur la %s adresse de cette liste…"
+msgstr[1] "Agir sur les %s adresses de cette liste…"
 
-#: admin/views/not-found.php:77
-msgid "Back to handle"
-msgstr "Remettre à traiter"
+#. translators: %s: number of addresses.
+#: admin/views/not-found.php:131
+#, php-format
+msgid "The action applies to the %s address of the list, on every page."
+msgid_plural "The action applies to the %s addresses of the list, on every page."
+msgstr[0] "L’action s’applique à la %s adresse de la liste."
+msgstr[1] "L’action s’applique aux %s adresses de la liste, sur toutes les pages."
 
-#: admin/views/not-found.php:79
-msgid "Delete"
-msgstr "Supprimer"
+#: admin/views/not-found.php:133
+msgid "A deletion cannot be undone."
+msgstr "Une suppression est définitive."
 
 #: admin/views/partials/google-analytics.php:18
 msgid "Once on the site (Google Analytics)"
@@ -750,7 +842,7 @@ msgid "Visits from the search engines, from %1$s to %2$s. Engaged: the visitor s
 msgstr "Visites depuis les moteurs de recherche, du %1$s au %2$s. Engagée : le visiteur est resté plus de 10 secondes, a vu une deuxième page ou a déclenché un événement clé."
 
 #: admin/views/partials/google-opportunities.php:14
-#: includes/class-abilities.php:141
+#: includes/class-abilities.php:146
 msgid "Google opportunities"
 msgstr "Opportunités Google"
 
@@ -805,7 +897,7 @@ msgid "not estimated"
 msgstr "non estimé"
 
 #: admin/views/partials/google-opportunities.php:95
-#: admin/views/proposals.php:53
+#: admin/views/proposals.php:55
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -909,19 +1001,19 @@ msgstr "Aucune proposition à valider."
 msgid "Select"
 msgstr "Sélectionner"
 
-#: admin/views/proposals.php:47
+#: admin/views/proposals.php:49
 msgid "Redirection"
 msgstr "Redirection"
 
-#: admin/views/proposals.php:66
+#: admin/views/proposals.php:68
 msgid "Also apply when the value changed since the proposal"
 msgstr "Appliquer aussi quand la valeur a changé depuis la proposition"
 
-#: admin/views/proposals.php:67
+#: admin/views/proposals.php:69
 msgid "Reject the selected proposals"
 msgstr "Rejeter les propositions cochées"
 
-#: admin/views/proposals.php:68
+#: admin/views/proposals.php:70
 msgid "Apply the selected proposals"
 msgstr "Appliquer les propositions cochées"
 
@@ -1428,65 +1520,131 @@ msgid "Turned off, they redirect to the home page. Useful on a site with a singl
 msgstr "Désactivées, elles redirigent vers l’accueil. Utile sur un site à un seul auteur."
 
 #: admin/views/settings-indexing.php:51
+msgid "Show the contents set to noindex in the lists of the site"
+msgstr "Afficher les contenus en noindex dans les listes du site"
+
+#: admin/views/settings-indexing.php:51
+msgid "Turned off, they leave the blog, the categories, the archives and the internal search. Their own address, the menus and the other lists do not change."
+msgstr "Désactivé, ils sortent du blog, des catégories, des archives et de la recherche interne. Leur adresse, les menus et les autres listes ne changent pas."
+
+#: admin/views/settings-indexing.php:52
 msgid "Keep the attachment pages"
 msgstr "Garder les pages des fichiers joints"
 
-#: admin/views/settings-indexing.php:51
+#: admin/views/settings-indexing.php:52
 msgid "Turned off (recommended), they redirect to the file."
 msgstr "Désactivées (recommandé), elles redirigent vers le fichier."
 
-#: admin/views/settings-indexing.php:57
-#: admin/views/settings-indexing.php:67
+#: admin/views/settings-indexing.php:58
+#: admin/views/settings-indexing.php:68
+#: admin/views/settings-robots.php:15
 msgid "Extra robots.txt rules"
 msgstr "Règles robots.txt en plus"
 
-#: admin/views/settings-indexing.php:59
+#: admin/views/settings-indexing.php:60
 msgid "Added to the robots.txt generated by WordPress, which already gives the address of the sitemap. No file is written on the server."
 msgstr "Ajoutées au robots.txt généré par WordPress, qui donne déjà l’adresse du plan de site. Aucun fichier n’est écrit sur le serveur."
 
-#: admin/views/settings-indexing.php:61
+#: admin/views/settings-indexing.php:62
 msgid "See robots.txt"
 msgstr "Voir robots.txt"
 
-#: admin/views/settings-indexing.php:63
+#: admin/views/settings-indexing.php:64
+#: includes/class-robots-file.php:114
 msgid "WordPress is installed in a sub-folder: robots.txt is not generated, these rules do not apply."
 msgstr "WordPress est installé dans un sous-dossier : robots.txt n’est pas généré, ces règles ne s’appliquent pas."
 
-#: admin/views/settings-indexing.php:73
+#: admin/views/settings-indexing.php:74
 msgid "Optimizations"
 msgstr "Optimisations"
 
-#: admin/views/settings-indexing.php:76
+#: admin/views/settings-indexing.php:77
 msgid "Show the secondary feeds"
 msgstr "Afficher les flux secondaires"
 
-#: admin/views/settings-indexing.php:76
+#: admin/views/settings-indexing.php:77
 msgid "Links to the feeds of the comments, categories, tags… in the <head>. Turned off, they are removed."
 msgstr "Liens vers les flux des commentaires, catégories, étiquettes… dans le <head>. Désactivés, ils sont retirés."
 
-#: admin/views/settings-indexing.php:77
+#: admin/views/settings-indexing.php:78
 msgid "Show the technical links of the <head>"
 msgstr "Afficher les liens techniques du <head>"
 
-#: admin/views/settings-indexing.php:77
+#: admin/views/settings-indexing.php:78
 msgid "RSD, shortlink, generator, REST API, oEmbed: useless to search engines. Turned off, they are removed."
 msgstr "RSD, lien court, générateur, API REST, oEmbed : inutiles aux moteurs. Désactivés, ils sont retirés."
 
-#: admin/views/settings-indexing.php:78
+#: admin/views/settings-indexing.php:79
 msgid "Let search engines follow the \"Reply\" links of comments"
 msgstr "Laisser les moteurs suivre les liens « Répondre » des commentaires"
 
-#: admin/views/settings-indexing.php:78
+#: admin/views/settings-indexing.php:79
 msgid "Turned off (recommended), they get a nofollow: the ?replytocom= addresses stay out of the index."
 msgstr "Désactivé (recommandé), ils reçoivent un nofollow : les adresses ?replytocom= restent hors de l’index."
 
-#: admin/views/settings-indexing.php:79
+#: admin/views/settings-indexing.php:80
 msgid "Show the pages of comments"
 msgstr "Afficher les pages de commentaires"
 
-#: admin/views/settings-indexing.php:79
+#: admin/views/settings-indexing.php:80
 msgid "When comments are split into pages (Settings › Discussion), pages 2, 3… repeat the content. Turned off (recommended), they are set to noindex."
 msgstr "Quand les commentaires sont répartis sur plusieurs pages (Réglages › Discussion), les pages 2, 3… répètent le contenu. Désactivées (recommandé), elles passent en noindex."
+
+#: admin/views/settings-robots.php:14
+msgid "Physical robots.txt file"
+msgstr "Fichier robots.txt"
+
+#: admin/views/settings-robots.php:20
+#: admin/views/settings-robots.php:29
+msgid "robots.txt served to search engines"
+msgstr "robots.txt fourni aux moteurs de recherche"
+
+#: admin/views/settings-robots.php:23
+msgid "A physical robots.txt file, at the root of the site, replaces the one of WordPress: the extra rules above are ignored."
+msgstr "Un fichier robots.txt, à la racine du site, remplace celui de WordPress : les règles en plus ci-dessus sont ignorées."
+
+#: admin/views/settings-robots.php:25
+msgid "Generated by WordPress, with the extra rules saved above."
+msgstr "Généré par WordPress, avec les règles en plus enregistrées ci-dessus."
+
+#: admin/views/settings-robots.php:34
+msgid "Regenerate robots.txt…"
+msgstr "Régénérer le robots.txt…"
+
+#: admin/views/settings-robots.php:40
+msgid "The robots.txt file is deleted from the server and the extra rules are emptied: WordPress serves its default robots.txt again, with the address of the sitemap. A copy of the current content is kept below."
+msgstr "Le fichier robots.txt est supprimé du serveur et les règles en plus sont vidées : WordPress fournit de nouveau son robots.txt par défaut, avec l’adresse du plan de site. Une copie du contenu actuel est gardée ci-dessous."
+
+#: admin/views/settings-robots.php:41
+msgid "The extra rules are emptied: WordPress serves its default robots.txt again, with the address of the sitemap. A copy of the rules is kept below."
+msgstr "Les règles en plus sont vidées : WordPress fournit de nouveau son robots.txt par défaut, avec l’adresse du plan de site. Une copie des règles est gardée ci-dessous."
+
+#: admin/views/settings-robots.php:48
+msgid "Yes, regenerate robots.txt"
+msgstr "Oui, régénérer le robots.txt"
+
+#: admin/views/settings-robots.php:53
+#: includes/class-robots-file.php:117
+msgid "The robots.txt file is shared by every site of the network: only a network administrator can delete it."
+msgstr "Le fichier robots.txt est commun à tous les sites du réseau : seul un administrateur du réseau peut le supprimer."
+
+#: admin/views/settings-robots.php:55
+msgid "This is the default robots.txt: nothing to regenerate."
+msgstr "C’est le robots.txt par défaut : rien à régénérer."
+
+#: admin/views/settings-robots.php:59
+msgid "Copies of the previous versions"
+msgstr "Copies des versions précédentes"
+
+#: admin/views/settings-robots.php:60
+msgid "To bring back a line, copy it into the extra rules above."
+msgstr "Pour reprendre une ligne, copiez-la dans les règles en plus ci-dessus."
+
+#. translators: %s: date and time.
+#: admin/views/settings-robots.php:66
+#, php-format
+msgid "Before %s"
+msgstr "Avant le %s"
 
 #: admin/views/settings-social.php:17
 msgid "Accounts of the site"
@@ -1616,11 +1774,11 @@ msgstr "Obtenez votre code dans %s."
 msgid "Keep this code: Google checks it again from time to time, and the site would lose its access to Search Console without it."
 msgstr "Gardez ce code : Google le revérifie de temps en temps, et sans lui le site perdrait son accès à la Search Console."
 
-#: admin/views/settings.php:26
+#: admin/views/settings.php:27
 msgid "Settings sections"
 msgstr "Sections des réglages"
 
-#: admin/views/settings.php:50
+#: admin/views/settings.php:51
 msgid "Save the changes"
 msgstr "Enregistrer les modifications"
 
@@ -1660,6 +1818,13 @@ msgstr "Adresse copiée."
 #: assets/js/admin.js:232
 msgid "Copied"
 msgstr "Copié"
+
+#: assets/js/admin.js:254
+#, php-format
+msgid "%d ticked"
+msgid_plural "%d ticked"
+msgstr[0] "%d cochée"
+msgstr[1] "%d cochées"
 
 #: assets/js/editor.js:170
 msgid "Replace the image"
@@ -1854,77 +2019,85 @@ msgstr "Problèmes SEO"
 msgid "Lists the contents and terms in red or orange with their failed checks, and the images without alternative text."
 msgstr "Liste les contenus et les termes en rouge ou en orange avec leurs points à corriger, et les images sans texte alternatif."
 
-#: includes/class-abilities.php:136
+#: includes/class-abilities.php:141
 msgid "Reads the 404 log of EO SEO."
 msgstr "Lit le journal 404 d’EO SEO."
 
-#: includes/class-abilities.php:160
+#: includes/class-abilities.php:165
 msgid "Reads the Search Console figures of the site and the pages worth working first."
 msgstr "Lit les chiffres Search Console du site et les pages à travailler en priorité."
 
-#: includes/class-abilities.php:165
+#: includes/class-abilities.php:170
 msgid "Google figures of a content"
 msgstr "Chiffres Google d’un contenu"
 
-#: includes/class-abilities.php:171
+#: includes/class-abilities.php:176
 msgid "Reads the Search Console figures and the searches of one content."
 msgstr "Lit les chiffres Search Console et les recherches d’un contenu."
 
-#: includes/class-abilities.php:176
+#: includes/class-abilities.php:181
 msgid "EO SEO settings"
 msgstr "Réglages d’EO SEO"
 
-#: includes/class-abilities.php:185
+#: includes/class-abilities.php:190
 msgid "Reads the EO SEO settings."
 msgstr "Lit les réglages d’EO SEO."
 
-#: includes/class-abilities.php:190
+#: includes/class-abilities.php:195
 msgid "Change EO SEO settings"
 msgstr "Modifier les réglages d’EO SEO"
 
-#: includes/class-abilities.php:202
+#: includes/class-abilities.php:207
 msgid "Changes the EO SEO settings (templates, indexing, identity…); the old values are logged."
 msgstr "Modifie les réglages d’EO SEO (modèles, indexation, identité…) ; les anciennes valeurs sont gardées dans un journal."
 
-#: includes/class-abilities.php:207
+#: includes/class-abilities.php:212
 msgid "SEO fields of a draft"
 msgstr "Champs SEO d’un brouillon"
 
-#: includes/class-abilities.php:223
+#: includes/class-abilities.php:228
 msgid "Writes the SEO fields of unpublished drafts only."
 msgstr "Écrit les champs SEO des brouillons non publiés uniquement."
 
-#: includes/class-abilities.php:228
+#: includes/class-abilities.php:233
 msgid "Propose SEO fields"
 msgstr "Proposer des champs SEO"
 
-#: includes/class-abilities.php:262
+#: includes/class-abilities.php:267
 msgid "Prepares changes of the SEO fields of published contents, applied by a human."
 msgstr "Prépare des modifications des champs SEO de contenus publiés, appliquées par un humain."
 
-#: includes/class-abilities.php:267
+#: includes/class-abilities.php:272
 msgid "Propose redirections"
 msgstr "Proposer des redirections"
 
-#: includes/class-abilities.php:301
+#: includes/class-abilities.php:306
 msgid "Prepares redirections, created once a human applies them."
 msgstr "Prépare des redirections, créées quand un humain les applique."
 
-#: includes/class-abilities.php:672
+#: includes/class-abilities.php:311
+msgid "Propose to handle 404 errors"
+msgstr "Proposer de traiter des erreurs 404"
+
+#: includes/class-abilities.php:336
+msgid "Prepares the clearing of 404 errors that need no redirection, done once a human applies it."
+msgstr "Prépare le tri des erreurs 404 qui ne méritent pas de redirection, appliqué après validation par une personne."
+
+#: includes/class-abilities.php:710
 msgid "You are not allowed to edit this content."
 msgstr "Vous n’avez pas le droit de modifier ce contenu."
 
-#: includes/class-abilities.php:704
+#: includes/class-abilities.php:742
 msgid "You are not allowed to edit this item."
 msgstr "Vous n’avez pas le droit de modifier cet élément."
 
-#: includes/class-abilities.php:779
+#: includes/class-abilities.php:841
 #: includes/class-rest.php:139
 #: includes/class-rest.php:174
 msgid "Content not found."
 msgstr "Contenu introuvable."
 
-#: includes/class-abilities.php:782
+#: includes/class-abilities.php:844
 msgid "You are not allowed to read this content."
 msgstr "Vous n’avez pas le droit de lire ce contenu."
 
@@ -1936,7 +2109,7 @@ msgstr "SEO %s"
 
 #: includes/class-admin-bar.php:169
 #: includes/class-admin-bar.php:170
-#: includes/class-proposals.php:524
+#: includes/class-proposals.php:592
 msgid "(empty)"
 msgstr "(vide)"
 
@@ -2575,58 +2748,82 @@ msgstr "Champ inconnu : %s"
 msgid "The proposed values are the current ones."
 msgstr "Les valeurs proposées sont déjà les valeurs actuelles."
 
+#: includes/class-proposals.php:184
+msgid "No address to handle."
+msgstr "Aucune adresse à traiter."
+
+#. translators: %d: number of addresses.
+#: includes/class-proposals.php:190
+#, php-format
+msgid "%d 404 error"
+msgid_plural "%d 404 errors"
+msgstr[0] "%d erreur 404"
+msgstr[1] "%d erreurs 404"
+
 #. translators: %s: field label.
-#: includes/class-proposals.php:362
+#: includes/class-proposals.php:419
 #, php-format
 msgid "\"%s\" changed since the proposal."
 msgstr "« %s » a changé depuis la proposition."
 
-#: includes/class-proposals.php:380
-#: includes/class-proposals.php:425
+#: includes/class-proposals.php:437
+#: includes/class-proposals.php:484
 msgid "This proposal is no longer pending."
 msgstr "Cette proposition n’est plus en attente."
 
-#: includes/class-proposals.php:383
+#: includes/class-proposals.php:440
 msgid "You are not allowed to apply this proposal."
 msgstr "Vous n’avez pas le droit d’appliquer cette proposition."
 
-#: includes/class-proposals.php:428
+#: includes/class-proposals.php:487
 msgid "You are not allowed to reject this proposal."
 msgstr "Vous n’avez pas le droit de rejeter cette proposition."
 
 #. translators: 1: field label, 2: value before, 3: value after.
-#: includes/class-proposals.php:489
+#: includes/class-proposals.php:548
 #, php-format
 msgid "%1$s: %2$s → %3$s"
 msgstr "%1$s : %2$s → %3$s"
 
-#: includes/class-proposals.php:501
+#: includes/class-proposals.php:558
+msgid "Ignore these addresses, even when they are requested again:"
+msgstr "Ignorer ces adresses, même si elles sont redemandées :"
+
+#: includes/class-proposals.php:559
+msgid "Mark these addresses as handled, without redirection:"
+msgstr "Marquer ces adresses comme traitées, sans redirection :"
+
+#: includes/class-proposals.php:569
 msgid "gone"
 msgstr "supprimée"
 
 #. translators: %s: reason given by the AI.
-#: includes/class-proposals.php:508
+#: includes/class-proposals.php:576
 #, php-format
 msgid "Reason: %s"
 msgstr "Raison : %s"
 
-#: includes/class-proposals.php:521
+#: includes/class-proposals.php:589
 msgid "yes"
 msgstr "oui"
 
-#: includes/class-proposals.php:521
+#: includes/class-proposals.php:589
 msgid "no"
 msgstr "non"
 
-#: includes/class-proposals.php:546
+#: includes/class-proposals.php:614
 msgid "SEO fields"
 msgstr "Champs SEO"
 
-#: includes/class-proposals.php:547
+#: includes/class-proposals.php:615
 msgid "SEO title, description and other fields of published contents and terms."
 msgstr "Titre SEO, description et autres champs des contenus publiés et des termes."
 
-#: includes/class-proposals.php:556
+#: includes/class-proposals.php:624
+msgid "Addresses that need no redirection, marked as handled or ignored once validated."
+msgstr "Adresses qui n’ont pas besoin de redirection, marquées comme traitées ou ignorées après validation."
+
+#: includes/class-proposals.php:633
 msgid "Created in EO SEO once validated."
 msgstr "Créées dans EO SEO une fois validées."
 
@@ -2661,6 +2858,18 @@ msgstr "La redirection n’a pas pu être enregistrée."
 #, php-format
 msgid "Line %1$d: %2$s"
 msgstr "Ligne %1$d : %2$s"
+
+#: includes/class-robots-file.php:124
+msgid "The robots.txt file cannot be read, so no copy can be kept: nothing was changed. Delete it with the file manager of your hosting."
+msgstr "Le fichier robots.txt est illisible, donc aucune copie n’est possible : rien n’a été modifié. Supprimez-le avec le gestionnaire de fichiers de l’hébergeur."
+
+#: includes/class-robots-file.php:140
+msgid "The copy could not be saved: nothing was changed."
+msgstr "La copie n’a pas pu être enregistrée : rien n’a été modifié."
+
+#: includes/class-robots-file.php:148
+msgid "The server does not let WordPress delete the robots.txt file (file permissions): nothing was changed. Delete it with the file manager of your hosting or by FTP."
+msgstr "Le serveur empêche WordPress de supprimer le fichier robots.txt (droits du fichier) : rien n’a été modifié. Supprimez-le avec le gestionnaire de fichiers de l’hébergeur ou par FTP."
 
 #: includes/class-settings.php:74
 msgid "EO SEO settings."
@@ -2773,8 +2982,8 @@ msgid "WordPress is installed in a sub-folder (%s): it does not generate robots.
 msgstr "WordPress est installé dans un sous-dossier (%s) : il ne génère pas de robots.txt, que les moteurs ne lisent qu’à la racine du domaine. Les règles d’EO SEO ne s’appliquent pas."
 
 #: includes/class-site-audit.php:107
-msgid "A physical robots.txt file exists at the root of the site: it replaces the one of WordPress and EO SEO's rules. Delete it or merge it by hand."
-msgstr "Un fichier robots.txt existe à la racine du site : il remplace celui de WordPress et les règles d’EO SEO. Supprimez-le ou fusionnez-le à la main."
+msgid "A physical robots.txt file exists at the root of the site: it replaces the one of WordPress and EO SEO's rules. Regenerate robots.txt in the settings: a copy of the file is kept."
+msgstr "Un fichier robots.txt existe à la racine du site : il remplace celui de WordPress et les règles d’EO SEO. Régénérez le robots.txt dans les réglages : une copie du fichier est gardée."
 
 #: includes/class-site-audit.php:107
 msgid "robots.txt is generated by WordPress, with the address of the sitemap."

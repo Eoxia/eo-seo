@@ -83,13 +83,13 @@ final class Sitemaps {
 	}
 
 	/**
-	 * Adds the "not in noindex" clause to a meta query.
+	 * Adds the "not in noindex" clause to a meta query, whose conditions are kept as they are.
 	 *
 	 * @param array<int|string, mixed> $meta_query Meta query.
 	 * @return array<int|string, mixed>
 	 */
-	private static function without_noindex( array $meta_query ): array {
-		$meta_query[] = array(
+	public static function without_noindex( array $meta_query ): array {
+		$clause = array(
 			'relation' => 'OR',
 			array(
 				'key'     => '_eo_seo_noindex',
@@ -101,8 +101,14 @@ final class Sitemaps {
 				'compare' => '!=',
 			),
 		);
+		$meta_query = array_filter( $meta_query );
 
-		return $meta_query;
+		// Nested: the conditions already there may be joined by OR.
+		return $meta_query ? array(
+			'relation' => 'AND',
+			$meta_query,
+			$clause,
+		) : array( $clause );
 	}
 
 	/**

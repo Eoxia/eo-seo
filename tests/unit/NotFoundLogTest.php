@@ -7,7 +7,9 @@
 
 namespace EoSeo\Tests;
 
+use EoSeo\Abilities;
 use EoSeo\Not_Found_Log;
+use EoSeo\Proposals;
 
 /**
  * Not_Found_Log.
@@ -75,6 +77,105 @@ final class NotFoundLogTest extends TestCase {
 		Not_Found_Log::log( '/lost' );
 
 		$this->assertSame( 1, Not_Found_Log::count_new() );
+	}
+
+	/**
+	 * IDs of the addresses to handle, keyed by address.
+	 *
+	 * @return array<string, int>
+	 */
+	private function ids(): array {
+		return array_map( 'intval', wp_list_pluck( Not_Found_Log::query()['rows'], 'id', 'url' ) );
+	}
+
+	/**
+	 * Several rows, or a whole list, change in one query; an ignored address never comes back.
+	 */
+	public function test_bulk_update(): void {
+		global $wpdb;
+
+		foreach ( array( '/a', '/b', '/c', '/d' ) as $url ) {
+			Not_Found_Log::log( $url );
+		}
+		$ids = $this->ids();
+
+		$before = $wpdb->num_queries;
+		$this->assertSame( 2, Not_Found_Log::update( array( $ids['/a'], $ids['/b'], $ids['/b'], 0 ), Not_Found_Log::STATUS_IGNORED ) );
+		$this->assertLessThanOrEqual( 4, $wpdb->num_queries - $before, 'One query for the rows, the others for the transient.' );
+		$this->assertSame( 0, Not_Found_Log::update( array( $ids['/c'] ), 'nonsense' ) );
+		$this->assertSame( 2, Not_Found_Log::count_new() );
+
+		Not_Found_Log::log( '/a' );
+		$this->assertSame( 2, Not_Found_Log::count_new(), 'Ignored for good.' );
+		$this->assertSame( 2, Not_Found_Log::query( Not_Found_Log::STATUS_IGNORED )['total'] );
+
+		$this->assertSame( 2, Not_Found_Log::update_all( Not_Found_Log::STATUS_NEW, Not_Found_Log::STATUS_DONE ) );
+		$this->assertSame( 0, Not_Found_Log::count_new() );
+		$this->assertSame( 2, Not_Found_Log::update_all( Not_Found_Log::STATUS_IGNORED, 'delete' ) );
+		$this->assertSame( 0, Not_Found_Log::update_all( 'nonsense', 'delete' ) );
+		$this->assertSame( 2, Not_Found_Log::query( Not_Found_Log::STATUS_DONE )['total'] );
+	}
+
+	/**
+	 * The suggested redirections of several rows are created at once.
+	 */
+	public function test_redirect_suggested(): void {
+		$this->publish( array( 'post_name' => 'contact-us' ) );
+		Not_Found_Log::log( '/old/contact-us' );
+		Not_Found_Log::log( '/nothing-like-it' );
+
+		$result = Not_Found_Log::redirect_suggested( array_values( $this->ids() ) );
+
+		$this->assertSame( 1, $result['done'] );
+		$this->assertSame( 1, $result['skipped'] );
+		$this->assertSame( array( '/nothing-like-it' ), array_keys( $this->ids() ) );
+	}
+
+	/**
+	 * The AI proposes to clear addresses; a person applies. An address waits in one proposal only.
+	 */
+	public function test_propose_404(): void {
+		foreach ( array( '/a.css', '/b.css', '/c.css' ) as $url ) {
+			Not_Found_Log::log( $url );
+		}
+		$ids   = $this->ids();
+		$items = Abilities::list_404()['items'];
+		$this->assertEqualsCanonicalizing( array_values( $ids ), array_column( $items, 'id' ) );
+
+		$first = Abilities::propose_404(
+			array(
+				'ids'    => array( $ids['/a.css'], $ids['/b.css'], 999999 ),
+				'status' => 'done',
+				'reason' => 'Old files',
+			)
+		);
+		$this->assertSame( array( 999999 ), $first['unknown'] );
+		$this->assertSame( 3, Not_Found_Log::count_new(), 'Nothing changes before the validation.' );
+
+		$second = Abilities::propose_404(
+			array(
+				'ids'    => array( $ids['/b.css'], $ids['/c.css'] ),
+				'status' => 'ignored',
+				'reason' => 'Robots',
+			)
+		);
+		$this->assertSame( array(), $second['replaced'] );
+		$this->assertSame( array( '/a.css' ), Proposals::get( $first['proposal'] )['urls'] );
+		$this->assertStringContainsString( '/c.css', Proposals::details_html( Proposals::get( $second['proposal'] ) ) );
+		Proposals::merge_duplicates();
+		$this->assertSame( 2, Proposals::count_pending() );
+
+		$this->assertTrue( Proposals::apply( $second['proposal'] ) );
+		$this->assertSame( array( '/a.css' ), array_keys( $this->ids() ) );
+		$this->assertSame( 2, Not_Found_Log::query( Not_Found_Log::STATUS_IGNORED )['total'] );
+
+		$unknown = array(
+			'ids'    => array( 999999 ),
+			'status' => 'done',
+		);
+		$this->assertWPError( Abilities::propose_404( $unknown ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertWPError( Proposals::apply( $first['proposal'] ) );
 	}
 
 	/**

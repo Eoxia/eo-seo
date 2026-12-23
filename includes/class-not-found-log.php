@@ -18,6 +18,16 @@ final class Not_Found_Log {
 	public const STATUS_DONE = 'done';
 
 	/**
+	 * Not worth handling (scan, old file…): stays out of the list even when it is requested again.
+	 */
+	public const STATUS_IGNORED = 'ignored';
+
+	/**
+	 * Most rows changed by one query.
+	 */
+	private const CHUNK = 500;
+
+	/**
 	 * Transient caching the number of addresses to handle (menu counter).
 	 */
 	private const COUNT_TRANSIENT = 'eo_seo_404_count';
@@ -32,6 +42,15 @@ final class Not_Found_Log {
 	 */
 	public static function init(): void {
 		add_action( 'template_redirect', array( self::class, 'maybe_log' ), 99 );
+	}
+
+	/**
+	 * Statuses.
+	 *
+	 * @return string[]
+	 */
+	public static function statuses(): array {
+		return array( self::STATUS_NEW, self::STATUS_DONE, self::STATUS_IGNORED );
 	}
 
 	/**
@@ -62,7 +81,7 @@ final class Not_Found_Log {
 	}
 
 	/**
-	 * Adds a view to an address.
+	 * Adds a view to an address. A handled address comes back to handle, an ignored one does not.
 	 *
 	 * @param string $source   Normalized address.
 	 * @param string $referrer Referring page.
@@ -75,7 +94,7 @@ final class Not_Found_Log {
 		$wpdb->query(
 			$wpdb->prepare(
 				"INSERT INTO %i (url, url_hash, hits, first_seen, last_seen, referrer, status) VALUES (%s, %s, 1, %s, %s, %s, %s)
-				ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen), referrer = IF(VALUES(referrer) = '', referrer, VALUES(referrer)), status = %s",
+				ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen), referrer = IF(VALUES(referrer) = '', referrer, VALUES(referrer)), status = IF(status = %s, status, %s)",
 				self::table(),
 				substr( $source, 0, 2048 ),
 				md5( $source ),
@@ -83,6 +102,7 @@ final class Not_Found_Log {
 				$now,
 				substr( $referrer, 0, 2048 ),
 				self::STATUS_NEW,
+				self::STATUS_IGNORED,
 				self::STATUS_NEW
 			)
 		);
@@ -119,32 +139,136 @@ final class Not_Found_Log {
 	 * Changes the status of rows.
 	 *
 	 * @param int[]  $ids    IDs.
-	 * @param string $status new, done or delete.
+	 * @param string $status new, done, ignored or delete.
+	 * @return int Rows changed.
 	 */
-	public static function update( array $ids, string $status ): void {
+	public static function update( array $ids, string $status ): int {
 		global $wpdb;
 
-		$ids = array_filter( array_map( 'absint', $ids ) );
-		if ( ! $ids ) {
-			return;
+		$ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
+		if ( ! $ids || ( 'delete' !== $status && ! in_array( $status, self::statuses(), true ) ) ) {
+			return 0;
+		}
+
+		$changed = 0;
+		foreach ( array_chunk( $ids, self::CHUNK ) as $chunk ) {
+			$in = implode( ', ', array_fill( 0, count( $chunk ), '%d' ) );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Custom table, admin action; $in is a list of %d placeholders.
+			$changed += (int) ( 'delete' === $status
+				? $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ( $in )", array_merge( array( self::table() ), $chunk ) ) )
+				: $wpdb->query( $wpdb->prepare( "UPDATE %i SET status = %s WHERE id IN ( $in )", array_merge( array( self::table(), $status ), $chunk ) ) ) );
+			// phpcs:enable
+		}
+		delete_transient( self::COUNT_TRANSIENT );
+
+		return $changed;
+	}
+
+	/**
+	 * Changes every address of a list, not only those of the page.
+	 *
+	 * @param string $from   Status of the list: new, done or ignored.
+	 * @param string $status new, done, ignored or delete.
+	 * @return int Rows changed.
+	 */
+	public static function update_all( string $from, string $status ): int {
+		global $wpdb;
+
+		if ( ! in_array( $from, self::statuses(), true ) || ( 'delete' !== $status && ! in_array( $status, self::statuses(), true ) ) ) {
+			return 0;
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table, admin action.
-		foreach ( $ids as $id ) {
-			if ( 'delete' === $status ) {
-				$wpdb->delete( self::table(), array( 'id' => $id ), array( '%d' ) );
-			} elseif ( in_array( $status, array( self::STATUS_NEW, self::STATUS_DONE ), true ) ) {
-				$wpdb->update( self::table(), array( 'status' => $status ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
-			}
-		}
+		$changed = 'delete' === $status
+			? $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE status = %s', self::table(), $from ) )
+			: $wpdb->query( $wpdb->prepare( 'UPDATE %i SET status = %s WHERE status = %s', self::table(), $status, $from ) );
 		// phpcs:enable
 		delete_transient( self::COUNT_TRANSIENT );
+
+		return (int) $changed;
+	}
+
+	/**
+	 * Rows found by ID.
+	 *
+	 * @param int[] $ids IDs.
+	 * @return array<int, object> Keyed by ID.
+	 */
+	public static function rows( array $ids ): array {
+		global $wpdb;
+
+		$ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+
+		$in = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Custom table; $in is a list of %d placeholders.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE id IN ( $in )", array_merge( array( self::table() ), $ids ) ) );
+
+		return array_combine( array_map( static fn( $row ) => (int) $row->id, $rows ), $rows );
+	}
+
+	/**
+	 * Changes the status of addresses.
+	 *
+	 * @param string[] $urls   Normalized addresses.
+	 * @param string   $status done or ignored.
+	 * @return int Rows changed.
+	 */
+	public static function update_urls( array $urls, string $status ): int {
+		global $wpdb;
+
+		if ( ! in_array( $status, self::statuses(), true ) ) {
+			return 0;
+		}
+
+		$changed = 0;
+		foreach ( array_chunk( array_map( 'md5', $urls ), self::CHUNK ) as $chunk ) {
+			$in = implode( ', ', array_fill( 0, count( $chunk ), '%s' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Custom table; $in is a list of %s placeholders.
+			$changed += (int) $wpdb->query( $wpdb->prepare( "UPDATE %i SET status = %s WHERE url_hash IN ( $in )", array_merge( array( self::table(), $status ), $chunk ) ) );
+		}
+		delete_transient( self::COUNT_TRANSIENT );
+
+		return $changed;
+	}
+
+	/**
+	 * Redirects addresses to the destination suggested for each of them.
+	 *
+	 * @param int[] $ids IDs.
+	 * @return array{done: int, skipped: int, errors: string[]} Skipped: no destination to suggest.
+	 */
+	public static function redirect_suggested( array $ids ): array {
+		$result = array(
+			'done'    => 0,
+			'skipped' => 0,
+			'errors'  => array(),
+		);
+
+		foreach ( self::rows( $ids ) as $row ) {
+			$target = self::suggest_target( $row->url );
+			if ( '' === $target ) {
+				++$result['skipped'];
+				continue;
+			}
+			$redirection = Redirections::validate( Url::source_url( $row->url ), $target, 301 );
+			$saved       = is_wp_error( $redirection ) ? $redirection : Redirections::save( $redirection, '404' );
+			if ( is_wp_error( $saved ) ) {
+				$result['errors'][] = rawurldecode( $row->url ) . ' : ' . $saved->get_error_message();
+			} else {
+				++$result['done'];
+			}
+		}
+
+		return $result;
 	}
 
 	/**
 	 * Page of the log, most viewed first.
 	 *
-	 * @param string $status   new or done.
+	 * @param string $status   new, done or ignored.
 	 * @param int    $page     Page number.
 	 * @param int    $per_page Rows per page.
 	 * @return array{rows: array<int, object>, total: int}
