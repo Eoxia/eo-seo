@@ -51,6 +51,7 @@ final class Plugin {
 	public static function daily(): void {
 		Not_Found_Log::purge();
 		Proposals::purge_expired();
+		Proposals::merge_duplicates();
 		Site_Scan::start();
 		Home_Check::run();
 		// Search Console figures: old days deleted, then the new ones copied (when connected).

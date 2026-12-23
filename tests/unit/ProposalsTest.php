@@ -152,9 +152,8 @@ final class ProposalsTest extends TestCase {
 	 * Proposals expire after 30 days.
 	 */
 	public function test_expiration(): void {
-		$page = $this->publish();
-		$old  = Proposals::propose_fields( 'post', $page->ID, array( 'title' => 'Old proposal' ) );
-		$new  = Proposals::propose_fields( 'post', $page->ID, array( 'description' => 'New proposal' ) );
+		$old = Proposals::propose_fields( 'post', $this->publish()->ID, array( 'title' => 'Old proposal' ) );
+		$new = Proposals::propose_fields( 'post', $this->publish()->ID, array( 'description' => 'New proposal' ) );
 		wp_update_post(
 			array(
 				'ID'            => $old,
@@ -168,6 +167,185 @@ final class ProposalsTest extends TestCase {
 
 		$this->assertNull( get_post( $old ) );
 		$this->assertNotNull( get_post( $new ) );
+	}
+
+	/**
+	 * A new proposal replaces the pending one of the same content and keeps its other fields.
+	 */
+	public function test_new_proposal_replaces_the_pending_one(): void {
+		$page  = $this->publish();
+		$other = Proposals::propose_fields( 'post', $this->publish()->ID, array( 'title' => 'Other page' ) );
+		$old   = Proposals::propose_fields(
+			'post',
+			$page->ID,
+			array(
+				'title'       => 'First title',
+				'description' => 'First description.',
+			),
+			'First reason.'
+		);
+		$new   = Proposals::propose_fields( 'post', $page->ID, array( 'description' => 'Second "description" \\ é.' ), 'Second reason.' );
+
+		$this->assertNotSame( $old, $new );
+		$this->assertNull( get_post( $old ) );
+		$this->assertNotNull( get_post( $other ) );
+		$this->assertSame( 2, Proposals::count_pending() );
+		$this->assertSame( array( $old ), Proposals::replaced( $new ) );
+		$this->assertSame( 'Second reason.', Proposals::get( $new )['reason'] );
+		$this->assertWPError( Proposals::apply( $old ) ); // Still on the screen of somebody.
+
+		$this->assertTrue( Proposals::apply( $new ) );
+		$values = Fields::get_post_values( $page->ID );
+		$this->assertSame( 'First title', $values['title'] );
+		$this->assertSame( 'Second "description" \\ é.', $values['description'] );
+	}
+
+	/**
+	 * A refused proposal leaves the pending one alone.
+	 */
+	public function test_refused_proposal_keeps_the_pending_one(): void {
+		$page = $this->publish();
+		$id   = Proposals::propose_fields( 'post', $page->ID, array( 'title' => 'Proposed title' ) );
+
+		$this->assertWPError( Proposals::propose_fields( 'post', $page->ID, array( 'colour' => 'red' ) ) );
+		$this->assertWPError( Proposals::propose_fields( 'post', $page->ID, array( 'description' => '' ) ) );
+
+		$this->assertSame( 'Proposed title', Proposals::get( $id )['changes']['title']['after'] );
+	}
+
+	/**
+	 * A field proposed again with its current value is no longer waiting, nor one the site already has.
+	 */
+	public function test_fields_no_longer_waiting(): void {
+		$page = $this->publish();
+		Proposals::propose_fields(
+			'post',
+			$page->ID,
+			array(
+				'title'         => 'Proposed title',
+				'focus_keyword' => 'bakery',
+			)
+		);
+		Fields::save( 'post', $page->ID, array( 'focus_keyword' => 'bakery' ) );
+
+		$id = Proposals::propose_fields(
+			'post',
+			$page->ID,
+			array(
+				'title'       => '',
+				'description' => 'New description.',
+			)
+		);
+
+		$this->assertSame( array( 'description' ), array_keys( Proposals::get( $id )['changes'] ) );
+		$this->assertSame( '', Proposals::get( $id )['conflict'] );
+	}
+
+	/**
+	 * A value typed by a person is still a conflict after the field is carried over.
+	 */
+	public function test_conflict_kept_when_replaced(): void {
+		$page = $this->publish();
+		Proposals::propose_fields( 'post', $page->ID, array( 'title' => 'Proposed title' ) );
+		Fields::save( 'post', $page->ID, array( 'title' => 'Typed by a person' ) );
+
+		$id = Proposals::propose_fields( 'post', $page->ID, array( 'description' => 'New description.' ) );
+
+		$this->assertSame( 'eo_seo_conflict', Proposals::apply( $id )->get_error_code() );
+	}
+
+	/**
+	 * A content and a term with the same ID, and the applied proposals, are left alone.
+	 */
+	public function test_other_proposals_are_not_replaced(): void {
+		$term    = self::factory()->category->create();
+		$page    = $this->publish( array( 'import_id' => $term + 100000 ) );
+		$applied = Proposals::propose_fields( 'post', $page->ID, array( 'title' => 'Applied title' ) );
+		Proposals::apply( $applied );
+		$same_id = self::factory()->category->create_and_get();
+		$twin    = $this->publish( array( 'import_id' => $same_id->term_id ) );
+
+		$a = Proposals::propose_fields( 'post', $page->ID, array( 'title' => 'New title' ) );
+		$b = Proposals::propose_fields( 'post', $twin->ID, array( 'title' => 'Content' ) );
+		$c = Proposals::propose_fields( 'term', $same_id->term_id, array( 'title' => 'Term' ) );
+
+		foreach ( array( $applied, $a, $b, $c ) as $id ) {
+			$this->assertNotNull( get_post( $id ) );
+		}
+	}
+
+	/**
+	 * One pending redirection per source.
+	 */
+	public function test_new_redirection_replaces_the_pending_one(): void {
+		$old   = Proposals::propose_redirection( '/old/', '/first/' );
+		$other = Proposals::propose_redirection( '/other/', '/first/' );
+		$new   = Proposals::propose_redirection( '/old/', '/second/' );
+
+		$this->assertSame( array( $old['id'] ), $new['replaced'] );
+		$this->assertNull( get_post( $old['id'] ) );
+		$this->assertNotNull( get_post( $other['id'] ) );
+		$this->assertSame( 2, Proposals::count_pending() );
+
+		// Refused: the pending one stays.
+		$this->assertWPError( Proposals::propose_redirection( '/old/', '/old/' ) );
+		$this->assertNotNull( get_post( $new['id'] ) );
+	}
+
+	/**
+	 * Duplicates made by the versions without targets are merged by the daily task.
+	 */
+	public function test_merge_duplicates(): void {
+		$page   = $this->publish();
+		$legacy = array();
+		foreach ( array( array( 'title' => 'Old title', 'description' => 'Old description.' ), array( 'title' => 'New title' ) ) as $fields ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short data.
+			$id = Proposals::propose_fields( 'post', $page->ID, $fields );
+			// As before: no target, and only the fields of this proposal.
+			delete_post_meta( $id, '_eo_seo_target' );
+			$legacy[] = $id;
+		}
+		$this->assertSame( 2, Proposals::count_pending() );
+
+		Proposals::merge_duplicates();
+		Proposals::merge_duplicates();
+
+		$this->assertNull( get_post( $legacy[0] ) );
+		$changes = Proposals::get( $legacy[1] )['changes'];
+		$this->assertSame( 'New title', $changes['title']['after'] );
+		$this->assertSame( 'Old description.', $changes['description']['after'] );
+
+		// Its target is known again: the next proposal replaces it.
+		Proposals::propose_fields( 'post', $page->ID, array( 'title' => 'Newest title' ) );
+		$this->assertSame( 1, Proposals::count_pending() );
+	}
+
+	/**
+	 * The answer to the AI gives the replaced proposals, and only those still waiting.
+	 */
+	public function test_abilities_tell_what_was_replaced(): void {
+		$page = $this->publish();
+		$old  = Proposals::propose_fields( 'post', $page->ID, array( 'title' => 'First' ) );
+		$item = static fn( string $title ): array => array(
+			'type'   => 'post',
+			'id'     => $page->ID,
+			'fields' => array( 'title' => $title ),
+		);
+
+		$result = \EoSeo\Abilities::propose_seo( array( 'items' => array( $item( 'Second' ), $item( 'Third' ) ) ) );
+
+		$this->assertCount( 1, $result['proposals'] );
+		$this->assertCount( 2, $result['replaced'] );
+		$this->assertContains( $old, $result['replaced'] );
+		$this->assertSame( 'Third', Proposals::get( $result['proposals'][0] )['changes']['title']['after'] );
+
+		$from   = static fn( string $to ): array => array(
+			'from' => '/old/',
+			'to'   => $to,
+		);
+		$result = \EoSeo\Abilities::propose_redirections( array( 'items' => array( $from( '/a/' ), $from( '/b/' ) ) ) );
+
+		$this->assertCount( 1, $result['proposals'] );
+		$this->assertCount( 1, $result['replaced'] );
 	}
 
 	/**

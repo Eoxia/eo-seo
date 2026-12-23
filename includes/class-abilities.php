@@ -226,7 +226,7 @@ final class Abilities {
 		self::add(
 			'propose-seo',
 			__( 'Propose SEO fields', 'eo-seo' ),
-			'Proposes new SEO fields for published contents and terms, in batch. Nothing changes until a human applies each proposal in EO SEO › Proposals (or EO Tools › To validate).',
+			'Proposes new SEO fields for published contents and terms, in batch. Nothing changes until a human applies each proposal in EO SEO › Proposals (or EO Tools › To validate). One pending proposal per item: a new one replaces the one waiting (its ID is in "replaced") and keeps its fields that you do not give again.',
 			array(
 				'type'       => 'object',
 				'required'   => array( 'items' ),
@@ -265,7 +265,7 @@ final class Abilities {
 		self::add(
 			'propose-redirections',
 			__( 'Propose redirections', 'eo-seo' ),
-			'Proposes redirections (301 permanent, 302 temporary, 410 gone). Chains are refused: redirect straight to the final address. Nothing changes until a human applies them.',
+			'Proposes redirections (301 permanent, 302 temporary, 410 gone). Chains are refused: redirect straight to the final address. Nothing changes until a human applies them. One pending proposal per source: a new one replaces the one waiting (its ID is in "replaced").',
 			array(
 				'type'       => 'object',
 				'required'   => array( 'items' ),
@@ -698,8 +698,9 @@ final class Abilities {
 	 * @return array<string, mixed>
 	 */
 	public static function propose_seo( ?array $input = null ): array {
-		$created = array();
-		$errors  = array();
+		$created  = array();
+		$replaced = array();
+		$errors   = array();
 
 		foreach ( (array) ( $input['items'] ?? array() ) as $index => $item ) {
 			$type = 'term' === ( $item['type'] ?? '' ) ? 'term' : 'post';
@@ -721,11 +722,14 @@ final class Abilities {
 				);
 			} else {
 				$created[] = $result;
+				$replaced  = array_merge( $replaced, Proposals::replaced( $result ) );
 			}
 		}
 
 		return array(
-			'proposals'  => $created,
+			// The same item given twice: only its last proposal is waiting.
+			'proposals'  => array_values( array_diff( $created, $replaced ) ),
+			'replaced'   => $replaced,
 			'errors'     => $errors,
 			'validation' => Admin\Admin::page_url( 'eo-seo-proposals' ),
 			'note'       => 'Nothing changed on the site: a human must apply these proposals.',
@@ -739,8 +743,9 @@ final class Abilities {
 	 * @return array<string, mixed>
 	 */
 	public static function propose_redirections( ?array $input = null ): array {
-		$created = array();
-		$errors  = array();
+		$created  = array();
+		$replaced = array();
+		$errors   = array();
 
 		foreach ( (array) ( $input['items'] ?? array() ) as $index => $item ) {
 			$result = Proposals::propose_redirection( (string) ( $item['from'] ?? '' ), (string) ( $item['to'] ?? '' ), (int) ( $item['type'] ?? 301 ), (string) ( $item['reason'] ?? '' ) );
@@ -751,11 +756,14 @@ final class Abilities {
 				);
 			} else {
 				$created[] = $result;
+				$replaced  = array_merge( $replaced, $result['replaced'] );
 			}
 		}
 
 		return array(
-			'proposals'  => $created,
+			// The same source given twice: only its last proposal is waiting.
+			'proposals'  => array_values( array_filter( $created, static fn( array $item ): bool => ! in_array( $item['id'], $replaced, true ) ) ),
+			'replaced'   => $replaced,
 			'errors'     => $errors,
 			'validation' => Admin\Admin::page_url( 'eo-seo-proposals' ),
 			'note'       => 'Nothing changed on the site: a human must apply these proposals.',

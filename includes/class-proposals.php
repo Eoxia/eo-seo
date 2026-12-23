@@ -23,6 +23,11 @@ final class Proposals {
 	private const PAYLOAD_META = '_eo_seo_payload';
 
 	/**
+	 * Meta holding what the proposal is about: one pending proposal per target.
+	 */
+	private const TARGET_META = '_eo_seo_target';
+
+	/**
 	 * Days before a pending proposal expires.
 	 */
 	public const EXPIRATION_DAYS = 30;
@@ -61,6 +66,8 @@ final class Proposals {
 	/**
 	 * Proposes new SEO fields for a content or a term.
 	 *
+	 * Replaces the pending proposal of the same item: its fields that are not given again are kept.
+	 *
 	 * @param string               $object_type post or term.
 	 * @param int                  $object_id   ID.
 	 * @param array<string, mixed> $fields      New values keyed by field name.
@@ -89,6 +96,7 @@ final class Proposals {
 		}
 
 		$changes = array();
+		$same    = array();
 		foreach ( $fields as $name => $value ) {
 			if ( ! isset( $definitions[ $name ] ) ) {
 				/* translators: %s: field name. */
@@ -100,6 +108,8 @@ final class Proposals {
 					'before' => $current[ $name ],
 					'after'  => $value,
 				);
+			} else {
+				$same[ $name ] = true;
 			}
 		}
 
@@ -107,26 +117,35 @@ final class Proposals {
 			return new \WP_Error( 'eo_seo_no_change', __( 'The proposed values are the current ones.', 'eo-seo' ) );
 		}
 
-		return self::insert(
-			$title,
-			array(
-				'kind'        => 'fields',
-				'object_type' => $object_type,
-				'object_id'   => $object_id,
-				'changes'     => $changes,
-				'reason'      => sanitize_textarea_field( $reason ),
-			)
+		$payload = array(
+			'kind'        => 'fields',
+			'object_type' => $object_type,
+			'object_id'   => $object_id,
+			'changes'     => $changes,
+			'reason'      => sanitize_textarea_field( $reason ),
 		);
+
+		// Fields still waiting and not given again: kept, except those the site already has.
+		foreach ( self::pending_ids( self::target( $payload ) ) as $id ) {
+			$waiting = self::get( $id );
+			foreach ( $waiting ? $waiting['changes'] : array() as $name => $change ) {
+				if ( ! isset( $payload['changes'][ $name ] ) && ! isset( $same[ $name ] ) && ( $current[ $name ] ?? null ) !== $change['after'] ) {
+					$payload['changes'][ $name ] = $change;
+				}
+			}
+		}
+
+		return self::insert( $title, $payload );
 	}
 
 	/**
-	 * Proposes a redirection.
+	 * Proposes a redirection. Replaces the pending proposal of the same source.
 	 *
 	 * @param string $from   Source.
 	 * @param string $to     Target.
 	 * @param int    $type   301, 302 or 410.
 	 * @param string $reason Why the AI proposes it.
-	 * @return array{id: int, warnings: string[]}|\WP_Error
+	 * @return array{id: int, warnings: string[], replaced: int[]}|\WP_Error
 	 */
 	public static function propose_redirection( string $from, string $to, int $type = 301, string $reason = '' ): array|\WP_Error {
 		$redirection = Redirections::validate( $from, $to, $type );
@@ -146,17 +165,100 @@ final class Proposals {
 		return is_wp_error( $id ) ? $id : array(
 			'id'       => $id,
 			'warnings' => $redirection['warnings'],
+			'replaced' => self::replaced( $id ),
 		);
 	}
 
 	/**
-	 * Saves a proposal.
+	 * What a proposal is about: a content, a term or the source of a redirection.
+	 *
+	 * @param array<string, mixed> $payload Data.
+	 */
+	private static function target( array $payload ): string {
+		return 'fields' === $payload['kind']
+			? $payload['object_type'] . ':' . (int) $payload['object_id']
+			: 'redirection:' . md5( (string) $payload['redirection']['source'] );
+	}
+
+	/**
+	 * Pending proposals about a target, newest first.
+	 *
+	 * @param string $target Target (empty: all the pending proposals).
+	 * @return int[]
+	 */
+	private static function pending_ids( string $target = '' ): array {
+		$args = array(
+			'post_type'      => self::POST_TYPE,
+			'post_status'    => 'pending',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'orderby'        => 'ID',
+			'order'          => 'DESC',
+		);
+		if ( '' !== $target ) {
+			$args['meta_key']   = self::TARGET_META; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Few proposals, they expire.
+			$args['meta_value'] = $target; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Few proposals, they expire.
+		}
+
+		return array_map( 'intval', get_posts( $args ) );
+	}
+
+	/**
+	 * Proposals that a proposal replaced when it was made.
+	 *
+	 * @param int $id Proposal ID.
+	 * @return int[]
+	 */
+	public static function replaced( int $id ): array {
+		return self::get( $id )['replaced'] ?? array();
+	}
+
+	/**
+	 * Keeps one pending proposal per target, the newest, with the fields only the older ones have.
+	 * Run every day: proposals made before the targets were stored, or at the same second.
+	 */
+	public static function merge_duplicates(): void {
+		$kept = array();
+
+		foreach ( self::pending_ids() as $id ) {
+			$payload = get_post_meta( $id, self::PAYLOAD_META, true );
+			if ( ! is_array( $payload ) ) {
+				continue;
+			}
+
+			$target = self::target( $payload );
+			if ( ! isset( $kept[ $target ] ) ) {
+				$kept[ $target ] = $id;
+				update_post_meta( $id, self::TARGET_META, $target );
+				continue;
+			}
+
+			if ( 'fields' === $payload['kind'] ) {
+				$newest  = get_post_meta( $kept[ $target ], self::PAYLOAD_META, true );
+				$missing = array_diff_key( $payload['changes'], $newest['changes'] );
+				if ( $missing ) {
+					$newest['changes'] += $missing;
+					update_post_meta( $kept[ $target ], self::PAYLOAD_META, wp_slash( $newest ) );
+				}
+			}
+			wp_delete_post( $id, true );
+		}
+	}
+
+	/**
+	 * Saves a proposal, then deletes the pending ones about the same target.
+	 *
+	 * A new entry rather than an update of the old one: a person who has the old one on screen
+	 * cannot apply values they have not read.
 	 *
 	 * @param string               $title   Label.
 	 * @param array<string, mixed> $payload Data.
 	 * @return int|\WP_Error
 	 */
 	private static function insert( string $title, array $payload ): int|\WP_Error {
+		$target              = self::target( $payload );
+		$payload['replaced'] = self::pending_ids( $target );
+
 		$id = wp_insert_post(
 			array(
 				'post_type'   => self::POST_TYPE,
@@ -171,6 +273,11 @@ final class Proposals {
 		}
 
 		update_post_meta( $id, self::PAYLOAD_META, wp_slash( $payload ) );
+		update_post_meta( $id, self::TARGET_META, $target );
+
+		foreach ( $payload['replaced'] as $old ) {
+			wp_delete_post( $old, true );
+		}
 
 		return (int) $id;
 	}
