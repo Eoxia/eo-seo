@@ -689,7 +689,7 @@ return array (
     'Page' => 'Page',
     'Searches with the most clicks' => 'Recherches avec le plus de clics',
     'From %1$s to %2$s.' => 'Du %1$s au %2$s.',
-    'No figure: turn on the Analytics figures of Site Kit in the settings of EO SEO, Webmaster tools tab.' => 'Aucun chiffre : activez les chiffres Analytics de Site Kit dans les réglages d\'EO SEO, onglet Outils webmaster.',
+    'No figure: turn on the Analytics figures of Site Kit in the settings of EO SEO, Webmaster tools tab.' => 'Aucun chiffre : activez les chiffres Analytics de Site Kit dans les réglages d\'EO SEO, onglet Outils pour les webmasters.',
     'Visits from the search engines, last copy: from %1$s to %2$s, compared with the 28 days before.' => 'Visites venant des moteurs de recherche, dernière copie : du %1$s au %2$s, comparé aux 28 jours d\'avant.',
     'No SEO action noted over the period.' => 'Aucune action SEO relevée sur la période.',
     '%d action over the period.' => '%d action sur la période.' . "\0" . '%d actions sur la période.',

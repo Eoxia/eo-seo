@@ -3251,7 +3251,7 @@ msgstr "Du %1$s au %2$s."
 
 #: includes/class-periodic-report.php:445
 msgid "No figure: turn on the Analytics figures of Site Kit in the settings of EO SEO, Webmaster tools tab."
-msgstr "Aucun chiffre : activez les chiffres Analytics de Site Kit dans les réglages d'EO SEO, onglet Outils webmaster."
+msgstr "Aucun chiffre : activez les chiffres Analytics de Site Kit dans les réglages d'EO SEO, onglet Outils pour les webmasters."
 
 #. translators: 1: first day, 2: last day.
 #: includes/class-periodic-report.php:453
