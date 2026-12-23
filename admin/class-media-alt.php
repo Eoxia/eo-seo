@@ -7,6 +7,7 @@
 
 namespace EoSeo\Admin;
 
+use EoSeo\Image_Alt;
 use EoSeo\Media_Usage;
 
 defined( 'ABSPATH' ) || exit;
@@ -59,6 +60,52 @@ final class Media_Alt {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
 		add_filter( 'submenu_file', array( self::class, 'current_submenu' ), 10, 2 );
 		add_action( 'load-upload.php', array( self::class, 'keep_library_mode' ) );
+		add_filter( 'attachment_fields_to_edit', array( self::class, 'edit_field' ), 10, 2 );
+		add_filter( 'attachment_fields_to_save', array( self::class, 'save_field' ), 10, 2 );
+	}
+
+	/**
+	 * "Decorative image" checkbox in the details of an image (media window and edit screen).
+	 *
+	 * @param array<string, array<string, mixed>> $fields     Fields.
+	 * @param \WP_Post                            $attachment Attachment.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function edit_field( $fields, $attachment ) {
+		if ( ! wp_attachment_is_image( $attachment->ID ) ) {
+			return $fields;
+		}
+
+		$name                        = 'attachments[' . $attachment->ID . '][eo_seo_decorative]';
+		$fields['eo_seo_decorative'] = array(
+			'label' => __( 'Decorative image', 'eo-seo' ),
+			'input' => 'html',
+			// The hidden field tells an unticked box from a form without this field.
+			'html'  => sprintf(
+				'<input type="hidden" name="%1$s" value="0" /><input type="checkbox" id="attachments-%2$d-eo_seo_decorative" name="%1$s" value="1" %3$s />',
+				esc_attr( $name ),
+				$attachment->ID,
+				checked( Image_Alt::is_decorative( $attachment->ID ), true, false )
+			),
+			'helps' => __( 'It brings no information: its alternative text stays empty and EO SEO does not report it.', 'eo-seo' ),
+		);
+
+		return $fields;
+	}
+
+	/**
+	 * Saves the checkbox (WordPress checked the nonce and the capability before this filter).
+	 *
+	 * @param array<string, mixed> $post       Attachment data.
+	 * @param array<string, mixed> $attachment Submitted fields.
+	 * @return array<string, mixed>
+	 */
+	public static function save_field( $post, $attachment ) {
+		if ( isset( $attachment['eo_seo_decorative'] ) && current_user_can( 'edit_post', (int) $post['ID'] ) ) {
+			Image_Alt::set_decorative( (int) $post['ID'], '1' === $attachment['eo_seo_decorative'] );
+		}
+
+		return $post;
 	}
 
 	/**
@@ -162,8 +209,11 @@ final class Media_Alt {
 		$editable = current_user_can( 'edit_post', $attachment_id );
 		$uses     = self::usage( $attachment_id );
 		$more     = max( 0, count( $uses ) - self::MAX_USES );
-		$uses     = array_map( array( self::class, 'use_view' ), array_slice( $uses, 0, self::MAX_USES ) );
+		$shown    = Image_Alt::fallback( $attachment_id );
+		$uses     = array_map( static fn( $use ) => self::use_view( $use, $shown, Image_Alt::is_decorative( $attachment_id ) ), array_slice( $uses, 0, self::MAX_USES ) );
 		$title    = get_the_title( $attachment_id );
+
+		$decorative = Image_Alt::is_decorative( $attachment_id );
 
 		include EO_SEO_DIR . 'admin/views/media-alt-cell.php';
 	}
@@ -171,15 +221,23 @@ final class Media_Alt {
 	/**
 	 * Data of one use, for the view.
 	 *
-	 * @param array<string, mixed> $usage One use (see Media_Usage::find()).
+	 * @param array<string, mixed> $usage      One use (see Media_Usage::find()).
+	 * @param string               $library    Text of the media library used when the one of the block is empty.
+	 * @param bool                 $decorative Whether the image is decorative.
 	 * @return array{title: string, link: string, note: string, warning: bool}
 	 */
-	private static function use_view( array $usage ): array {
+	private static function use_view( array $usage, string $library, bool $decorative ): array {
 		$link = current_user_can( 'edit_post', $usage['post_id'] ) ? (string) get_edit_post_link( $usage['post_id'] ) : '';
 		$type = get_post_type_object( $usage['post_type'] );
 
 		if ( Media_Usage::FEATURED === $usage['where'] ) {
 			$note    = __( 'featured image', 'eo-seo' );
+			$warning = false;
+		} elseif ( '' === $usage['alt'] && $decorative && ! $usage['no_attribute'] ) {
+			$note    = __( 'no text, decorative image', 'eo-seo' );
+			$warning = false;
+		} elseif ( '' === $usage['alt'] && '' !== $library && ! $usage['no_attribute'] ) {
+			$note    = __( 'text of the media library', 'eo-seo' );
 			$warning = false;
 		} elseif ( '' === $usage['alt'] ) {
 			$note    = __( 'no text in the block', 'eo-seo' );
@@ -257,17 +315,7 @@ final class Media_Alt {
 		$query->set(
 			'meta_query', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Admin list filter.
 			'missing' === $filter
-				? array(
-					'relation' => 'OR',
-					array(
-						'key'     => '_wp_attachment_image_alt',
-						'compare' => 'NOT EXISTS',
-					),
-					array(
-						'key'   => '_wp_attachment_image_alt',
-						'value' => '',
-					),
-				)
+				? Image_Alt::missing_meta_query()
 				: array(
 					array(
 						'key'     => '_wp_attachment_image_alt',
@@ -279,7 +327,7 @@ final class Media_Alt {
 	}
 
 	/**
-	 * Says what the filter checks: the text of the media library, not the one of the blocks.
+	 * Says what the filter checks: the text of the media library, used when the one of the block is empty.
 	 */
 	public static function filter_notice(): void {
 		global $pagenow;
@@ -292,7 +340,7 @@ final class Media_Alt {
 		wp_admin_notice(
 			sprintf(
 				/* translators: 1: filter label, 2: link to show every file. */
-				esc_html__( 'Only the images %1$s in the media library are shown. An image already placed in a content keeps the text of its block, shown under "Used in". %2$s', 'eo-seo' ),
+				esc_html__( 'Only the images %1$s in the media library are shown. An image placed in a content shows the text of its block, given under "Used in"; when it is empty, visitors get the text of the media library. %2$s', 'eo-seo' ),
 				esc_html( mb_strtolower( self::filters()[ $filter ] ) ),
 				'<a href="' . esc_url( add_query_arg( self::FILTER, self::ALL, remove_query_arg( 'paged' ) ) ) . '">' . esc_html__( 'Show all', 'eo-seo' ) . '</a>'
 			),

@@ -128,9 +128,10 @@ final class Analysis {
 	public array $headings = array();
 
 	/**
-	 * Images: src and alt (null when the attribute is missing).
+	 * Images: src, alt as visitors get it (null when the attribute is missing) and whether the empty
+	 * text is on purpose (decorative image).
 	 *
-	 * @var array<int, array{src: string, alt: ?string}>
+	 * @var array<int, array{src: string, alt: ?string, decorative: bool}>
 	 */
 	public array $images = array();
 
@@ -246,9 +247,18 @@ final class Analysis {
 
 		preg_match_all( '/<img\b[^>]*>/i', $html, $matches );
 		foreach ( $matches[0] as $tag ) {
+			$alt        = self::attribute( $tag, 'alt' );
+			$decorative = false;
+			// Empty in the block: the text of the media library is shown instead (see Image_Alt).
+			if ( null !== $alt && '' === trim( $alt ) ) {
+				$image_id   = Image_Alt::id_from_tag( $tag );
+				$alt        = Image_Alt::fallback( $image_id );
+				$decorative = $image_id && Image_Alt::is_decorative( $image_id );
+			}
 			$this->images[] = array(
-				'src' => self::attribute( $tag, 'src' ) ?? '',
-				'alt' => self::attribute( $tag, 'alt' ),
+				'src'        => self::attribute( $tag, 'src' ) ?? '',
+				'alt'        => $alt,
+				'decorative' => $decorative,
 			);
 		}
 

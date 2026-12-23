@@ -322,16 +322,22 @@ final class Site_Audit {
 	}
 
 	/**
-	 * Images of the media library without alternative text.
+	 * Images of the media library without alternative text, decorative ones left out.
 	 */
 	public static function count_media_without_alt(): int {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Dashboard only.
 		return (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$wpdb->posts} p
-			LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_wp_attachment_image_alt'
-			WHERE p.post_type = 'attachment' AND p.post_mime_type LIKE 'image/%' AND ( m.meta_value IS NULL OR m.meta_value = '' )"
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->posts} p
+				LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s
+				LEFT JOIN {$wpdb->postmeta} d ON d.post_id = p.ID AND d.meta_key = %s
+				WHERE p.post_type = 'attachment' AND p.post_mime_type LIKE %s AND ( m.meta_value IS NULL OR m.meta_value = '' ) AND ( d.meta_value IS NULL OR d.meta_value <> '1' )",
+				Image_Alt::ALT_META,
+				Image_Alt::DECORATIVE_META,
+				'image/%'
+			)
 		);
 	}
 

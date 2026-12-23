@@ -52,6 +52,10 @@ One JSON-LD graph: website, organization, local business or person (logo, addres
 
 A review of the whole site with a link to fix each point: settings (visibility, permalinks, HTTPS, site icon, identity), indexing (robots.txt, sitemap, redirection from http to https, HTML of the home page, H1 headings of the templates), contents and terms by indicator level, 404 errors to handle and images without alternative text.
 
+= Alternative texts =
+
+The images without alternative text are listed in the media library, where the text is typed in place. When the text of an image is empty in a content but filled in the media library, visitors and search engines get the one of the media library; the content itself is not changed. A decorative image can be marked as such: its text stays empty and it is no longer reported.
+
 = Works with EO Tools =
 
 EO SEO registers abilities (WordPress Abilities API) that the AI connected to EO Tools uses to audit the site and propose changes. The AI never changes a published content: it writes directly the SEO fields of drafts only. For published contents, terms and redirections it sends proposals, which a person reviews in EO SEO › Proposals (before and after, applied one by one or in batch). A new proposal for the same item replaces the one still waiting. A proposal whose value changed in the meantime is flagged, and proposals expire after 30 days. An administrator can also let it change the EO SEO settings, which apply at once: every old value is kept in EO SEO › Settings › Tools, and this tool can be turned off in EO Tools. When the site is connected to Search Console, the AI also reads the figures and the opportunities (clicks, searches, positions), to propose for example a new title for a page that is seen but not clicked.

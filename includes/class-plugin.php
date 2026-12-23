@@ -24,6 +24,7 @@ final class Plugin {
 		Status::init();
 		Site_Scan::init();
 		Archive_Pages::init();
+		Image_Alt::init();
 		Redirections::init();
 		Not_Found_Log::init();
 		Proposals::init();

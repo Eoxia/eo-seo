@@ -793,6 +793,7 @@ a.eo-seo-stat:focus { border-color: var(--eo-seo-accent); color: inherit; box-sh
 .fixed .column-eo_seo_alt { width: 30%; }
 .eo-seo-alt__input { width: 100%; }
 .eo-seo-alt__input:placeholder-shown { border-color: var(--eo-seo-improve); box-shadow: inset 3px 0 0 var(--eo-seo-improve); }
+.eo-seo-alt__decorative { display: block; margin-top: 4px; font-size: 12px; }
 .eo-seo-alt__status { display: block; min-height: 1.4em; font-size: 12px; color: var(--eo-seo-muted); }
 .eo-seo-alt__status.is-done { color: var(--eo-seo-good); }
 .eo-seo-alt__status.is-error { color: var(--eo-seo-problem); }

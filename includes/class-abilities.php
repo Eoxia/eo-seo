@@ -83,7 +83,7 @@ final class Abilities {
 		self::add(
 			'list-issues',
 			__( 'SEO issues', 'eo-seo' ),
-			'What to fix, 20 per page. type "post" (default): published contents whose SEO indicator has the given level, with their failed checks (details with eo-seo/audit-post). Contents with at least 80% of the checks passed and no serious error are green and not listed. type "term": categories, tags and other terms at that level (thin or empty archive, no introduction text, no meta description, duplicate title); fix them with eo-seo/propose-seo (type term). type "media": images of the media library without alternative text (level ignored), each with the contents that show it ("used_in": "featured" image, which uses the text of the media library, or placed in the "content", whose block keeps its own text, given in "block_alt"); look at each image, then fix the media library with eo-tools/update-media and the blocks of a content with eo-tools/propose-update.',
+			'What to fix, 20 per page. type "post" (default): published contents whose SEO indicator has the given level, with their failed checks (details with eo-seo/audit-post). Contents with at least 80% of the checks passed and no serious error are green and not listed. type "term": categories, tags and other terms at that level (thin or empty archive, no introduction text, no meta description, duplicate title); fix them with eo-seo/propose-seo (type term). type "media": images of the media library without alternative text (level ignored), each with the contents that show it ("used_in": "featured" image, which uses the text of the media library, or placed in the "content", whose block keeps its own text, given in "block_alt"; when it is empty, visitors get the text of the media library); images marked as decorative are left out; look at each image, then fix the media library with eo-tools/update-media: it is enough for the featured images and the blocks with an empty text.',
 			array(
 				'type'       => 'object',
 				'properties' => array(
@@ -546,17 +546,7 @@ final class Abilities {
 				'post_mime_type' => 'image',
 				'posts_per_page' => 20,
 				'paged'          => $page,
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Paginated, on demand.
-					'relation' => 'OR',
-					array(
-						'key'     => '_wp_attachment_image_alt',
-						'compare' => 'NOT EXISTS',
-					),
-					array(
-						'key'   => '_wp_attachment_image_alt',
-						'value' => '',
-					),
-				),
+				'meta_query'     => Image_Alt::missing_meta_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Paginated, on demand.
 			)
 		);
 

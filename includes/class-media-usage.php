@@ -11,7 +11,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Finds the contents that show an image: as featured image (the text of the media library is used)
- * or placed in the content (the block keeps its own alternative text, read here).
+ * or placed in the content (the block keeps its own alternative text, read here; when it is empty,
+ * visitors get the one of the media library, see Image_Alt).
  */
 final class Media_Usage {
 
@@ -39,8 +40,9 @@ final class Media_Usage {
 	 * Contents using each image.
 	 *
 	 * @param int[] $ids Attachment IDs.
-	 * @return array<int, array<int, array{post_id: int, title: string, post_type: string, status: string, where: string, alt: string|null}>>
-	 *         Keyed by attachment ID. "alt" is the text of the block (null for a featured image).
+	 * @return array<int, array<int, array{post_id: int, title: string, post_type: string, status: string, where: string, alt: string|null, no_attribute: bool}>>
+	 *         Keyed by attachment ID. "alt" is the text of the block (null for a featured image);
+	 *         "no_attribute": an image of the content has no alt attribute at all, so the text of the media library is not used.
 	 */
 	public static function find( array $ids ): array {
 		global $wpdb;
@@ -101,7 +103,7 @@ final class Media_Usage {
 				// The worst case wins: one empty text in the content is enough to flag it.
 				$alt = in_array( '', $alts, true ) ? '' : (string) reset( $alts );
 
-				$found[ $id ][] = self::entry( $row, self::CONTENT, $alt );
+				$found[ $id ][] = self::entry( $row, self::CONTENT, $alt, self::lacks_attribute( (string) $row->post_content, $id ) );
 			}
 		}
 
@@ -127,21 +129,35 @@ final class Media_Usage {
 	}
 
 	/**
+	 * Whether an image is placed in a content without any alt attribute.
+	 *
+	 * @param string $content Content.
+	 * @param int    $id      Attachment ID.
+	 */
+	private static function lacks_attribute( string $content, int $id ): bool {
+		preg_match_all( '/<img\b[^>]*\bwp-image-' . $id . '(?![0-9])[^>]*>/i', $content, $tags );
+
+		return (bool) array_filter( $tags[0], static fn( $tag ) => ! preg_match( '/\salt\s*=/i', $tag ) );
+	}
+
+	/**
 	 * One use of an image.
 	 *
-	 * @param object      $row   Row of the posts table.
-	 * @param string      $where self::FEATURED or self::CONTENT.
-	 * @param string|null $alt   Text of the block.
-	 * @return array{post_id: int, title: string, post_type: string, status: string, where: string, alt: string|null}
+	 * @param object      $row          Row of the posts table.
+	 * @param string      $where        self::FEATURED or self::CONTENT.
+	 * @param string|null $alt          Text of the block.
+	 * @param bool        $no_attribute Whether the image has no alt attribute.
+	 * @return array{post_id: int, title: string, post_type: string, status: string, where: string, alt: string|null, no_attribute: bool}
 	 */
-	private static function entry( object $row, string $where, ?string $alt ): array {
+	private static function entry( object $row, string $where, ?string $alt, bool $no_attribute = false ): array {
 		return array(
-			'post_id'   => (int) $row->ID,
-			'title'     => '' !== $row->post_title ? (string) $row->post_title : '#' . $row->ID,
-			'post_type' => (string) $row->post_type,
-			'status'    => (string) $row->post_status,
-			'where'     => $where,
-			'alt'       => $alt,
+			'post_id'      => (int) $row->ID,
+			'title'        => '' !== $row->post_title ? (string) $row->post_title : '#' . $row->ID,
+			'post_type'    => (string) $row->post_type,
+			'status'       => (string) $row->post_status,
+			'where'        => $where,
+			'alt'          => $alt,
+			'no_attribute' => $no_attribute,
 		);
 	}
 }

@@ -50,6 +50,37 @@
 			} );
 	}
 
+	// "Decorative image": saved as soon as it is ticked, put back when the save fails.
+	document.addEventListener( 'change', ( event ) => {
+		const box = event.target;
+		if ( ! box.matches || ! box.matches( '[data-eo-seo-decorative]' ) ) {
+			return;
+		}
+
+		const field = box.closest( '.eo-seo-alt' ).querySelector( selector );
+		box.disabled = true;
+		setStatus( field, __( 'Saving…', 'eo-seo' ), 'busy' );
+
+		wp.apiFetch( {
+			path: '/wp/v2/media/' + box.dataset.eoSeoDecorative,
+			method: 'POST',
+			data: { meta: { _eo_seo_decorative: box.checked } },
+		} )
+			.then( () => {
+				setStatus( field, __( 'Saved', 'eo-seo' ), 'done' );
+				wp.a11y.speak( __( 'Saved', 'eo-seo' ) );
+			} )
+			.catch( ( error ) => {
+				const message = ( error && error.message ) || __( 'The change could not be saved.', 'eo-seo' );
+				box.checked = ! box.checked;
+				setStatus( field, message, 'error' );
+				wp.a11y.speak( message, 'assertive' );
+			} )
+			.finally( () => {
+				box.disabled = false;
+			} );
+	} );
+
 	document.addEventListener( 'focusout', ( event ) => {
 		if ( event.target.matches && event.target.matches( selector ) ) {
 			save( event.target );

@@ -18,7 +18,7 @@ final class Installer {
 	 * Version of the database schema and of the stored indicators: raise it when the rules of the
 	 * indicator change too, so that the site is scanned again.
 	 */
-	public const DB_VERSION = '4';
+	public const DB_VERSION = '5';
 
 	/**
 	 * Option that stores the installed schema version.

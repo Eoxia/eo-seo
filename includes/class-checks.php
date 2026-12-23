@@ -240,7 +240,7 @@ final class Checks {
 					if ( ! $a->images ) {
 						return array( null, '' );
 					}
-					$missing = count( array_filter( $a->images, static fn( $i ) => null === $i['alt'] || '' === trim( $i['alt'] ) ) );
+					$missing = count( array_filter( $a->images, static fn( $i ) => ! $i['decorative'] && ( null === $i['alt'] || '' === trim( $i['alt'] ) ) ) );
 					return 0 === $missing
 						? array( true, __( 'Every image has an alternative text.', 'eo-seo' ) )
 						/* translators: %d: number of images. */
