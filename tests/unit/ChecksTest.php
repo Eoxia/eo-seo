@@ -36,7 +36,7 @@ final class ChecksTest extends TestCase {
 	}
 
 	/**
-	 * Levels: red when a "problem" check fails, orange for the others, green otherwise.
+	 * Levels: red when a "problem" check fails, green from 80% of the checks passed, orange otherwise.
 	 */
 	public function test_levels(): void {
 		$subject = new \stdClass();
@@ -69,6 +69,67 @@ final class ChecksTest extends TestCase {
 			$subject
 		);
 		$this->assertSame( Checks::LEVEL_PROBLEM, $problem['level'] );
+	}
+
+	/**
+	 * Green from 80% of the counted checks, whatever fails, unless it is a serious error.
+	 *
+	 * @dataProvider data_threshold
+	 *
+	 * @param int    $passed   Checks passed.
+	 * @param int    $total    Checks.
+	 * @param string $severity Severity of the failed checks.
+	 * @param string $level    Expected level.
+	 */
+	public function test_green_threshold( int $passed, int $total, string $severity, string $level ): void {
+		$checks = array( 'advice' => self::stub( 'improve', false, false ) );
+		for ( $i = 0; $i < $total; $i++ ) {
+			$checks[ 'c' . $i ] = self::stub( $severity, $i < $passed );
+		}
+
+		$result = Checks::evaluate( $checks, new \stdClass() );
+
+		$this->assertSame( $level, $result['level'] );
+		$this->assertSame( array( $passed, $total ), array( $result['passed'], $result['total'] ) );
+	}
+
+	/**
+	 * Data of test_green_threshold().
+	 *
+	 * @return array<string, array{0: int, 1: int, 2: string, 3: string}>
+	 */
+	public function data_threshold(): array {
+		return array(
+			'17/18'               => array( 17, 18, 'improve', 'good' ),
+			'15/18, 83%'          => array( 15, 18, 'improve', 'good' ),
+			'14/18, 78%'          => array( 14, 18, 'improve', 'improve' ),
+			'9/18'                => array( 9, 18, 'improve', 'improve' ),
+			'4/5, exactly 80%'    => array( 4, 5, 'readability', 'good' ),
+			'79/100, just below'  => array( 79, 100, 'readability', 'improve' ),
+			'17/18, serious one'  => array( 17, 18, 'problem', 'problem' ),
+			'nothing to check'    => array( 0, 0, 'improve', 'good' ),
+		);
+	}
+
+	/**
+	 * After an update of the plugin, the stored indicators are computed again.
+	 */
+	public function test_update_scans_the_site_again(): void {
+		$page = $this->publish();
+		update_post_meta( $page->ID, Fields::STATUS_META, 'good' );
+		update_option( \EoSeo\Installer::DB_OPTION, '3' );
+
+		\EoSeo\Installer::maybe_upgrade();
+		$this->assertSame( 'running', \EoSeo\Site_Scan::state()['status'] );
+		while ( 'running' === \EoSeo\Site_Scan::run_batch()['status'] ) {
+			continue;
+		}
+
+		$this->assertSame( Checks::LEVEL_PROBLEM, Status::get( $page->ID )['level'] );
+
+		// Once only.
+		\EoSeo\Installer::maybe_upgrade();
+		$this->assertSame( 'idle', \EoSeo\Site_Scan::state()['status'] );
 	}
 
 	/**

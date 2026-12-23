@@ -15,9 +15,10 @@ defined( 'ABSPATH' ) || exit;
 final class Installer {
 
 	/**
-	 * Version of the database schema.
+	 * Version of the database schema and of the stored indicators: raise it when the rules of the
+	 * indicator change too, so that the site is scanned again.
 	 */
-	public const DB_VERSION = '3';
+	public const DB_VERSION = '4';
 
 	/**
 	 * Option that stores the installed schema version.
@@ -90,11 +91,12 @@ final class Installer {
 	}
 
 	/**
-	 * Upgrades the tables after an update of the plugin.
+	 * Upgrades the tables after an update of the plugin, and computes the indicators again.
 	 */
 	public static function maybe_upgrade(): void {
 		if ( self::DB_VERSION !== get_option( self::DB_OPTION ) ) {
 			self::install();
+			Site_Scan::start();
 		}
 		// Sites installed before this option existed.
 		if ( false === get_option( self::INSTALLED_OPTION ) ) {

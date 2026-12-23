@@ -13,7 +13,8 @@ defined( 'ABSPATH' ) || exit;
  * Single source of truth for the checks: used by the per-page indicator, the editor
  * panel, the dashboard and the audit abilities.
  *
- * Severity: "problem" (red when it fails), "improve" (orange), "readability" (orange, never red).
+ * Severity: "problem" (red when it fails), "improve" and "readability" (never red: orange when too many
+ * of them fail, see GOOD_PERCENT).
  */
 final class Checks {
 
@@ -21,6 +22,11 @@ final class Checks {
 	public const LEVEL_IMPROVE = 'improve';
 	public const LEVEL_GOOD    = 'good';
 	public const LEVEL_NOINDEX = 'noindex';
+
+	/**
+	 * Share of the counted checks that must pass for a green indicator, in percent.
+	 */
+	public const GOOD_PERCENT = 80;
 
 	/**
 	 * Labels of the indicator levels.
@@ -416,8 +422,8 @@ final class Checks {
 	}
 
 	/**
-	 * Runs checks and computes the indicator: red when a "problem" check fails, orange when
-	 * another one fails, green otherwise. Shared by the contents and the terms.
+	 * Runs checks and computes the indicator: red when a "problem" check fails, green when at least
+	 * GOOD_PERCENT of the checks pass, orange otherwise. Shared by the contents and the terms.
 	 *
 	 * @param array<string, array<string, mixed>> $definitions Checks to run.
 	 * @param object                              $subject     Analysis given to the callbacks.
@@ -450,14 +456,6 @@ final class Checks {
 			}
 		}
 
-		if ( in_array( 'problem', $failed, true ) ) {
-			$level = self::LEVEL_PROBLEM;
-		} elseif ( $failed || $cap ) {
-			$level = self::LEVEL_IMPROVE;
-		} else {
-			$level = self::LEVEL_GOOD;
-		}
-
 		// Failed checks first; Google recommendations, then good practices, readability and advice.
 		$order = array_flip( array_keys( self::families() ) );
 		usort(
@@ -466,12 +464,21 @@ final class Checks {
 		);
 
 		// Only the counted checks make the points ("9/12 points OK").
-		$counted = array_filter( $results, static fn( $result ) => $result['scored'] );
+		$total  = count( array_filter( $results, static fn( $result ) => $result['scored'] ) );
+		$passed = $total - count( $failed );
+
+		if ( in_array( 'problem', $failed, true ) ) {
+			$level = self::LEVEL_PROBLEM;
+		} elseif ( $cap || 100 * $passed < self::GOOD_PERCENT * $total ) {
+			$level = self::LEVEL_IMPROVE;
+		} else {
+			$level = self::LEVEL_GOOD;
+		}
 
 		return array(
 			'level'  => $level,
-			'passed' => count( $counted ) - count( $failed ),
-			'total'  => count( $counted ),
+			'passed' => $passed,
+			'total'  => $total,
 			'checks' => $results,
 		);
 	}
