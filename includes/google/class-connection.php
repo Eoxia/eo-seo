@@ -45,7 +45,7 @@ final class Connection {
 	/**
 	 * Stored data.
 	 *
-	 * @return array{client_id: string, client_secret: string, refresh_token: string, access_token: string, expires: int, email: string, property: string, sitemap: string, sitemap_sent: int, connected_at: int, connected_by: int, error: string}
+	 * @return array{client_id: string, client_secret: string, refresh_token: string, access_token: string, expires: int, email: string, property: string, sitemap: string, sitemap_sent: int, connected_at: int, connected_by: int, error: string, property_lost: int, alert_sent: int}
 	 */
 	public static function data(): array {
 		$data = get_option( self::OPTION, array() );
@@ -65,6 +65,8 @@ final class Connection {
 				'connected_at'  => 0,
 				'connected_by'  => 0,
 				'error'         => '',
+				'property_lost' => 0,
+				'alert_sent'    => 0,
 			)
 		);
 	}
@@ -225,6 +227,8 @@ final class Connection {
 				'connected_at'  => time(),
 				'connected_by'  => get_current_user_id(),
 				'error'         => '',
+				'property_lost' => 0,
+				'alert_sent'    => 0,
 			)
 		);
 
@@ -295,6 +299,11 @@ final class Connection {
 			if ( in_array( $tokens->get_error_code(), array( 'invalid_grant', 'invalid_client', 'unauthorized_client' ), true ) ) {
 				self::forget_tokens();
 				self::save( array( 'error' => $tokens->get_error_message() ) );
+
+				/**
+				 * Fires when Google refuses the access of the site: a person must connect it again.
+				 */
+				do_action( 'eo_seo_google_access_lost' );
 			}
 			return $tokens;
 		}
@@ -411,9 +420,12 @@ final class Connection {
 				'connected_at'  => 0,
 				'connected_by'  => 0,
 				'error'         => '',
+				'property_lost' => 0,
+				'alert_sent'    => 0,
 			)
 		);
 		delete_transient( Search_Console::SUMMARY_TRANSIENT );
+		delete_transient( Search_Console::SITEMAP_TRANSIENT );
 	}
 
 	/**

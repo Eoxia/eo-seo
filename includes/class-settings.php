@@ -24,7 +24,7 @@ final class Settings {
 		'indexing'   => array( 'index', 'noindex_search', 'noindex_date', 'author_archives', 'robots_rules', 'cleanup' ),
 		'identity'   => array( 'identity' ),
 		'social'     => array( 'default_og_image', 'x_username', 'profiles', 'same_as' ),
-		'webmaster'  => array( 'verification' ),
+		'webmaster'  => array( 'verification', 'google_alert' ),
 		'tools'      => array( 'not_found_retention', 'gsc_retention', 'delete_data' ),
 	);
 
@@ -325,6 +325,7 @@ final class Settings {
 				'hours'       => array_fill_keys( self::DAYS, array() ),
 			),
 			'verification'        => array_fill_keys( array_keys( self::verification_tools() ), '' ),
+			'google_alert'        => true,
 			'not_found_retention' => 90,
 			'gsc_retention'       => 180,
 			'delete_data'         => false,
@@ -467,6 +468,10 @@ final class Settings {
 						'yandex'    => array( 'type' => 'string' ),
 						'baidu'     => array( 'type' => 'string' ),
 					),
+				),
+				'google_alert'        => array(
+					'type'        => 'boolean',
+					'description' => 'Email the administrator once when the access to Search Console is lost.',
 				),
 				'not_found_retention' => array(
 					'type'    => 'integer',
@@ -758,6 +763,7 @@ final class Settings {
 			case 'noindex_search':
 			case 'noindex_date':
 			case 'author_archives':
+			case 'google_alert':
 			case 'delete_data':
 				return ! empty( $value );
 

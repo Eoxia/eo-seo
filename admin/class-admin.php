@@ -141,11 +141,20 @@ final class Admin {
 	}
 
 	/**
+	 * Whether a screen is one of EO SEO.
+	 *
+	 * @param string $id Screen ID.
+	 */
+	public static function is_own_screen( string $id ): bool {
+		return in_array( $id, self::$screens, true );
+	}
+
+	/**
 	 * Result of the last action, and the cohabitation notice on the plugin screens.
 	 */
 	public static function notices(): void {
 		$screen = get_current_screen();
-		if ( ! $screen || ! in_array( $screen->id, self::$screens, true ) ) {
+		if ( ! $screen || ! self::is_own_screen( $screen->id ) ) {
 			return;
 		}
 

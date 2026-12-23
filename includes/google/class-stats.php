@@ -289,15 +289,13 @@ final class Stats {
 
 		$pages = self::sync_pages( $property, $start, $end );
 		if ( is_wp_error( $pages ) ) {
-			self::save_state( array( 'error' => $pages->get_error_message() ) );
-			return $pages;
+			return self::fail( $pages, $property );
 		}
 
 		$queries_start = gmdate( 'Y-m-d', strtotime( $end ) - ( self::PERIOD - 1 ) * DAY_IN_SECONDS );
 		$queries       = self::sync_queries( $property, $queries_start, $end );
 		if ( is_wp_error( $queries ) ) {
-			self::save_state( array( 'error' => $queries->get_error_message() ) );
-			return $queries;
+			return self::fail( $queries, $property );
 		}
 
 		self::save_state(
@@ -313,9 +311,36 @@ final class Stats {
 			)
 		);
 
+		// The account can read the property again.
+		if ( Connection::data()['property_lost'] ) {
+			Connection::save(
+				array(
+					'property_lost' => 0,
+					'alert_sent'    => 0,
+				)
+			);
+		}
+
 		Opportunities::flush();
 
 		return true;
+	}
+
+	/**
+	 * Keeps the reason of a failed update, and checks whether the access to the property is lost.
+	 *
+	 * @param WP_Error $error    Error.
+	 * @param string   $property Property.
+	 */
+	private static function fail( WP_Error $error, string $property ): WP_Error {
+		self::save_state( array( 'error' => $error->get_error_message() ) );
+
+		$data = $error->get_error_data();
+		if ( 403 === (int) ( is_array( $data ) ? $data['status'] ?? 0 : 0 ) ) {
+			Alert::check_property( $property );
+		}
+
+		return $error;
 	}
 
 	/**

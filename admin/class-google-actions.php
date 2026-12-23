@@ -7,6 +7,7 @@
 
 namespace EoSeo\Admin;
 
+use EoSeo\Google\Alert;
 use EoSeo\Google\Analytics;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Search_Console;
@@ -31,6 +32,8 @@ final class Google_Actions {
 		add_action( 'admin_post_eo_seo_google_add_site', array( self::class, 'add_site' ) );
 		add_action( 'admin_post_eo_seo_google_detect', array( self::class, 'detect' ) );
 		add_action( 'admin_post_eo_seo_google_sync', array( self::class, 'sync' ) );
+		add_action( 'admin_post_eo_seo_google_sitemap', array( self::class, 'sitemap' ) );
+		add_action( 'admin_notices', array( self::class, 'lost_notice' ) );
 		add_action( 'admin_post_eo_seo_analytics', array( self::class, 'analytics' ) );
 	}
 
@@ -49,6 +52,56 @@ final class Google_Actions {
 		}
 
 		self::back();
+	}
+
+	/**
+	 * Sends the sitemap to Google again (from the settings or the site review).
+	 */
+	public static function sitemap(): void {
+		self::check();
+		check_admin_referer( 'eo_seo_google_sitemap' );
+
+		$property = Connection::data()['property'];
+		$sent     = Connection::is_connected() && '' !== $property
+			? Search_Console::send_sitemap( $property )
+			: new \WP_Error( 'eo_seo_google_not_connected', __( 'The site is not connected to Search Console.', 'eo-seo' ) );
+
+		if ( is_wp_error( $sent ) ) {
+			Actions::notice( 'error', esc_html( $sent->get_error_message() ) );
+		} else {
+			Actions::notice( 'success', esc_html__( 'Sitemap sent to Google, which reads it again when it chooses to (from a few minutes to a few days).', 'eo-seo' ) );
+		}
+
+		$referer = wp_get_referer();
+		wp_safe_redirect( $referer && ! str_contains( $referer, 'eo-seo-settings' ) ? $referer : self::screen_url() );
+		exit;
+	}
+
+	/**
+	 * Access to Search Console lost: said on the WordPress dashboard and on the EO SEO screens.
+	 */
+	public static function lost_notice(): void {
+		$screen = get_current_screen();
+		if ( ! $screen || ! current_user_can( 'manage_options' ) || ! ( 'dashboard' === $screen->id || Admin::is_own_screen( $screen->id ) ) ) {
+			return;
+		}
+		// The section of the settings where the site is connected again already says it.
+		if ( str_ends_with( $screen->id, '_page_eo-seo-settings' ) && isset( $_GET['tab'] ) && 'webmaster' === $_GET['tab'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Tab navigation.
+			return;
+		}
+
+		$message = Alert::message();
+		if ( '' === $message ) {
+			return;
+		}
+
+		wp_admin_notice(
+			'<strong>EO SEO</strong> — ' . esc_html( $message ) . ' <a class="button button-small" href="' . esc_url( self::screen_url() ) . '">' . esc_html__( 'Connect again', 'eo-seo' ) . '</a>',
+			array(
+				'type'        => 'error',
+				'dismissible' => true,
+			)
+		);
 	}
 
 	/**

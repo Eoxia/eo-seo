@@ -124,6 +124,8 @@ final class Site_Audit {
 		}
 		$items[] = self::item( 'sitemap', 'indexing', $sitemaps ? 'good' : 'error', __( 'Sitemap', 'eo-seo' ), $sitemap_message, $sitemap_fix, $sitemaps ? (string) get_sitemap_url( 'index' ) : '' );
 
+		$items = array_merge( $items, self::google_items() );
+
 		$attachments = (bool) get_option( 'wp_attachment_pages_enabled' );
 		$items[]     = self::item(
 			'attachment_pages',
@@ -263,6 +265,56 @@ final class Site_Audit {
 		 * @param array<int, array<string, string>> $items Items.
 		 */
 		return (array) apply_filters( 'eo_seo_site_audit', $items );
+	}
+
+	/**
+	 * Search Console: access of the site, and state of its sitemap at Google (last answer kept, no request here).
+	 *
+	 * @return array<int, array<string, string>> Empty when the site was never connected, or disconnected on purpose.
+	 */
+	private static function google_items(): array {
+		$screen = Admin\Google_Actions::screen_url();
+		$lost   = Google\Alert::message();
+		if ( '' !== $lost ) {
+			return array( self::item( 'search_console', 'indexing', 'error', 'Google Search Console', $lost, $screen ) );
+		}
+
+		$data = Google\Connection::data();
+		if ( ! Google\Connection::is_connected() || '' === $data['property'] ) {
+			return array();
+		}
+
+		/* translators: %s: Search Console property. */
+		$items = array( self::item( 'search_console', 'indexing', 'good', 'Google Search Console', sprintf( __( 'Connected to the property %s.', 'eo-seo' ), $data['property'] ), '' ) );
+		if ( '' !== Google\Search_Console::sitemap_obstacle() ) {
+			return $items; // The "Sitemap" item already says it.
+		}
+
+		$status = Google\Search_Console::sitemap_status( true );
+		$errors = is_array( $status ) ? $status['errors'] : 0;
+		if ( ! $data['sitemap_sent'] || ( is_array( $status ) && ! $status['known'] ) ) {
+			$message = __( 'Google does not have the sitemap of the site: send it.', 'eo-seo' );
+		} elseif ( $errors ) {
+			/* translators: %d: number of errors. */
+			$message = sprintf( _n( 'Google found %d error in the sitemap: see its details in Search Console.', 'Google found %d errors in the sitemap: see their details in Search Console.', $errors, 'eo-seo' ), $errors );
+		} else {
+			/* translators: %s: date. */
+			$message = sprintf( __( 'Sent to Google on %s.', 'eo-seo' ), wp_date( get_option( 'date_format' ), $data['sitemap_sent'] ) );
+		}
+		$good    = $data['sitemap_sent'] && ! $errors && ( ! is_array( $status ) || $status['known'] );
+		$items[] = self::item(
+			'sitemap_google',
+			'indexing',
+			$good ? 'good' : 'warning',
+			__( 'Sitemap at Google', 'eo-seo' ),
+			$message,
+			'',
+			'',
+			wp_nonce_url( admin_url( 'admin-post.php?action=eo_seo_google_sitemap' ), 'eo_seo_google_sitemap' ),
+			$data['sitemap_sent'] ? __( 'Send again', 'eo-seo' ) : __( 'Send', 'eo-seo' )
+		);
+
+		return $items;
 	}
 
 	/**

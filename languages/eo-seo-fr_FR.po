@@ -66,7 +66,7 @@ msgid "The scan of the site is running in the background."
 msgstr "L’analyse du site tourne en arrière-plan."
 
 #: admin/class-actions.php:241
-#: admin/class-google-actions.php:216
+#: admin/class-google-actions.php:269
 msgid "You are not allowed to do this."
 msgstr "Vous n’avez pas le droit de faire cela."
 
@@ -122,7 +122,7 @@ msgstr "Redirections"
 #: admin/class-ui.php:46
 #: admin/views/not-found.php:19
 #: includes/class-abilities.php:122
-#: includes/class-site-audit.php:210
+#: includes/class-site-audit.php:212
 msgid "404 errors"
 msgstr "Erreurs 404"
 
@@ -139,18 +139,18 @@ msgid "SEO proposals"
 msgstr "Propositions SEO"
 
 #. translators: %s: plugin names.
-#: admin/class-admin.php:168
+#: admin/class-admin.php:177
 #, php-format
 msgid "%s is active: EO SEO adds nothing on the front (tags, sitemap, robots.txt, structured data) and hides its editor panel. Redirections and the 404 log keep working."
 msgstr "%s est actif : EO SEO n’ajoute rien sur le site (balises, plan de site, robots.txt, données structurées) et masque son panneau dans l’éditeur. Les redirections et le journal 404 continuent de fonctionner."
 
 #: admin/class-dashboard-page.php:33
-#: admin/class-settings-page.php:36
+#: admin/class-settings-page.php:37
 msgid "Indexing"
 msgstr "Indexation"
 
 #: admin/class-dashboard-page.php:34
-#: includes/class-site-audit.php:194
+#: includes/class-site-audit.php:196
 msgid "Contents"
 msgstr "Contenus"
 
@@ -179,7 +179,7 @@ msgstr "Événements clés"
 #: admin/class-google-column.php:77
 #: admin/class-google-column.php:81
 #: admin/class-google-column.php:143
-#: admin/views/settings-google.php:106
+#: admin/views/settings-google.php:133
 #: assets/js/editor.js:502
 #: assets/js/editor.js:502
 #: assets/js/editor.js:561
@@ -188,7 +188,7 @@ msgstr "Clics"
 
 #: admin/class-dashboard-page.php:134
 #: admin/class-google-column.php:144
-#: admin/views/settings-google.php:110
+#: admin/views/settings-google.php:137
 #: assets/js/editor.js:503
 #: assets/js/editor.js:503
 #: assets/js/editor.js:562
@@ -197,14 +197,14 @@ msgstr "Impressions"
 
 #: admin/class-dashboard-page.php:135
 #: admin/class-google-column.php:145
-#: admin/views/settings-google.php:114
+#: admin/views/settings-google.php:141
 #: assets/js/editor.js:504
 msgid "Click-through rate"
 msgstr "Taux de clics"
 
 #: admin/class-dashboard-page.php:136
 #: admin/class-google-column.php:146
-#: admin/views/settings-google.php:118
+#: admin/views/settings-google.php:145
 #: assets/js/editor.js:505
 #: assets/js/editor.js:505
 msgid "Average position"
@@ -221,48 +221,61 @@ msgstr "La position 1 est tout en haut de Google : plus le chiffre est bas, mieu
 msgid "%s is active: it handles the SEO of this content, so the EO SEO panel is hidden. Keep only one SEO plugin."
 msgstr "%s est actif : il gère le SEO de ce contenu, le panneau EO SEO est donc masqué. Ne gardez qu’une extension SEO."
 
-#: admin/class-google-actions.php:48
+#: admin/class-google-actions.php:51
 msgid "Search Console figures updated."
 msgstr "Chiffres de la Search Console mis à jour."
 
-#: admin/class-google-actions.php:64
+#: admin/class-google-actions.php:67
+#: includes/google/class-stats.php:274
+msgid "The site is not connected to Search Console."
+msgstr "Le site n’est pas connecté à la Search Console."
+
+#: admin/class-google-actions.php:72
+msgid "Sitemap sent to Google, which reads it again when it chooses to (from a few minutes to a few days)."
+msgstr "Plan de site envoyé à Google, qui le relira quand il le voudra (de quelques minutes à quelques jours)."
+
+#: admin/class-google-actions.php:99
+msgid "Connect again"
+msgstr "Reconnecter"
+
+#: admin/class-google-actions.php:117
 msgid "The Analytics figures are no longer used, and their copy is deleted."
 msgstr "Les chiffres Analytics ne sont plus utilisés, et leur copie est supprimée."
 
-#: admin/class-google-actions.php:70
+#: admin/class-google-actions.php:123
 msgid "Analytics figures updated."
 msgstr "Chiffres Analytics mis à jour."
 
-#: admin/class-google-actions.php:94
+#: admin/class-google-actions.php:147
 msgid "Google Cloud client removed. The site is no longer connected to Google."
 msgstr "Client Google Cloud supprimé. Le site n’est plus connecté à Google."
 
-#: admin/class-google-actions.php:105
+#: admin/class-google-actions.php:158
 msgid "Google Cloud client saved. You can now connect the site to Google."
 msgstr "Client Google Cloud enregistré. Vous pouvez maintenant connecter le site à Google."
 
-#: admin/class-google-actions.php:119
+#: admin/class-google-actions.php:172
 msgid "Save the Google Cloud client first."
 msgstr "Enregistrez d’abord le client Google Cloud."
 
-#: admin/class-google-actions.php:141
+#: admin/class-google-actions.php:194
 msgid "The connection to Google was cancelled."
 msgstr "La connexion à Google a été annulée."
 
-#: admin/class-google-actions.php:177
+#: admin/class-google-actions.php:230
 msgid "The site is verified and added to Search Console. Its sitemap was sent to Google. The first figures appear after a few days."
 msgstr "Le site est validé et ajouté à la Search Console. Son plan du site a été envoyé à Google. Les premiers chiffres arrivent au bout de quelques jours."
 
-#: admin/class-google-actions.php:191
+#: admin/class-google-actions.php:244
 msgid "The site is disconnected from Google and its access was removed from the Google account."
 msgstr "Le site est déconnecté de Google et son accès a été retiré du compte Google."
 
-#: admin/class-google-actions.php:204
+#: admin/class-google-actions.php:257
 msgid "Connected to Google. This site is not in the Search Console of this account yet: add it below."
 msgstr "Connecté à Google. Ce site n’est pas encore dans la Search Console de ce compte : ajoutez-le ci-dessous."
 
 #. translators: %s: Search Console property (address or sc-domain:…).
-#: admin/class-google-actions.php:207
+#: admin/class-google-actions.php:260
 #, php-format
 msgid "Connected to Google. Search Console property: %s."
 msgstr "Connecté à Google. Propriété Search Console : %s."
@@ -414,72 +427,72 @@ msgstr "Proposition de l’IA"
 msgid "Import"
 msgstr "Importer"
 
-#: admin/class-settings-page.php:32
+#: admin/class-settings-page.php:33
 msgid "Search appearance"
 msgstr "Apparence dans les moteurs"
 
-#: admin/class-settings-page.php:33
+#: admin/class-settings-page.php:34
 #: admin/views/settings-appearance.php:39
 msgid "Title and description templates"
 msgstr "Modèles de titre et de description"
 
-#: admin/class-settings-page.php:37
+#: admin/class-settings-page.php:38
 msgid "What search engines see, sitemap, robots.txt"
 msgstr "Ce que voient les moteurs, plan de site, robots.txt"
 
-#: admin/class-settings-page.php:40
+#: admin/class-settings-page.php:41
 msgid "Identity"
 msgstr "Identité"
 
-#: admin/class-settings-page.php:41
+#: admin/class-settings-page.php:42
 msgid "Organization, logo, address"
 msgstr "Organisation, logo, adresse"
 
-#: admin/class-settings-page.php:44
+#: admin/class-settings-page.php:45
 msgid "Social networks"
 msgstr "Réseaux sociaux"
 
-#: admin/class-settings-page.php:45
+#: admin/class-settings-page.php:46
 msgid "Accounts of the site, sharing image"
 msgstr "Comptes du site, image de partage"
 
-#: admin/class-settings-page.php:48
+#: admin/class-settings-page.php:49
 msgid "Webmaster tools"
 msgstr "Outils pour les webmasters"
 
-#: admin/class-settings-page.php:49
+#: admin/class-settings-page.php:50
 msgid "Google, Bing, Ahrefs, Pinterest…"
 msgstr "Google, Bing, Ahrefs, Pinterest…"
 
-#: admin/class-settings-page.php:52
+#: admin/class-settings-page.php:53
 msgid "Tools"
 msgstr "Outils"
 
-#: admin/class-settings-page.php:53
+#: admin/class-settings-page.php:54
 msgid "404 log, Google figures, uninstallation"
 msgstr "Journal 404, chiffres Google, désinstallation"
 
-#: admin/class-settings-page.php:133
+#: admin/class-settings-page.php:136
 #: includes/class-home-check.php:159
-#: includes/class-site-audit.php:141
+#: includes/class-site-audit.php:143
 msgid "Home page"
 msgstr "Page d’accueil"
 
 #. translators: %s: post type name.
-#: admin/class-settings-page.php:139
+#: admin/class-settings-page.php:142
 #, php-format
 msgid "Archive of %s"
 msgstr "Archive des %s"
 
-#: admin/class-settings-page.php:146
+#: admin/class-settings-page.php:149
 msgid "Author archives"
 msgstr "Archives des auteurs"
 
-#: admin/class-settings-page.php:147
+#: admin/class-settings-page.php:150
 msgid "Date archives"
 msgstr "Archives par date"
 
-#: admin/class-settings-page.php:148
+#: admin/class-settings-page.php:151
 msgid "Search results"
 msgstr "Résultats de recherche"
 
@@ -566,14 +579,14 @@ msgstr "Voir"
 
 #: admin/views/dashboard.php:118
 #: admin/views/partials/google-opportunities.php:99
-#: admin/views/settings-google.php:231
-#: admin/views/settings-google.php:240
-#: admin/views/settings-google.php:241
-#: admin/views/settings-google.php:250
-#: admin/views/settings-google.php:259
+#: admin/views/settings-google.php:265
+#: admin/views/settings-google.php:274
+#: admin/views/settings-google.php:275
+#: admin/views/settings-google.php:284
+#: admin/views/settings-google.php:293
 #: admin/views/settings-indexing.php:23
 #: admin/views/settings-indexing.php:61
-#: admin/views/settings-webmaster.php:29
+#: admin/views/settings-webmaster.php:44
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
@@ -1037,7 +1050,7 @@ msgid "Figures copied on %s."
 msgstr "Chiffres copiés le %s."
 
 #: admin/views/settings-analytics.php:69
-#: admin/views/settings-google.php:162
+#: admin/views/settings-google.php:189
 msgid "Update the figures now"
 msgstr "Mettre à jour les chiffres maintenant"
 
@@ -1088,158 +1101,175 @@ msgstr "Google Search Console"
 msgid "Connect the site to your Google account: EO SEO verifies the site, adds it to Search Console, sends the sitemap, then reads what Google really shows (searches, clicks, positions)."
 msgstr "Connectez le site à votre compte Google : EO SEO valide le site, l’ajoute à la Search Console, envoie le plan du site, puis lit ce que Google montre vraiment (recherches, clics, positions)."
 
-#. translators: %s: reason given by Google.
-#: admin/views/settings-google.php:25
-#, php-format
-msgid "The connection to Google was lost: %s Connect again."
-msgstr "La connexion à Google a été perdue : %s Connectez-vous à nouveau."
-
 #. translators: %s: email of the Google account.
-#: admin/views/settings-google.php:39
+#: admin/views/settings-google.php:34
 #, php-format
 msgid "Connected with the Google account %s."
 msgstr "Connecté avec le compte Google %s."
 
-#: admin/views/settings-google.php:40
+#: admin/views/settings-google.php:35
+#: includes/google/class-alert.php:52
 msgid "(unknown)"
 msgstr "(inconnu)"
 
 #. translators: %s: Search Console property.
-#: admin/views/settings-google.php:52
+#: admin/views/settings-google.php:47
 #, php-format
 msgid "Search Console property: %s"
 msgstr "Propriété Search Console : %s"
 
 #. translators: %s: date.
-#: admin/views/settings-google.php:65
+#: admin/views/settings-google.php:60
 #, php-format
 msgid "Sitemap sent to Google on %s."
 msgstr "Plan du site envoyé à Google le %s."
 
-#: admin/views/settings-google.php:70
-msgid "Sitemap not sent by EO SEO (another plugin serves it, or the sitemap is turned off)."
-msgstr "Plan du site non envoyé par EO SEO (une autre extension le gère, ou le plan du site est désactivé)."
+#: admin/views/settings-google.php:67
+msgid "Sitemap not sent to Google yet."
+msgstr "Plan de site pas encore envoyé à Google."
+
+#: admin/views/settings-google.php:83
+msgid "Google no longer has this sitemap: send it again."
+msgstr "Google n’a plus ce plan de site : renvoyez-le."
+
+#: admin/views/settings-google.php:85
+msgid "Google has not read the sitemap yet."
+msgstr "Google n’a pas encore lu le plan de site."
+
+#. translators: 1: date, 2: number of errors, 3: number of warnings.
+#: admin/views/settings-google.php:90
+#, php-format
+msgid "Last read by Google on %1$s. Errors: %2$s, warnings: %3$s."
+msgstr "Dernière lecture par Google le %1$s. Erreurs : %2$s, avertissements : %3$s."
 
 #. translators: %s: address of the site.
-#: admin/views/settings-google.php:81
+#: admin/views/settings-google.php:108
 #, php-format
 msgid "This Google account has no Search Console property for %s yet."
 msgstr "Ce compte Google n’a pas encore de propriété Search Console pour %s."
 
 #. translators: 1: start date, 2: end date.
-#: admin/views/settings-google.php:98
+#: admin/views/settings-google.php:125
 #: assets/js/editor.js:494
 #, php-format
 msgid "Google search, from %1$s to %2$s"
 msgstr "Recherche Google, du %1$s au %2$s"
 
 #. translators: %s: error message.
-#: admin/views/settings-google.php:131
+#: admin/views/settings-google.php:158
 #, php-format
 msgid "The last copy of the figures failed: %s"
 msgstr "La dernière copie des chiffres a échoué : %s"
 
 #. translators: 1: date and time, 2: number of rows (pages per day), 3: number of searches, 4: number of days kept.
-#: admin/views/settings-google.php:141
+#: admin/views/settings-google.php:168
 #, php-format
 msgid "Figures copied on %1$s: %2$s rows of pages per day and %3$s searches, kept %4$s days (Settings › Tools)."
 msgstr "Chiffres copiés le %1$s : %2$s lignes de pages par jour et %3$s recherches, conservés %4$s jours (Réglages › Outils)."
 
-#: admin/views/settings-google.php:152
+#: admin/views/settings-google.php:179
 msgid "The figures of each page are not copied yet: the first copy runs in the background in a few minutes, then every day."
 msgstr "Les chiffres de chaque page ne sont pas encore copiés : la première copie se fait en arrière-plan d’ici quelques minutes, puis chaque jour."
 
-#: admin/views/settings-google.php:169
+#: admin/views/settings-google.php:195
+msgid "Send the sitemap to Google again"
+msgstr "Renvoyer le plan de site à Google"
+
+#: admin/views/settings-google.php:195
+msgid "Send the sitemap to Google"
+msgstr "Envoyer le plan de site à Google"
+
+#: admin/views/settings-google.php:203
 msgid "Add this site to Search Console"
 msgstr "Ajouter ce site à la Search Console"
 
-#: admin/views/settings-google.php:174
+#: admin/views/settings-google.php:208
 msgid "Look again"
 msgstr "Chercher à nouveau"
 
-#: admin/views/settings-google.php:180
+#: admin/views/settings-google.php:214
 msgid "Disconnect"
 msgstr "Déconnecter"
 
-#: admin/views/settings-google.php:184
+#: admin/views/settings-google.php:218
 msgid "EO SEO asks Google for a verification code, adds it to the home page (field \"Google\" below), then asks Google to check it. The site must be online: a local site cannot be verified."
 msgstr "EO SEO demande un code de validation à Google, l’ajoute à la page d’accueil (champ « Google » ci-dessous), puis demande à Google de le vérifier. Le site doit être en ligne : un site local ne peut pas être validé."
 
 #. translators: %s: Google Cloud client ID.
-#: admin/views/settings-google.php:196
+#: admin/views/settings-google.php:230
 #, php-format
 msgid "Google Cloud client: %s"
 msgstr "Client Google Cloud : %s"
 
-#: admin/views/settings-google.php:207
+#: admin/views/settings-google.php:241
 msgid "Connect with Google"
 msgstr "Se connecter avec Google"
 
-#: admin/views/settings-google.php:214
+#: admin/views/settings-google.php:248
 msgid "Change the Google Cloud client"
 msgstr "Changer de client Google Cloud"
 
-#: admin/views/settings-google.php:218
+#: admin/views/settings-google.php:252
 msgid "Use the Google account that manages (or will manage) the Search Console of this site. As long as Google has not reviewed your Google Cloud app, it shows the warning \"Google hasn't verified this app\": click \"Advanced\", then \"Go to…\"."
 msgstr "Utilisez le compte Google qui gère (ou gérera) la Search Console de ce site. Tant que Google n’a pas examiné votre application Google Cloud, il affiche l’avertissement « Google n’a pas validé cette application » : cliquez sur « Paramètres avancés », puis sur « Accéder à… »."
 
-#: admin/views/settings-google.php:224
+#: admin/views/settings-google.php:258
 msgid "Create the Google Cloud client (about 15 minutes, once for all your sites)"
 msgstr "Créer le client Google Cloud (environ 15 minutes, une seule fois pour tous vos sites)"
 
 #. translators: %s: link to the Google Cloud console.
-#: admin/views/settings-google.php:230
+#: admin/views/settings-google.php:264
 #, php-format
 msgid "Open the %s with the Google account that manages Search Console, and create a project (for example \"EO SEO\"). The same project can serve all your sites."
 msgstr "Ouvrez la %s avec le compte Google qui gère la Search Console, et créez un projet (par exemple « EO SEO »). Le même projet peut servir à tous vos sites."
 
-#: admin/views/settings-google.php:231
+#: admin/views/settings-google.php:265
 msgid "Google Cloud console"
 msgstr "console Google Cloud"
 
 #. translators: 1: link to the Search Console API, 2: link to the Site Verification API.
-#: admin/views/settings-google.php:239
+#: admin/views/settings-google.php:273
 #, php-format
 msgid "Enable two APIs in this project: %1$s and %2$s."
 msgstr "Activez deux API dans ce projet : %1$s et %2$s."
 
 #. translators: %s: link to Google Auth Platform.
-#: admin/views/settings-google.php:249
+#: admin/views/settings-google.php:283
 #, php-format
 msgid "In %s, choose the \"External\" audience. In \"Branding\", fill in the app name, the support email, the address of your home page and of your privacy policy, and add to \"Authorized domains\" the domain of these pages and the one of this site. Then, in \"Audience\", click \"Publish app\" (in production): left in testing, the access stops after 7 days."
 msgstr "Dans %s, choisissez l’audience « Externe ». Dans « Branding », indiquez le nom de l’application, l’adresse e-mail d’assistance, l’adresse de votre page d’accueil et de votre politique de confidentialité, et ajoutez dans « Domaines autorisés » le domaine de ces pages et celui de ce site. Puis, dans « Audience », cliquez sur « Publier l’application » (en production) : laissée en test, l’application perd l’accès au bout de 7 jours."
 
 #. translators: %s: link to the clients of Google Auth Platform.
-#: admin/views/settings-google.php:258
+#: admin/views/settings-google.php:292
 #, php-format
 msgid "In %s, create a client of type \"Web application\" and add the address below to its \"Authorized redirect URIs\"."
 msgstr "Dans %s, créez un client de type « Application Web » et ajoutez l’adresse ci-dessous à ses « URI de redirection autorisés »."
 
-#: admin/views/settings-google.php:259
+#: admin/views/settings-google.php:293
 msgid "Clients"
 msgstr "Clients"
 
-#: admin/views/settings-google.php:263
+#: admin/views/settings-google.php:297
 msgid "Copy the client ID and the client secret given by Google into the fields below."
 msgstr "Copiez l’ID client et le code secret donnés par Google dans les champs ci-dessous."
 
-#: admin/views/settings-google.php:266
+#: admin/views/settings-google.php:300
 msgid "Already done for another site? Keep the same project and the same client: add the redirect URI of this site to the client, add its domain to \"Authorized domains\" (Branding), then paste the same client ID and secret below."
 msgstr "Déjà fait pour un autre site ? Gardez le même projet et le même client : ajoutez l’URI de redirection de ce site au client, ajoutez son domaine dans « Domaines autorisés » (Branding), puis collez ci-dessous le même ID client et le même code secret."
 
-#: admin/views/settings-google.php:273
+#: admin/views/settings-google.php:307
 msgid "Client ID"
 msgstr "ID client"
 
-#: admin/views/settings-google.php:277
+#: admin/views/settings-google.php:311
 msgid "Client secret"
 msgstr "Code secret du client"
 
-#: admin/views/settings-google.php:279
+#: admin/views/settings-google.php:313
 msgid "Stored encrypted. You can also set it in wp-config.php with the constants EO_SEO_GOOGLE_CLIENT_ID and EO_SEO_GOOGLE_CLIENT_SECRET."
 msgstr "Enregistré chiffré. Vous pouvez aussi le définir dans wp-config.php avec les constantes EO_SEO_GOOGLE_CLIENT_ID et EO_SEO_GOOGLE_CLIENT_SECRET."
 
-#: admin/views/settings-google.php:281
+#: admin/views/settings-google.php:315
 msgid "Save the client"
 msgstr "Enregistrer le client"
 
@@ -1551,24 +1581,38 @@ msgid "Turned off, the SEO fields, redirections, 404 log and settings are delete
 msgstr "Désactivé, les champs SEO, redirections, journal 404 et réglages sont supprimés avec l’extension. Irréversible."
 
 #: admin/views/settings-webmaster.php:16
+msgid "Alerts"
+msgstr "Alertes"
+
+#: admin/views/settings-webmaster.php:22
+msgid "Email me when the access to Search Console is lost"
+msgstr "M’envoyer un email quand l’accès à la Search Console est perdu"
+
+#. translators: %s: email address of the site.
+#: admin/views/settings-webmaster.php:24
+#, php-format
+msgid "One email per loss, to %s (Settings › General). The alert is always shown in the administration."
+msgstr "Un seul email par coupure, à %s (Réglages › Général). L’alerte s’affiche toujours dans l’administration."
+
+#: admin/views/settings-webmaster.php:31
 msgid "Claim the site"
 msgstr "Revendiquer le site"
 
-#: admin/views/settings-webmaster.php:17
+#: admin/views/settings-webmaster.php:32
 msgid "These tools ask you to prove that the site is yours. Copy the verification code they give you and paste it here: EO SEO adds it to the home page for you."
 msgstr "Ces outils vous demandent de prouver que le site vous appartient. Copiez le code de vérification qu’ils vous donnent et collez-le ici : EO SEO l’ajoute à la page d’accueil pour vous."
 
-#: admin/views/settings-webmaster.php:23
+#: admin/views/settings-webmaster.php:38
 msgid "Paste the verification code"
 msgstr "Collez le code de vérification"
 
 #. translators: %s: link to the tool (e.g. Google Search Console).
-#: admin/views/settings-webmaster.php:28
+#: admin/views/settings-webmaster.php:43
 #, php-format
 msgid "Get your code in %s."
 msgstr "Obtenez votre code dans %s."
 
-#: admin/views/settings-webmaster.php:35
+#: admin/views/settings-webmaster.php:50
 msgid "Keep this code: Google checks it again from time to time, and the site would lose its access to Search Console without it."
 msgstr "Gardez ce code : Google le revérifie de temps en temps, et sans lui le site perdrait son accès à la Search Console."
 
@@ -2169,12 +2213,12 @@ msgid "%d H1 headings in the content: keep only one. A good practice for the str
 msgstr "%d titres H1 dans le contenu : n’en gardez qu’un. Une bonne pratique pour la structure et l’accessibilité de la page, pas une exigence de Google."
 
 #: includes/class-checks.php:236
-#: includes/class-site-audit.php:223
+#: includes/class-site-audit.php:225
 msgid "Alternative texts"
 msgstr "Textes alternatifs"
 
 #: includes/class-checks.php:245
-#: includes/class-site-audit.php:227
+#: includes/class-site-audit.php:229
 msgid "Every image has an alternative text."
 msgstr "Chaque image a un texte alternatif."
 
@@ -2752,90 +2796,90 @@ msgstr "Désactivé par du code : un thème ou une autre extension utilise le fi
 msgid "Sitemap"
 msgstr "Plan de site"
 
-#: includes/class-site-audit.php:132
+#: includes/class-site-audit.php:134
 msgid "Attachment pages"
 msgstr "Pages des fichiers joints"
 
-#: includes/class-site-audit.php:133
+#: includes/class-site-audit.php:135
 msgid "Each media file has its own thin page: these pages should redirect to the file."
 msgstr "Chaque média a sa propre page presque vide : ces pages devraient rediriger vers le fichier."
 
-#: includes/class-site-audit.php:133
+#: includes/class-site-audit.php:135
 msgid "Attachment pages redirect to the file."
 msgstr "Les pages des fichiers joints redirigent vers le fichier."
 
-#: includes/class-site-audit.php:141
+#: includes/class-site-audit.php:143
 msgid "Not checked yet: EO SEO loads the home page as a search engine and reads its title, description, canonical, H1 and the redirection from http to https."
 msgstr "Pas encore vérifiée : EO SEO charge la page d’accueil comme un moteur de recherche et lit son titre, sa description, sa canonique, son H1 et la redirection de http vers https."
 
-#: includes/class-site-audit.php:141
+#: includes/class-site-audit.php:143
 msgid "Check now"
 msgstr "Vérifier maintenant"
 
-#: includes/class-site-audit.php:151
+#: includes/class-site-audit.php:153
 msgid "Home page check"
 msgstr "Vérification de la page d’accueil"
 
 #. translators: %s: time since the check, e.g. "3 hours".
-#: includes/class-site-audit.php:153
+#: includes/class-site-audit.php:155
 #, php-format
 msgid "Checked %s ago, again every night."
 msgstr "Vérifiée il y a %s, puis chaque nuit."
 
-#: includes/class-site-audit.php:157
+#: includes/class-site-audit.php:159
 msgid "Check again"
 msgstr "Vérifier à nouveau"
 
-#: includes/class-site-audit.php:167
+#: includes/class-site-audit.php:169
 msgid "H1 headings of the templates"
 msgstr "Titres H1 des modèles"
 
 #. translators: %s: list of headings (e.g. "site title").
-#: includes/class-site-audit.php:170
+#: includes/class-site-audit.php:172
 #, php-format
 msgid "The templates print other H1 headings on every page (%s): only the page title should be an H1. Set them to another level in the site editor."
 msgstr "Les modèles affichent d’autres titres H1 sur toutes les pages (%s) : seul le titre de la page devrait être un H1. Changez leur niveau dans l’éditeur du site."
 
-#: includes/class-site-audit.php:171
+#: includes/class-site-audit.php:173
 msgid "The templates print no other H1 than the page title."
 msgstr "Les modèles n’affichent pas d’autre H1 que le titre de la page."
 
-#: includes/class-site-audit.php:181
+#: includes/class-site-audit.php:183
 msgid "Other SEO plugins"
 msgstr "Autres extensions SEO"
 
 #. translators: %s: plugin names.
-#: includes/class-site-audit.php:184
+#: includes/class-site-audit.php:186
 #, php-format
 msgid "Also active: %s. EO SEO adds nothing on the front to avoid duplicates; keep only one SEO plugin."
 msgstr "Aussi actif : %s. EO SEO n’ajoute rien sur le site pour éviter les doublons ; ne gardez qu’une extension SEO."
 
-#: includes/class-site-audit.php:185
+#: includes/class-site-audit.php:187
 msgid "EO SEO is the only SEO plugin."
 msgstr "EO SEO est la seule extension SEO."
 
 #. translators: 1: number of contents with problems, 2: to improve, 3: good.
 #. translators: 1: number of terms with problems, 2: to improve, 3: good.
-#: includes/class-site-audit.php:197
-#: includes/class-site-audit.php:235
+#: includes/class-site-audit.php:199
+#: includes/class-site-audit.php:237
 #, php-format
 msgid "%1$d with problems, %2$d to improve, %3$d good."
 msgstr "%1$d avec des problèmes, %2$d à améliorer, %3$d bons."
 
 #. translators: %d: number of addresses.
-#: includes/class-site-audit.php:213
+#: includes/class-site-audit.php:215
 #, php-format
 msgid "%d missing address to redirect or handle."
 msgid_plural "%d missing addresses to redirect or handle."
 msgstr[0] "%d adresse introuvable à rediriger ou traiter."
 msgstr[1] "%d adresses introuvables à rediriger ou traiter."
 
-#: includes/class-site-audit.php:214
+#: includes/class-site-audit.php:216
 msgid "No missing address to handle."
 msgstr "Aucune adresse introuvable à traiter."
 
 #. translators: %d: number of images.
-#: includes/class-site-audit.php:226
+#: includes/class-site-audit.php:228
 #, php-format
 msgid "%d image of the media library has no alternative text."
 msgid_plural "%d images of the media library have no alternative text."
@@ -2843,16 +2887,52 @@ msgstr[0] "%d image de la médiathèque n’a pas de texte alternatif."
 msgstr[1] "%d images de la médiathèque n’ont pas de texte alternatif."
 
 #. translators: %d: number of terms.
-#: includes/class-site-audit.php:242
+#: includes/class-site-audit.php:244
 #, php-format
 msgid "%d not analyzed yet: scan the site."
 msgid_plural "%d not analyzed yet: scan the site."
 msgstr[0] "%d pas encore analysé : lancez l’analyse du site."
 msgstr[1] "%d pas encore analysés : lancez l’analyse du site."
 
-#: includes/class-site-audit.php:249
+#: includes/class-site-audit.php:251
 msgid "Categories and tags"
 msgstr "Catégories et étiquettes"
+
+#. translators: %s: Search Console property.
+#: includes/class-site-audit.php:288
+#, php-format
+msgid "Connected to the property %s."
+msgstr "Connecté à la propriété %s."
+
+#: includes/class-site-audit.php:296
+msgid "Google does not have the sitemap of the site: send it."
+msgstr "Google n’a pas le plan de site : envoyez-le."
+
+#. translators: %d: number of errors.
+#: includes/class-site-audit.php:299
+#, php-format
+msgid "Google found %d error in the sitemap: see its details in Search Console."
+msgid_plural "Google found %d errors in the sitemap: see their details in Search Console."
+msgstr[0] "Google a trouvé %d erreur dans le plan de site : voir le détail dans la Search Console."
+msgstr[1] "Google a trouvé %d erreurs dans le plan de site : voir le détail dans la Search Console."
+
+#. translators: %s: date.
+#: includes/class-site-audit.php:302
+#, php-format
+msgid "Sent to Google on %s."
+msgstr "Envoyé à Google le %s."
+
+#: includes/class-site-audit.php:309
+msgid "Sitemap at Google"
+msgstr "Plan de site chez Google"
+
+#: includes/class-site-audit.php:314
+msgid "Send again"
+msgstr "Renvoyer"
+
+#: includes/class-site-audit.php:314
+msgid "Send"
+msgstr "Envoyer"
 
 #: includes/class-template-headings.php:136
 msgid "site title"
@@ -3001,6 +3081,34 @@ msgstr "Page %1$d sur %2$d"
 msgid "Page %d"
 msgstr "Page %d"
 
+#. translators: %s: reason given by Google.
+#: includes/google/class-alert.php:48
+#, php-format
+msgid "The connection to Google Search Console was lost: %s"
+msgstr "La connexion à Google Search Console a été perdue : %s"
+
+#. translators: 1: email of the Google account, 2: Search Console property.
+#: includes/google/class-alert.php:52
+#, php-format
+msgid "The Google account %1$s no longer has access to the Search Console property %2$s: give it back its access in Search Console, or connect another account."
+msgstr "Le compte Google %1$s n’a plus accès à la propriété Search Console %2$s : redonnez-lui l’accès dans la Search Console, ou connectez un autre compte."
+
+#. translators: %s: site name.
+#: includes/google/class-alert.php:89
+#, php-format
+msgid "[%s] Google Search Console: access lost"
+msgstr "[%s] Google Search Console : accès perdu"
+
+#: includes/google/class-alert.php:94
+msgid "The figures of the site are no longer updated until it is connected again:"
+msgstr "Les chiffres du site ne sont plus mis à jour tant qu’il n’est pas reconnecté :"
+
+#. translators: %s: address of the site.
+#: includes/google/class-alert.php:96
+#, php-format
+msgid "Sent once by EO SEO, on %s. This alert can be turned off in EO SEO › Settings › Webmaster tools."
+msgstr "Envoyé une seule fois par EO SEO, sur %s. Cette alerte se désactive dans EO SEO › Réglages › Outils pour les webmasters."
+
 #: includes/google/class-analytics.php:178
 msgid "Analytics is not available: check in Site Kit that it is connected and that your account has access to it."
 msgstr "Analytics n’est pas disponible : vérifiez dans Site Kit qu’il est connecté et que votre compte y a accès."
@@ -3019,58 +3127,58 @@ msgstr "Site Kit n’a pas pu lire Analytics : %s"
 msgid "The answer of Site Kit could not be read."
 msgstr "La réponse de Site Kit n’a pas pu être lue."
 
-#: includes/google/class-connection.php:126
+#: includes/google/class-connection.php:128
 msgid "This client ID does not look like a Google one: it ends with .apps.googleusercontent.com."
 msgstr "Cet ID client ne ressemble pas à un ID Google : il se termine par .apps.googleusercontent.com."
 
-#: includes/google/class-connection.php:134
+#: includes/google/class-connection.php:136
 msgid "Paste the client secret too."
 msgstr "Collez aussi le code secret du client."
 
-#: includes/google/class-connection.php:193
+#: includes/google/class-connection.php:195
 msgid "The connection request expired. Click \"Connect with Google\" again."
 msgstr "La demande de connexion a expiré. Cliquez à nouveau sur « Se connecter avec Google »."
 
-#: includes/google/class-connection.php:210
+#: includes/google/class-connection.php:212
 msgid "Google did not give a lasting access. Remove EO SEO from the third-party access of your Google account, then connect again."
 msgstr "Google n’a pas donné d’accès durable. Retirez EO SEO des accès tiers de votre compte Google, puis connectez-vous à nouveau."
 
-#: includes/google/class-connection.php:215
+#: includes/google/class-connection.php:217
 msgid "Access to Search Console was not granted. Connect again and tick every box on the Google screen."
 msgstr "L’accès à la Search Console n’a pas été accordé. Connectez-vous à nouveau et cochez toutes les cases sur l’écran de Google."
 
-#: includes/google/class-connection.php:281
+#: includes/google/class-connection.php:285
 msgid "The site is not connected to Google."
 msgstr "Le site n’est pas connecté à Google."
 
-#: includes/google/class-connection.php:343
-#: includes/google/class-connection.php:378
+#: includes/google/class-connection.php:352
+#: includes/google/class-connection.php:387
 msgid "Google could not be reached. Try again in a moment."
 msgstr "Google n’a pas pu être joint. Réessayez dans un instant."
 
 #. translators: 1: HTTP status code, 2: message of Google (in English).
-#: includes/google/class-connection.php:355
+#: includes/google/class-connection.php:364
 #, php-format
 msgid "Google refused the request (%1$d): %2$s"
 msgstr "Google a refusé la demande (%1$d) : %2$s"
 
-#: includes/google/class-connection.php:355
+#: includes/google/class-connection.php:364
 msgid "no detail given."
 msgstr "aucun détail donné."
 
-#: includes/google/class-connection.php:390
+#: includes/google/class-connection.php:399
 msgid "Google does not recognize this client: check the client ID and secret."
 msgstr "Google ne reconnaît pas ce client : vérifiez l’ID client et le code secret."
 
-#: includes/google/class-connection.php:391
+#: includes/google/class-connection.php:400
 msgid "The access to the Google account was removed or expired. Connect again."
 msgstr "L’accès au compte Google a été retiré ou a expiré. Connectez-vous à nouveau."
 
-#: includes/google/class-connection.php:392
+#: includes/google/class-connection.php:401
 msgid "The authorized redirect address of the Google Cloud client is not the one shown here."
 msgstr "L’URI de redirection autorisé du client Google Cloud n’est pas celui affiché ici."
 
-#: includes/google/class-connection.php:395
+#: includes/google/class-connection.php:404
 msgid "Google refused the connection."
 msgstr "Google a refusé la connexion."
 
@@ -3200,27 +3308,33 @@ msgstr "Requête cible « %1$s » : Google affiche la page sur d’autres recher
 msgid "Google showed this page on no search: check that it is indexed, and that it answers a search people make."
 msgstr "Google n’a affiché cette page sur aucune recherche : vérifiez qu’elle est indexée, et qu’elle répond à une recherche que les gens font."
 
-#: includes/google/class-search-console.php:143
+#: includes/google/class-search-console.php:164
 msgid "Google did not give a verification code."
 msgstr "Google n’a pas donné de code de validation."
 
 #. translators: %s: verification code.
-#: includes/google/class-search-console.php:155
+#: includes/google/class-search-console.php:176
 #, php-format
 msgid "Another SEO plugin prints the head of the pages, so EO SEO cannot add the verification code. Paste this Google code in its settings, then click \"Add this site\" again: %s"
 msgstr "Une autre extension SEO gère l’en-tête des pages : EO SEO ne peut pas y ajouter le code de validation. Collez ce code Google dans ses réglages, puis cliquez à nouveau sur « Ajouter ce site » : %s"
 
-#: includes/google/class-search-console.php:163
+#: includes/google/class-search-console.php:184
 msgid "Google could not find the verification code on the home page. The site must be online and reachable by Google (not a local site), and a page cache may still serve the old home page: empty it and try again."
 msgstr "Google n’a pas trouvé le code de validation sur la page d’accueil. Le site doit être en ligne et accessible à Google (pas un site local), et un cache de pages peut encore servir l’ancienne page d’accueil : videz-le et réessayez."
 
-#: includes/google/class-search-console.php:241
+#. translators: %s: plugin names.
+#: includes/google/class-search-console.php:225
+#, php-format
+msgid "The sitemap is served by %s: send it from this plugin or from Search Console."
+msgstr "Le plan de site est fourni par %s : envoyez-le depuis cette extension ou depuis la Search Console."
+
+#: includes/google/class-search-console.php:228
+msgid "The sitemap of WordPress is turned off: see the site review."
+msgstr "Le plan de site de WordPress est désactivé : voir le bilan du site."
+
+#: includes/google/class-search-console.php:344
 msgid "The site is not in Search Console yet."
 msgstr "Le site n’est pas encore dans la Search Console."
-
-#: includes/google/class-stats.php:274
-msgid "The site is not connected to Search Console."
-msgstr "Le site n’est pas connecté à la Search Console."
 
 #: blocks/breadcrumbs/block.json
 msgctxt "block title"

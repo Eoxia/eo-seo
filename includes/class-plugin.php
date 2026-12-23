@@ -32,6 +32,7 @@ final class Plugin {
 		Rest::init();
 		Breadcrumbs::init();
 		Google\Stats::init();
+		Google\Alert::init();
 		add_action( Installer::CRON_HOOK, array( self::class, 'daily' ) );
 
 		// Front output is skipped when another SEO plugin handles it.
@@ -61,5 +62,7 @@ final class Plugin {
 		if ( Google\Connection::is_connected() ) {
 			Google\Stats::sync();
 		}
+		// Access already lost, but the email could not be sent.
+		Google\Alert::send();
 	}
 }

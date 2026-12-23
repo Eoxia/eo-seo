@@ -68,7 +68,7 @@ When Yoast SEO, SEOKEY, Rank Math, SEOPress, All in One SEO or The SEO Framework
 
 = Google Search Console =
 
-Connect the site to your Google account from Settings › Webmaster tools, with a Google Cloud client of your own (a step-by-step guide is shown). EO SEO then finds the Search Console property of the site, or verifies and adds the site for you, sends the sitemap and shows the clicks, impressions, click-through rate and average position of the site.
+Connect the site to your Google account from Settings › Webmaster tools, with a Google Cloud client of your own (a step-by-step guide is shown). EO SEO then finds the Search Console property of the site, or verifies and adds the site for you, sends the sitemap and shows the clicks, impressions, click-through rate and average position of the site. The sitemap can be sent again in one click, and its state at Google (last reading, errors) is shown. When Google withdraws the access, administrators are told in the administration and by one email, which can be turned off.
 
 = Google Analytics, through Site Kit =
 

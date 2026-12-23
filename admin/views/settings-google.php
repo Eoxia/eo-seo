@@ -18,13 +18,8 @@ $eo_seo_post = admin_url( 'admin-post.php' );
 		<p><?php esc_html_e( 'Connect the site to your Google account: EO SEO verifies the site, adds it to Search Console, sends the sitemap, then reads what Google really shows (searches, clicks, positions).', 'eo-seo' ); ?></p>
 	</header>
 
-	<?php if ( '' !== $google['error'] ) : ?>
-		<div class="notice notice-warning inline"><p>
-			<?php
-			/* translators: %s: reason given by Google. */
-			echo esc_html( sprintf( __( 'The connection to Google was lost: %s Connect again.', 'eo-seo' ), $google['error'] ) );
-			?>
-		</p></div>
+	<?php if ( '' !== $google['lost'] ) : ?>
+		<div class="notice notice-error inline"><p><?php echo esc_html( $google['lost'] ); ?></p></div>
 	<?php endif; ?>
 
 	<?php if ( $google['connected'] ) : ?>
@@ -66,11 +61,43 @@ $eo_seo_post = admin_url( 'admin-post.php' );
 							esc_html( wp_date( get_option( 'date_format' ), $google['sitemap_sent'] ) )
 						);
 						?>
+					<?php elseif ( '' !== $google['obstacle'] ) : ?>
+						<?php echo esc_html( $google['obstacle'] ); ?>
 					<?php else : ?>
-						<?php esc_html_e( 'Sitemap not sent by EO SEO (another plugin serves it, or the sitemap is turned off).', 'eo-seo' ); ?>
+						<?php esc_html_e( 'Sitemap not sent to Google yet.', 'eo-seo' ); ?>
 					<?php endif; ?>
 					</span>
 				</li>
+				<?php if ( is_wp_error( $google['sitemap'] ) ) : ?>
+					<li>
+						<span class="eo-seo-badge eo-seo-badge--unknown" aria-hidden="true"></span>
+						<span><?php echo esc_html( $google['sitemap']->get_error_message() ); ?></span>
+					</li>
+				<?php elseif ( is_array( $google['sitemap'] ) ) : ?>
+					<?php $eo_seo_map = $google['sitemap']; ?>
+					<li>
+						<span class="eo-seo-badge eo-seo-badge--<?php echo $eo_seo_map['errors'] || ! $eo_seo_map['known'] ? 'problem' : ( $eo_seo_map['warnings'] ? 'improve' : ( $eo_seo_map['read'] ? 'good' : 'unknown' ) ); ?>" aria-hidden="true"></span>
+						<span>
+							<?php
+							if ( ! $eo_seo_map['known'] ) {
+								esc_html_e( 'Google no longer has this sitemap: send it again.', 'eo-seo' );
+							} elseif ( ! $eo_seo_map['read'] ) {
+								esc_html_e( 'Google has not read the sitemap yet.', 'eo-seo' );
+							} else {
+								echo esc_html(
+									sprintf(
+										/* translators: 1: date, 2: number of errors, 3: number of warnings. */
+										__( 'Last read by Google on %1$s. Errors: %2$s, warnings: %3$s.', 'eo-seo' ),
+										wp_date( get_option( 'date_format' ), $eo_seo_map['read'] ),
+										number_format_i18n( $eo_seo_map['errors'] ),
+										number_format_i18n( $eo_seo_map['warnings'] )
+									)
+								);
+							}
+							?>
+						</span>
+					</li>
+				<?php endif; ?>
 			<?php else : ?>
 				<li>
 					<span class="eo-seo-badge eo-seo-badge--improve" aria-hidden="true"></span>
@@ -161,6 +188,13 @@ $eo_seo_post = admin_url( 'admin-post.php' );
 					<?php wp_nonce_field( 'eo_seo_google_sync' ); ?>
 					<button type="submit" class="eo-seo-button"><?php esc_html_e( 'Update the figures now', 'eo-seo' ); ?></button>
 				</form>
+				<?php if ( '' === $google['obstacle'] ) : ?>
+					<form method="post" action="<?php echo esc_url( $eo_seo_post ); ?>">
+						<input type="hidden" name="action" value="eo_seo_google_sitemap" />
+						<?php wp_nonce_field( 'eo_seo_google_sitemap' ); ?>
+						<button type="submit" class="eo-seo-button"><?php $google['sitemap_sent'] ? esc_html_e( 'Send the sitemap to Google again', 'eo-seo' ) : esc_html_e( 'Send the sitemap to Google', 'eo-seo' ); ?></button>
+					</form>
+				<?php endif; ?>
 			<?php endif; ?>
 			<?php if ( '' === $google['property'] ) : ?>
 				<form method="post" action="<?php echo esc_url( $eo_seo_post ); ?>">

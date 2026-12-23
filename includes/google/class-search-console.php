@@ -24,6 +24,11 @@ final class Search_Console {
 	 */
 	public const SUMMARY_TRANSIENT = 'eo_seo_gsc_summary';
 
+	/**
+	 * Cache of the state of the sitemap at Google.
+	 */
+	public const SITEMAP_TRANSIENT = 'eo_seo_gsc_sitemap';
+
 	private const API          = 'https://www.googleapis.com/webmasters/v3/';
 	private const VERIFICATION = 'https://www.googleapis.com/siteVerification/v1/';
 
@@ -51,6 +56,16 @@ final class Search_Console {
 		}
 
 		return array_values( array_filter( (array) ( $answer['siteEntry'] ?? array() ), 'is_array' ) );
+	}
+
+	/**
+	 * Addresses of the properties whose figures the account can read.
+	 *
+	 * @param array<int, array{siteUrl: string, permissionLevel: string}> $sites Properties of the account.
+	 * @return string[]
+	 */
+	public static function readable( array $sites ): array {
+		return array_column( array_filter( $sites, static fn( $site ) => in_array( $site['permissionLevel'] ?? '', self::READ_LEVELS, true ) ), 'siteUrl' );
 	}
 
 	/**
@@ -103,7 +118,13 @@ final class Search_Console {
 		}
 
 		$property = self::match_property( $sites, self::site_url() );
-		Connection::save( array( 'property' => $property ) );
+		Connection::save(
+			array(
+				'property'      => $property,
+				'property_lost' => 0,
+				'alert_sent'    => 0,
+			)
+		);
 		delete_transient( self::SUMMARY_TRANSIENT );
 
 		if ( '' !== $property ) {
@@ -169,7 +190,13 @@ final class Search_Console {
 			return $added;
 		}
 
-		Connection::save( array( 'property' => self::site_url() ) );
+		Connection::save(
+			array(
+				'property'      => self::site_url(),
+				'property_lost' => 0,
+				'alert_sent'    => 0,
+			)
+		);
 		delete_transient( self::SUMMARY_TRANSIENT );
 		self::submit_sitemap( self::site_url() );
 		Stats::schedule();
@@ -184,15 +211,44 @@ final class Search_Console {
 	 * @return bool Whether it was sent.
 	 */
 	public static function submit_sitemap( string $property ): bool {
-		if ( Compat::has_conflict() || ! wp_sitemaps_get_server()->sitemaps_enabled() ) {
-			return false;
+		return true === self::send_sitemap( $property );
+	}
+
+	/**
+	 * Why the sitemap cannot be sent from here.
+	 *
+	 * @return string Empty when it can.
+	 */
+	public static function sitemap_obstacle(): string {
+		if ( Compat::has_conflict() ) {
+			/* translators: %s: plugin names. */
+			return sprintf( __( 'The sitemap is served by %s: send it from this plugin or from Search Console.', 'eo-seo' ), implode( ', ', Compat::active_plugins() ) );
+		}
+		if ( ! wp_sitemaps_get_server()->sitemaps_enabled() ) {
+			return __( 'The sitemap of WordPress is turned off: see the site review.', 'eo-seo' );
+		}
+
+		return '';
+	}
+
+	/**
+	 * Sends the sitemap of WordPress to Search Console: Google reads it again when it wants to.
+	 *
+	 * @param string $property Property.
+	 * @return true|WP_Error
+	 */
+	public static function send_sitemap( string $property ) {
+		$obstacle = self::sitemap_obstacle();
+		if ( '' !== $obstacle ) {
+			return new WP_Error( 'eo_seo_sitemap', $obstacle );
 		}
 
 		$sitemap = (string) get_sitemap_url( 'index' );
-		$answer  = Connection::request( 'PUT', self::API . 'sites/' . rawurlencode( $property ) . '/sitemaps/' . rawurlencode( $sitemap ) );
+		$answer  = Connection::request( 'PUT', self::sitemap_endpoint( $property, $sitemap ) );
 		if ( is_wp_error( $answer ) ) {
-			return false;
+			return $answer;
 		}
+		delete_transient( self::SITEMAP_TRANSIENT );
 
 		Connection::save(
 			array(
@@ -202,6 +258,53 @@ final class Search_Console {
 		);
 
 		return true;
+	}
+
+	/**
+	 * Address of a sitemap in the API.
+	 *
+	 * @param string $property Property.
+	 * @param string $sitemap  Address of the sitemap.
+	 */
+	private static function sitemap_endpoint( string $property, string $sitemap ): string {
+		return self::API . 'sites/' . rawurlencode( $property ) . '/sitemaps/' . rawurlencode( $sitemap );
+	}
+
+	/**
+	 * What Google says of the sitemap: last reading, errors, warnings. Cached 12 hours.
+	 *
+	 * @param bool $cached_only Never ask Google: null when nothing is cached.
+	 * @return array{known: bool, read: int, pending: bool, errors: int, warnings: int}|WP_Error|null
+	 */
+	public static function sitemap_status( bool $cached_only = false ) {
+		$data = Connection::data();
+		if ( '' === $data['property'] || '' === $data['sitemap'] ) {
+			return null;
+		}
+		$cached = get_transient( self::SITEMAP_TRANSIENT );
+		if ( is_array( $cached ) || $cached_only ) {
+			return is_array( $cached ) ? $cached : null;
+		}
+
+		$answer = Connection::request( 'GET', self::sitemap_endpoint( $data['property'], $data['sitemap'] ) );
+		if ( is_wp_error( $answer ) ) {
+			$error = $answer->get_error_data();
+			if ( 404 !== (int) ( is_array( $error ) ? $error['status'] ?? 0 : 0 ) ) {
+				return $answer;
+			}
+			$answer = null; // Removed in Search Console.
+		}
+
+		$status = array(
+			'known'    => null !== $answer,
+			'read'     => (int) strtotime( (string) ( $answer['lastDownloaded'] ?? '' ) ),
+			'pending'  => ! empty( $answer['isPending'] ),
+			'errors'   => (int) ( $answer['errors'] ?? 0 ),
+			'warnings' => (int) ( $answer['warnings'] ?? 0 ),
+		);
+		set_transient( self::SITEMAP_TRANSIENT, $status, 12 * HOUR_IN_SECONDS );
+
+		return $status;
 	}
 
 	/**

@@ -7,6 +7,7 @@
 
 namespace EoSeo\Admin;
 
+use EoSeo\Google\Alert;
 use EoSeo\Google\Analytics;
 use EoSeo\Google\Connection;
 use EoSeo\Google\Search_Console;
@@ -94,12 +95,14 @@ final class Settings_Page {
 			'email'          => $data['email'],
 			'property'       => $data['property'],
 			'sitemap_sent'   => (int) $data['sitemap_sent'],
-			'error'          => $data['error'],
+			'lost'           => Alert::message(),
 			'site_url'       => Search_Console::site_url(),
 			'sync'           => Stats::state(),
 			'retention'      => Stats::retention(),
 			// Read from Google only once connected (the administrator agreed), cached 12 hours.
 			'summary'        => $connected && '' !== $data['property'] ? Search_Console::summary() : null,
+			'sitemap'        => $connected ? Search_Console::sitemap_status() : null,
+			'obstacle'       => $connected ? Search_Console::sitemap_obstacle() : '',
 		);
 	}
 
